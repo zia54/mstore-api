@@ -1,4 +1,5 @@
-﻿import { Module } from '@nestjs/common';
+import { PortalsController } from './modules/portals/portals.controller';
+import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaService } from './prisma/prisma.service';
 import { AuthService } from './modules/auth/auth.service';
@@ -23,7 +24,7 @@ import { GovernanceController } from './modules/governance/governance.controller
       signOptions: { expiresIn: '1d' },
     }),
   ],
-  controllers: [
+  controllers: [PortalsController, 
     AuthController,
     CatalogController,
     CheckoutController,

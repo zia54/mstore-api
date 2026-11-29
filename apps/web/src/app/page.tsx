@@ -204,7 +204,7 @@ const INITIAL_PRODUCTS: Product[] = (() => {
         vendor: meta.vendor,
         packaging: packOptions[(itemIdx + catIdx) % packOptions.length],
         stock: 12 + ((seq * 3) % 48),
-        image: `https://loremflickr.com/600/500/${encodeURIComponent(meta.items[itemIdx].split(" ").slice(-2).join(","))}/all?lock=${seq}`,
+        image: `https://picsum.photos/seed/mstore-${seq}/600/500`,
         badge: seq % 4 === 0 ? 'Top Rated' : seq % 3 === 0 ? 'Escrow Verified' : 'Flagship Choice',
       });
     }
@@ -235,7 +235,7 @@ export default function MStoreEnterpriseMarketplace() {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('mstore_custom_catalog_v1');
       localStorage.removeItem('mstore_custom_catalog_v2');
-      const saved = localStorage.getItem('mstore_custom_catalog_v5');
+      const saved = localStorage.getItem('mstore_custom_catalog_v6');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -259,7 +259,7 @@ export default function MStoreEnterpriseMarketplace() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('mstore_custom_catalog_v5', JSON.stringify(products));
+      localStorage.setItem('mstore_custom_catalog_v6', JSON.stringify(products));
     }
   }, [products]);
 

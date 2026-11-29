@@ -235,7 +235,7 @@ export default function MStoreEnterpriseMarketplace() {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('mstore_custom_catalog_v1');
       localStorage.removeItem('mstore_custom_catalog_v2');
-      const saved = localStorage.getItem('mstore_custom_catalog_v4');
+      const saved = localStorage.getItem('mstore_custom_catalog_v5');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -259,7 +259,7 @@ export default function MStoreEnterpriseMarketplace() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('mstore_custom_catalog_v4', JSON.stringify(products));
+      localStorage.setItem('mstore_custom_catalog_v5', JSON.stringify(products));
     }
   }, [products]);
 
@@ -452,7 +452,7 @@ export default function MStoreEnterpriseMarketplace() {
             <div key={product.id} className="bg-[#0F172A] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
               <div>
                 <div className="relative h-52 bg-slate-950 overflow-hidden">
-                  <img src={product.image} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                  <img src={product.image} alt={product.title} onError={(e) => { (e.currentTarget as HTMLImageElement).src = `https://picsum.photos/seed/${product.id}/600/500`; }} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                   <span className="absolute top-3 left-3 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                     {product.badge}
                   </span>

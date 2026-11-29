@@ -1,65 +1,75 @@
-﻿import { Controller, Get, Post, Body, Param } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Body, Controller, Delete, Get, Headers, Param, Post, Put, UnauthorizedException } from '@nestjs/common';
 
-@ApiTags('Catalog')
-@Controller('catalog')
+export interface MarketplaceProduct {
+  id: string;
+  title: string;
+  category: string;
+  price: number;
+  oldPrice: number;
+  rating: number;
+  reviews: number;
+  vendor: string;
+  packaging: string;
+  stock: number;
+  image: string;
+  badge: string;
+}
+
+const LIVE_CATALOG: MarketplaceProduct[] = [];
+const LIVE_ORDERS: any[] = [];
+
+@Controller('api/v1/catalog')
 export class CatalogController {
-  constructor(private readonly prisma: PrismaService) {}
-
-  @Get('products')
-  listProducts() {
-    return this.prisma.product.findMany({
-      where: { isApproved: true },
-      include: {
-        category: true,
-        variants: {
-          include: {
-            offers: {
-              where: { isActive: true },
-              include: { seller: { select: { id: true, storeName: true, storeSlug: true } } },
-            },
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+  @Get('health')
+  health() {
+    return { status: 'healthy', service: 'M-Store Enterprise API', timestamp: new Date().toISOString(), liveCustomProducts: LIVE_CATALOG.length, liveOrders: LIVE_ORDERS.length };
   }
 
-  @Get('products/:slug')
-  getProduct(@Param('slug') slug: string) {
-    return this.prisma.product.findUnique({
-      where: { slug },
-      include: { category: true, variants: { include: { offers: { include: { seller: true } } } } },
-    });
+  @Get('products')
+  getProducts() {
+    return { count: LIVE_CATALOG.length, products: LIVE_CATALOG };
   }
 
   @Post('products')
-  createProduct(@Body() body: any) {
-    return this.prisma.product.create({
-      data: {
-        categoryId: body.categoryId,
-        title: body.title,
-        slug: body.slug,
-        brand: body.brand,
-        description: body.description,
-        imageUrl: body.imageUrl,
-        isApproved: true,
-        variants: {
-          create: {
-            sku: body.sku,
-            optionValues: JSON.stringify({ edition: 'Standard' }),
-            offers: {
-              create: {
-                sellerId: body.sellerId,
-                currency: 'PKR',
-                priceMinor: Math.round(body.pricePkr * 100),
-                availableQty: body.stockQty,
-              },
-            },
-          },
-        },
-      },
-    });
+  addProduct(@Headers('x-admin-pin') pin: string, @Body() body: MarketplaceProduct) {
+    if (pin !== '2026') throw new UnauthorizedException('Invalid Security Admin PIN');
+    const item: MarketplaceProduct = { ...body, id: body.id || `MS-${Date.now().toString().slice(-4)}` };
+    const idx = LIVE_CATALOG.findIndex((p) => p.id === item.id);
+    if (idx >= 0) LIVE_CATALOG[idx] = item;
+    else LIVE_CATALOG.unshift(item);
+    return { status: 'saved', product: item };
+  }
+
+  @Put('products/:id')
+  updateProduct(@Headers('x-admin-pin') pin: string, @Param('id') id: string, @Body() body: Partial<MarketplaceProduct>) {
+    if (pin !== '2026') throw new UnauthorizedException('Invalid Security Admin PIN');
+    const idx = LIVE_CATALOG.findIndex((p) => p.id === id);
+    if (idx >= 0) {
+      LIVE_CATALOG[idx] = { ...LIVE_CATALOG[idx], ...body };
+      return { status: 'updated', product: LIVE_CATALOG[idx] };
+    }
+    const created = { ...(body as MarketplaceProduct), id };
+    LIVE_CATALOG.unshift(created);
+    return { status: 'created', product: created };
+  }
+
+  @Delete('products/:id')
+  deleteProduct(@Headers('x-admin-pin') pin: string, @Param('id') id: string) {
+    if (pin !== '2026') throw new UnauthorizedException('Invalid Security Admin PIN');
+    const idx = LIVE_CATALOG.findIndex((p) => p.id === id);
+    if (idx >= 0) LIVE_CATALOG.splice(idx, 1);
+    return { status: 'deleted', id };
+  }
+
+  @Post('orders')
+  createOrder(@Body() order: any) {
+    const record = { ...order, serverConfirmedAt: new Date().toISOString(), escrowStatus: 'HELD_IN_ESCROW' };
+    LIVE_ORDERS.unshift(record);
+    return { status: 'confirmed', order: record };
+  }
+
+  @Get('orders')
+  getOrders() {
+    return { count: LIVE_ORDERS.length, orders: LIVE_ORDERS };
   }
 }

@@ -22,7 +22,7 @@ export default function EnterprisePortalsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL ||| 'https://mstore-api-srzk.vercel.app/api/v1';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
 
   const selectPreset = (acc: typeof PORTAL_ACCOUNTS[0]) => {
     setSelectedRole(acc.role);

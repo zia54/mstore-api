@@ -224,7 +224,7 @@ export default function MStoreEnterpriseMarketplace() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [toast, setToast] = useState('');
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL ||| 'https://mstore-api-srzk.vercel.app/api/v1';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
 
   const notify = (msg: string) => {
     setToast(msg);

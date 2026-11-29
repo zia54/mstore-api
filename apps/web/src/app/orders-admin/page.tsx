@@ -24,7 +24,7 @@ export default function OrdersDispatchPage() {
   const [orders, setOrders] = useState<LiveOrder[]>(SAMPLE_ORDERS);
   const [toast, setToast] = useState('');
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL ||| 'https://mstore-api-srzk.vercel.app/api/v1';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
 
   const notify = (m: string) => { setToast(m); setTimeout(() => setToast(''), 3000); };
 

@@ -7,7 +7,7 @@ export default function SystemHealthPage() {
   const [checks, setChecks] = useState<CheckResult[]>([]);
   const [running, setRunning] = useState(false);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL ||| 'https://mstore-api-srzk.vercel.app/api/v1';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
 
   const runDiagnostics = async () => {
     setRunning(true);

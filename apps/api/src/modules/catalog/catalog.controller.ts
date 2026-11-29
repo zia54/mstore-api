@@ -72,4 +72,14 @@ export class CatalogController {
   getOrders() {
     return { count: LIVE_ORDERS.length, orders: LIVE_ORDERS };
   }
+  @Put('orders/:orderId/status')
+  updateOrderStatus(@Headers('x-admin-pin') pin: string, @Param('orderId') orderId: string, @Body() body: { escrowStatus: string }) {
+    if (pin !== '2026') throw new UnauthorizedException('Invalid Security Admin PIN');
+    const idx = LIVE_ORDERS.findIndex((o) => o.orderId === orderId);
+    if (idx >= 0) {
+      LIVE_ORDERS[idx] = { ...LIVE_ORDERS[idx], escrowStatus: body.escrowStatus, updatedAt: new Date().toISOString() };
+      return { status: 'updated', order: LIVE_ORDERS[idx] };
+    }
+    return { status: 'not_found', orderId };
+  }
 }

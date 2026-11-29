@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1');
+const API_URL = (process.env.NEXT_PUBLIC_API_URL | 'http://localhost:4000/api/v1');
 
 export default function AdminKycPage() {
   const [sellers, setSellers] = useState<any[]>([]);
@@ -44,7 +44,7 @@ export default function AdminKycPage() {
             <div>
               <h2 className="text-lg font-bold text-white">{s.storeName}</h2>
               <p className="text-xs text-slate-400">
-                Legal Entity: {s.legalBusinessName} ÃƒÆ’Ã‚¢Ãƒ¢Ã¢‚¬Å¡Ã‚¬Ãƒ€šÃ‚¢ NTN/Tax ID: <strong className="text-amber-300">{s.ntnOrTaxId || 'N/A'}</strong>
+                Legal Entity: {s.legalBusinessName} | NTN/Tax ID: <strong className="text-amber-300">{s.ntnOrTaxId | 'N/A'}</strong>
               </p>
               <p className="text-xs text-slate-400 mt-1">Owner: {s.user?.fullName} ({s.user?.email})</p>
             </div>

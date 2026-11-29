@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1');
+const API_URL = (process.env.NEXT_PUBLIC_API_URL | 'http://localhost:4000/api/v1');
 
 export default function AccountingLedgerPage() {
   const [data, setData] = useState<{ accounts: any[]; transactions: any[] }>({

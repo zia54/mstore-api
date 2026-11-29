@@ -22,7 +22,7 @@ export default function EnterprisePortalsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL | 'https://mstore-api-srzk.vercel.app/api/v1';
 
   const selectPreset = (acc: typeof PORTAL_ACCOUNTS[0]) => {
     setSelectedRole(acc.role);
@@ -42,7 +42,7 @@ export default function EnterprisePortalsPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Authentication failed');
+      if (!res.ok) throw new Error(data.message | 'Authentication failed');
       setSessionUser(data.user);
 
       const dashRes = await fetch(`${apiBase}/portals/dashboard`, {
@@ -51,7 +51,7 @@ export default function EnterprisePortalsPage() {
       const dashData = await dashRes.json();
       setMetrics(dashData);
     } catch (err: any) {
-      setError(err.message || 'Unable to connect to portal security server');
+      setError(err.message | 'Unable to connect to portal security server');
     } finally {
       setLoading(false);
     }
@@ -67,8 +67,7 @@ export default function EnterprisePortalsPage() {
             <p className="text-[11px] text-amber-400">Role-Based Access Control (RBAC) & Double-Entry Security</p>
           </div>
         </div>
-        <a href="/" className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-4 py-2 rounded-lg border border-amber-400/30">
-          ← Back to Marketplace
+        <a href="/" className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-4 py-2 rounded-lg border border-amber-400/30"> | Back to Marketplace
         </a>
       </header>
 
@@ -140,8 +139,8 @@ export default function EnterprisePortalsPage() {
           <div className="space-y-6">
             <div className="bg-[#0F172A] border border-amber-400/30 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <span className="text-xs text-emerald-400 font-semibold">● Authenticated Session Active</span>
-                <h2 className="text-2xl font-extrabold text-white mt-1">{metrics?.portal || sessionUser.role}</h2>
+                <span className="text-xs text-emerald-400 font-semibold"> | Authenticated Session Active</span>
+                <h2 className="text-2xl font-extrabold text-white mt-1">{metrics?.portal | sessionUser.role}</h2>
                 <p className="text-xs text-slate-300">Logged in as: {sessionUser.name} ({sessionUser.email})</p>
               </div>
               <button
@@ -170,8 +169,7 @@ export default function EnterprisePortalsPage() {
                 <h3 className="text-sm font-bold text-white mb-3">Active Payment Gateways (Pakistan & International)</h3>
                 <div className="flex flex-wrap gap-2">
                   {metrics.gateways.map((g: string) => (
-                    <span key={g} className="bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-xs px-3 py-1 rounded-full font-semibold">
-                      ✓ {g} Verified
+                    <span key={g} className="bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-xs px-3 py-1 rounded-full font-semibold"> | {g} Verified
                     </span>
                   ))}
                 </div>

@@ -24,7 +24,7 @@ export default function OrdersDispatchPage() {
   const [orders, setOrders] = useState<LiveOrder[]>(SAMPLE_ORDERS);
   const [toast, setToast] = useState('');
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL | 'https://mstore-api-srzk.vercel.app/api/v1';
 
   const notify = (m: string) => { setToast(m); setTimeout(() => setToast(''), 3000); };
 
@@ -57,11 +57,11 @@ export default function OrdersDispatchPage() {
       <header className="bg-[#0B1120] border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <div>
           <h1 className="font-extrabold text-amber-400 text-lg">M STORE LIVE ORDER & DISPATCH CENTER</h1>
-          <p className="text-xs text-slate-400">Escrow Release • Tamper-Proof Dispatch • COD Reconciliation</p>
+          <p className="text-xs text-slate-400">Escrow Release | Tamper-Proof Dispatch | COD Reconciliation</p>
         </div>
         <div className="flex gap-3">
           <a href="/portals" className="text-xs bg-slate-800 text-amber-400 px-4 py-2 rounded-lg">7 Portals</a>
-          <a href="/" className="text-xs bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg">← Back to Store</a>
+          <a href="/" className="text-xs bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg"> | Back to Store</a>
         </div>
       </header>
 
@@ -79,7 +79,7 @@ export default function OrdersDispatchPage() {
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <h2 className="text-xl font-bold text-white">Active Marketplace Orders ({orders.length})</h2>
-              <button onClick={loadOrders} className="bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold px-4 py-2 rounded-xl">↻ Refresh Live Orders</button>
+              <button onClick={loadOrders} className="bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold px-4 py-2 rounded-xl"> | Refresh Live Orders</button>
             </div>
             <div className="space-y-3">
               {orders.map((ord) => (
@@ -87,10 +87,10 @@ export default function OrdersDispatchPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-amber-400 text-sm">{ord.orderId}</span>
-                      <span className="text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-semibold">{ord.escrowStatus || 'HELD_IN_ESCROW'}</span>
+                      <span className="text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-semibold">{ord.escrowStatus | 'HELD_IN_ESCROW'}</span>
                     </div>
-                    <p className="text-sm font-bold text-white">{ord.fullName} — <span className="text-slate-300 font-normal">{ord.phone}</span></p>
-                    <p className="text-xs text-slate-400">{ord.city}: {ord.address} • Gateway: <strong className="text-amber-300">{ord.gateway}</strong> • Total: <strong className="text-emerald-400">{ord.total}</strong></p>
+                    <p className="text-sm font-bold text-white">{ord.fullName} | <span className="text-slate-300 font-normal">{ord.phone}</span></p>
+                    <p className="text-xs text-slate-400">{ord.city}: {ord.address} | Gateway: <strong className="text-amber-300">{ord.gateway}</strong> | Total: <strong className="text-emerald-400">{ord.total}</strong></p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {['HELD_IN_ESCROW', 'PACKED_SEALED', 'DISPATCHED', 'DELIVERED', 'REFUNDED'].map((st) => (
@@ -98,7 +98,7 @@ export default function OrdersDispatchPage() {
                         key={st}
                         onClick={() => changeStatus(ord.orderId, st)}
                         className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
-                          (ord.escrowStatus || 'HELD_IN_ESCROW') === st
+                          (ord.escrowStatus | 'HELD_IN_ESCROW') === st
                             ? 'bg-amber-400 text-slate-950 border-amber-400'
                             : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/50'
                         }`}

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1');
+const API_URL = (process.env.NEXT_PUBLIC_API_URL | 'http://localhost:4000/api/v1');
 
 export default function DigitalPaymentPage() {
   const [form, setForm] = useState({
@@ -26,7 +26,7 @@ export default function DigitalPaymentPage() {
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Verification submission failed');
+      if (!res.ok) throw new Error(data.message | 'Verification submission failed');
       setResult(`Payment proof submitted for ${data.orderNumber}! Status: ${data.status}`);
     } catch (err: any) {
       setResult('Error: ' + err.message);
@@ -50,8 +50,8 @@ export default function DigitalPaymentPage() {
       <main className="mx-auto max-w-2xl p-6 space-y-6">
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5 space-y-2 text-sm">
           <h2 className="font-bold text-emerald-300">Official M Store Merchant Accounts</h2>
-          <p>ÃƒÆ’Ã‚¢Ãƒ¢Ã¢‚¬Å¡Ã‚¬Ãƒ€šÃ‚¢ <strong>EasyPaisa / JazzCash Merchant:</strong> 0300-8492019 (M Store Pvt Ltd)</p>
-          <p>ÃƒÆ’Ã‚¢Ãƒ¢Ã¢‚¬Å¡Ã‚¬Ãƒ€šÃ‚¢ <strong>Raast ID / IBAN:</strong> PK36MEZN0001920104829102 (Meezan Bank)</p>
+          <p> | <strong>EasyPaisa / JazzCash Merchant:</strong> 0300-8492019 (M Store Pvt Ltd)</p>
+          <p> | <strong>Raast ID / IBAN:</strong> PK36MEZN0001920104829102 (Meezan Bank)</p>
           <p className="text-xs text-slate-400 pt-1">Transfer your order total and enter the Transaction ID (TID) below.</p>
         </div>
 

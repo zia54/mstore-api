@@ -13,7 +13,7 @@ export default function SellerCentralPage() {
 
   const handlePublish = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !price) return;
+    if (!title | !price) return;
     const newProd = {
       id: `MS-${Date.now().toString().slice(-4)}`,
       title,
@@ -44,11 +44,11 @@ export default function SellerCentralPage() {
       <header className="bg-[#0B1120] border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <div>
           <h1 className="font-extrabold text-amber-400 text-lg">M STORE SELLER CENTRAL</h1>
-          <p className="text-xs text-slate-400">KYC Verified Vendor • Automated Escrow Settlements</p>
+          <p className="text-xs text-slate-400">KYC Verified Vendor | Automated Escrow Settlements</p>
         </div>
         <div className="flex gap-3">
           <a href="/portals" className="text-xs bg-slate-800 text-amber-400 px-4 py-2 rounded-lg">7 Portals</a>
-          <a href="/" className="text-xs bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg">← View Live Store</a>
+          <a href="/" className="text-xs bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg"> | View Live Store</a>
         </div>
       </header>
 
@@ -56,8 +56,8 @@ export default function SellerCentralPage() {
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="bg-[#0F172A] border border-slate-800 p-5 rounded-2xl"><p className="text-xs text-slate-400">Total Escrow Sales</p><p className="text-xl font-black text-amber-400 mt-1">PKR 4,250,000</p></div>
           <div className="bg-[#0F172A] border border-slate-800 p-5 rounded-2xl"><p className="text-xs text-slate-400">Available Payout</p><p className="text-xl font-black text-emerald-400 mt-1">PKR 640,000</p></div>
-          <div className="bg-[#0F172A] border border-slate-800 p-5 rounded-2xl"><p className="text-xs text-slate-400">Seller Rating</p><p className="text-xl font-black text-white mt-1">★ 4.9 / 5.0</p></div>
-          <div className="bg-[#0F172A] border border-slate-800 p-5 rounded-2xl"><p className="text-xs text-slate-400">KYC & Tax Status</p><p className="text-sm font-bold text-emerald-400 mt-2">✓ NTN & Bank Verified</p></div>
+          <div className="bg-[#0F172A] border border-slate-800 p-5 rounded-2xl"><p className="text-xs text-slate-400">Seller Rating</p><p className="text-xl font-black text-white mt-1"> | 4.9 / 5.0</p></div>
+          <div className="bg-[#0F172A] border border-slate-800 p-5 rounded-2xl"><p className="text-xs text-slate-400">KYC & Tax Status</p><p className="text-sm font-bold text-emerald-400 mt-2"> | NTN & Bank Verified</p></div>
         </div>
 
         <div className="bg-[#0F172A] border border-amber-400/30 rounded-2xl p-6 max-w-2xl">

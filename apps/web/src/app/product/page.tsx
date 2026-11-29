@@ -23,7 +23,7 @@ export default function ProductDetailPage() {
   const handleAsk = (e: React.FormEvent) => {
     e.preventDefault();
     if (!question.trim()) return;
-    setQnaList([{ q: question.trim(), a: 'Seller Response Pending — Typical reply under 2 hours.' }, ...qnaList]);
+    setQnaList([{ q: question.trim(), a: 'Seller Response Pending | Typical reply under 2 hours.' }, ...qnaList]);
     setQuestion('');
   };
 
@@ -34,12 +34,12 @@ export default function ProductDetailPage() {
           <div className="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 font-black flex items-center justify-center">M</div>
           <div>
             <h1 className="font-extrabold text-white">M STORE FLAGSHIP SHOWCASE</h1>
-            <p className="text-[11px] text-amber-400">Verified Authenticity • Escrow Protected • Affiliate Ready</p>
+            <p className="text-[11px] text-amber-400">Verified Authenticity | Escrow Protected | Affiliate Ready</p>
           </div>
         </div>
         <div className="flex gap-3">
           <a href="/checkout" className="text-xs bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg">Express Checkout</a>
-          <a href="/" className="text-xs bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg">← Back to Catalog</a>
+          <a href="/" className="text-xs bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg"> | Back to Catalog</a>
         </div>
       </header>
 
@@ -52,10 +52,10 @@ export default function ProductDetailPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <span className="bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full">Escrow Verified Flagship</span>
-              <span className="text-xs text-emerald-400 font-semibold">● In Stock (28 Units Ready)</span>
+              <span className="text-xs text-emerald-400 font-semibold"> | In Stock (28 Units Ready)</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white">Geneva Chronograph Gold Edition — Limited Series</h2>
-            <p className="text-xs text-slate-400">Sold by <strong className="text-white">Chronos Royal Official</strong> • Rating: <span className="text-amber-400 font-bold">★ 4.9 (184 Verified Reviews)</span></p>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-white">Geneva Chronograph Gold Edition | Limited Series</h2>
+            <p className="text-xs text-slate-400">Sold by <strong className="text-white">Chronos Royal Official</strong> | Rating: <span className="text-amber-400 font-bold"> | 4.9 (184 Verified Reviews)</span></p>
 
             <div className="flex items-baseline gap-3 pt-1">
               <span className="text-3xl font-black text-amber-400">PKR 32,000</span>
@@ -93,7 +93,7 @@ export default function ProductDetailPage() {
                 onClick={() => setWishlisted(!wishlisted)}
                 className={`px-4 py-3 rounded-xl border text-xs font-bold ${wishlisted ? 'bg-rose-950 border-rose-500 text-rose-300' : 'bg-slate-950 border-slate-700 text-slate-300'}`}
               >
-                {wishlisted ? '♥ Saved' : '♡ Wishlist'}
+                {wishlisted ? ' | Saved' : ' | Wishlist'}
               </button>
             </div>
 
@@ -115,13 +115,13 @@ export default function ProductDetailPage() {
             <h3 className="text-lg font-bold text-white">Verified Purchase Reviews</h3>
             <div className="space-y-3 text-xs">
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1">
-                <div className="flex justify-between"><strong className="text-white">Hamza Tariq — Islamabad</strong><span className="text-amber-400">★★★★★</span></div>
-                <span className="text-[10px] text-emerald-400">✓ Verified Escrow Purchase</span>
+                <div className="flex justify-between"><strong className="text-white">Hamza Tariq | Islamabad</strong><span className="text-amber-400"> | </span></div>
+                <span className="text-[10px] text-emerald-400"> | Verified Escrow Purchase</span>
                 <p className="text-slate-300 pt-1">Arrived in a sealed tamper-proof luxury box within 24 hours. Build quality rivals international luxury brands.</p>
               </div>
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1">
-                <div className="flex justify-between"><strong className="text-white">Ayesha Khan — Lahore</strong><span className="text-amber-400">★★★★★</span></div>
-                <span className="text-[10px] text-emerald-400">✓ Verified Escrow Purchase</span>
+                <div className="flex justify-between"><strong className="text-white">Ayesha Khan | Lahore</strong><span className="text-amber-400"> | </span></div>
+                <span className="text-[10px] text-emerald-400"> | Verified Escrow Purchase</span>
                 <p className="text-slate-300 pt-1">Paid via Raast smoothly and tracked every step. Highly recommended flagship store.</p>
               </div>
             </div>

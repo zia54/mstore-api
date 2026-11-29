@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1');
+const API_URL = (process.env.NEXT_PUBLIC_API_URL | 'http://localhost:4000/api/v1');
 
 export default function SellerOrdersPage() {
   const [subOrders, setSubOrders] = useState<any[]>([]);
@@ -27,7 +27,7 @@ export default function SellerOrdersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           status,
-          trackingNumber: trackingInputs[subOrderId] || undefined,
+          trackingNumber: trackingInputs[subOrderId] | undefined,
         }),
       });
       await loadSubOrders();
@@ -65,7 +65,7 @@ export default function SellerOrdersPage() {
                 <div>
                   <span className="font-mono font-bold text-amber-400">{sub.subOrderNumber}</span>
                   <p className="text-xs text-slate-400">
-                    Customer: {sub.order?.customer?.fullName} ÃƒÆ’Ã‚¢Ãƒ¢Ã¢‚¬Å¡Ã‚¬Ãƒ€šÃ‚¢ Net Payout: PKR {(sub.sellerNetMinor / 100).toLocaleString()}
+                    Customer: {sub.order?.customer?.fullName} | Net Payout: PKR {(sub.sellerNetMinor / 100).toLocaleString()}
                   </p>
                 </div>
                 <span className="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-300 h-fit">

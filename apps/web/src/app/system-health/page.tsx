@@ -7,7 +7,7 @@ export default function SystemHealthPage() {
   const [checks, setChecks] = useState<CheckResult[]>([]);
   const [running, setRunning] = useState(false);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL | 'https://mstore-api-srzk.vercel.app/api/v1';
 
   const runDiagnostics = async () => {
     setRunning(true);
@@ -17,7 +17,7 @@ export default function SystemHealthPage() {
       const res = await fetch(`${apiBase}/catalog/health`);
       if (res.ok) {
         const data = await res.json();
-        results.push({ name: 'Backend API & Catalog Engine', status: 'PASS', detail: `Online (${data.service}) • Live Products: ${data.liveCustomProducts}` });
+        results.push({ name: 'Backend API & Catalog Engine', status: 'PASS', detail: `Online (${data.service}) | Live Products: ${data.liveCustomProducts}` });
       } else {
         results.push({ name: 'Backend API & Catalog Engine', status: 'WARN', detail: `HTTP ${res.status}` });
       }
@@ -47,9 +47,9 @@ export default function SystemHealthPage() {
       <header className="bg-[#0B1120] border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <div>
           <h1 className="font-extrabold text-amber-400 text-lg">M STORE ENTERPRISE QA & PRODUCTION HEALTH</h1>
-          <p className="text-xs text-slate-400">Automated Endpoint Verification • Security Audit • Deployment Status</p>
+          <p className="text-xs text-slate-400">Automated Endpoint Verification | Security Audit | Deployment Status</p>
         </div>
-        <a href="/" className="text-xs bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg">← Back to Marketplace</a>
+        <a href="/" className="text-xs bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg"> | Back to Marketplace</a>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -59,7 +59,7 @@ export default function SystemHealthPage() {
             <p className="text-xs text-slate-400 mt-1">Verifies API health, RBAC portals, catalog persistence, and security headers.</p>
           </div>
           <button onClick={runDiagnostics} disabled={running} className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs">
-            {running ? 'Running Tests...' : '↻ Re-Run Automated QA'}
+            {running ? 'Running Tests...' : ' | Re-Run Automated QA'}
           </button>
         </div>
 

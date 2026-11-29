@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 
 const PAYMENT_GATEWAYS = [
-  { id: 'RAAST', name: 'Raast Instant Bank Transfer (Pakistan)', badge: '0% Fee • Instant', region: 'Pakistan' },
+  { id: 'RAAST', name: 'Raast Instant Bank Transfer (Pakistan)', badge: '0% Fee â€¢ Instant', region: 'Pakistan' },
   { id: 'JAZZCASH', name: 'JazzCash Mobile Wallet', badge: 'Verified Merchant', region: 'Pakistan' },
   { id: 'EASYPAISA', name: 'Easypaisa Mobile Account', badge: 'Verified Merchant', region: 'Pakistan' },
   { id: 'CARD_LOCAL', name: 'Visa / Mastercard Debit & Credit Card', badge: '3D Secure SSL', region: 'Pakistan & Global' },
@@ -37,8 +37,8 @@ export default function EnterpriseCheckoutPage() {
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    const orderId = `MS-ORD-${Date.now().toString().slice(-6)}`;
-    setOrderPlaced({
+        const orderId = `MS-ORD-${Date.now().toString().slice(-6)}`;
+    const payload = {
       orderId,
       fullName,
       phone,
@@ -47,7 +47,14 @@ export default function EnterpriseCheckoutPage() {
       gateway,
       total: displayAmount,
       timestamp: new Date().toLocaleString(),
-    });
+    };
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
+    fetch(`${apiBase}/catalog/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+    setOrderPlaced(payload);
   };
 
   return (
@@ -57,10 +64,10 @@ export default function EnterpriseCheckoutPage() {
           <div className="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 font-black flex items-center justify-center">M</div>
           <div>
             <h1 className="font-extrabold text-white">M STORE SECURE CHECKOUT</h1>
-            <p className="text-[11px] text-emerald-400">PCI-DSS Tokenized • Escrow Protected Payment</p>
+            <p className="text-[11px] text-emerald-400">PCI-DSS Tokenized â€¢ Escrow Protected Payment</p>
           </div>
         </div>
-        <a href="/" className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-4 py-2 rounded-lg">← Back to Store</a>
+        <a href="/" className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-4 py-2 rounded-lg">â† Back to Store</a>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-8">
@@ -68,7 +75,7 @@ export default function EnterpriseCheckoutPage() {
           <div className="bg-[#0F172A] border border-emerald-500/40 rounded-2xl p-8 max-w-2xl mx-auto space-y-5">
             <div className="flex items-center justify-between border-b border-slate-800 pb-4">
               <div>
-                <span className="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">✓ Escrow Payment Authorized</span>
+                <span className="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">âœ“ Escrow Payment Authorized</span>
                 <h2 className="text-2xl font-extrabold text-white mt-2">Official Tax & Escrow Invoice</h2>
               </div>
               <div className="text-right">
@@ -78,7 +85,7 @@ export default function EnterpriseCheckoutPage() {
             </div>
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div><span className="text-slate-400 block">Customer:</span><strong className="text-white">{orderPlaced.fullName} ({orderPlaced.phone})</strong></div>
-              <div><span className="text-slate-400 block">Destination:</span><strong className="text-white">{orderPlaced.city} — {orderPlaced.address}</strong></div>
+              <div><span className="text-slate-400 block">Destination:</span><strong className="text-white">{orderPlaced.city} â€” {orderPlaced.address}</strong></div>
               <div><span className="text-slate-400 block">Payment Gateway:</span><strong className="text-amber-400">{orderPlaced.gateway}</strong></div>
               <div><span className="text-slate-400 block">Total Paid / Held in Escrow:</span><strong className="text-emerald-400 text-base">{orderPlaced.total}</strong></div>
             </div>

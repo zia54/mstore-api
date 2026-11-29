@@ -18,29 +18,49 @@ type Product = {
 
 const CATEGORIES = [
   'All Portions',
-  'Men & Women Fashion',
-  'Electronics & Gadgets',
+  "Men's Fashion & Apparel",
+  "Women's Fashion & Couture",
+  'Electronics & Smart Gadgets',
+  'Branded Shoes & Sneakers',
+  'Daily Essentials & Groceries',
   'Luxury Watches & Jewelry',
-  'Sneakers & Footwear',
-  'Perfumes & Cosmetics',
-  'Bags & Travel Gear',
+  'Perfumes & Personal Care',
+  'Home & Kitchen Appliances',
 ];
 
-const INITIAL_PRODUCTS: Product[] = Array.from({ length: 108 }, (_, i) => {
+const INITIAL_PRODUCTS: Product[] = Array.from({ length: 160 }, (_, i) => {
   const catList = CATEGORIES.slice(1);
   const category = catList[i % catList.length];
   const catalogData: Record<string, { names: string[]; imgs: string[]; basePrice: number; vendor: string }> = {
-    'Men & Women Fashion': {
-      names: ['Royal Cashmere Overcoat', 'Italian Silk Evening Dress', 'Tailored Oxford Blazer', 'Premium Egyptian Cotton Kurta', 'Designer Embroidered Shawl', 'Slim Fit Merino Knitwear'],
-      imgs: ['https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80', 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80', 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80'],
-      basePrice: 8500,
-      vendor: 'Aurelia Couture PK',
+    "Men's Fashion & Apparel": {
+      names: ['Royal Cashmere Men Overcoat', 'Tailored Oxford Formal Blazer', 'Premium Egyptian Cotton Kurta', 'Slim Fit Merino Men Sweater', 'Executive Charcoal Waistcoat', 'Classic Polo & Denim Set'],
+      imgs: ['https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80', 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80', 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&q=80'],
+      basePrice: 6500,
+      vendor: 'Aurelia Men Flagship',
     },
-    'Electronics & Gadgets': {
-      names: ['Studio ANC Wireless Headphones', 'UltraBook Pro 16" Workstation', '4K OLED Smart Flagship Phone', 'MagSafe Titanium Power Bank', 'Mechanical RGB Pro Keyboard', 'Smart Home Security Hub'],
+    "Women's Fashion & Couture": {
+      names: ['Italian Silk Evening Dress', 'Designer Embroidered Velvet Shawl', 'Luxury Chiffon Festive Suit', 'Tailored Women Trench Coat', 'Royal Banarasi Silk Ensemble', 'Cashmere Winter Wrap'],
+      imgs: ['https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80', 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&q=80', 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&q=80'],
+      basePrice: 8200,
+      vendor: 'Zoya Couture Studio',
+    },
+    'Electronics & Smart Gadgets': {
+      names: ['Studio ANC Wireless Headphones', 'UltraBook Pro 16" Workstation', '4K OLED Smart Flagship Phone', 'MagSafe Titanium Power Bank', 'Mechanical RGB Pro Keyboard', '4K Ultra HD Smart Security Cam'],
       imgs: ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&q=80'],
       basePrice: 24500,
       vendor: 'TechVault Official',
+    },
+    'Branded Shoes & Sneakers': {
+      names: ['AirStride Carbon Branded Sneakers', 'Handcrafted Italian Leather Loafers', 'Urban High-Top Court Trainers', 'Suede Chelsea Formal Boots', 'CloudFoam Pro Running Shoes', 'Classic Oxford Executive Shoes'],
+      imgs: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80', 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80', 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&q=80'],
+      basePrice: 11500,
+      vendor: 'Veloce Branded Footwear',
+    },
+    'Daily Essentials & Groceries': {
+      names: ['Organic Extra Virgin Olive Oil 1L', 'Himalayan Pink Salt & Spice Box', 'Premium Roasted Arabica Coffee Beans', 'Pure Sidr Mountain Honey 500g', 'Family Daily Care Hygiene Pack', 'Insulated Stainless Steel Flask'],
+      imgs: ['https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80', 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=600&q=80', 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600&q=80'],
+      basePrice: 2400,
+      vendor: 'M Store Daily Mart',
     },
     'Luxury Watches & Jewelry': {
       names: ['Geneva Chronograph Gold Edition', 'Sapphire Automatic Skeleton Watch', '18K Gold Plated Cuff Bracelet', 'Classic Leather Dress Watch', 'Diamond Cut Solitaire Pendant', 'Diver 300M Ceramic Bezel'],
@@ -48,29 +68,23 @@ const INITIAL_PRODUCTS: Product[] = Array.from({ length: 108 }, (_, i) => {
       basePrice: 32000,
       vendor: 'Chronos Royal',
     },
-    'Sneakers & Footwear': {
-      names: ['AirStride Carbon Running Shoes', 'Handcrafted Italian Leather Loafers', 'Urban High-Top Court Sneakers', 'Suede Chelsea Dress Boots', 'CloudFoam Marathon Trainers', 'Classic Oxford Formal Shoes'],
-      imgs: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80', 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80', 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&q=80'],
-      basePrice: 11200,
-      vendor: 'Veloce Footwear',
-    },
-    'Perfumes & Cosmetics': {
-      names: ['Oud Imperial Royal Elixir 100ml', 'Velvet Rose & Amber Eau de Parfum', '24K Gold Hydrating Serum', 'Midnight Saffron Signature Scent', 'Botanical Luxury Skincare Kit', 'Matte Velvet Lip & Eye Palette'],
+    'Perfumes & Personal Care': {
+      names: ['Oud Imperial Royal Elixir 100ml', 'Velvet Rose & Amber Eau de Parfum', '24K Gold Hydrating Face Serum', 'Midnight Saffron Signature Scent', 'Botanical Luxury Skincare Kit', 'Beard & Grooming Essential Set'],
       imgs: ['https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&q=80', 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&q=80', 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&q=80'],
-      basePrice: 9800,
+      basePrice: 7800,
       vendor: 'Maison de Scent',
     },
-    'Bags & Travel Gear': {
-      names: ['Full-Grain Leather Executive Briefcase', 'Hard-Shell Cabin Trolley Suitcase', 'Quilted Designer Crossbody Bag', 'Anti-Theft Laptop Backpack Pro', 'Weekender Canvas & Leather Duffle', 'RFID Protected Cardholder Wallet'],
-      imgs: ['https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=80', 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80', 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80'],
-      basePrice: 14500,
-      vendor: 'Nomad Luxury Goods',
+    'Home & Kitchen Appliances': {
+      names: ['Digital Air Fryer Pro 6L', 'Espresso Barista Coffee Machine', 'Smart Robotic Vacuum Cleaner', 'Non-Stick Granite Cookware Set', 'HEPA Air Purifier Tower', 'Cordless Steam Garment Iron'],
+      imgs: ['https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600&q=80', 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=600&q=80', 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=600&q=80'],
+      basePrice: 18500,
+      vendor: 'HomeLux Official',
     },
   };
   const info = catalogData[category];
   const idx = Math.floor(i / catList.length);
   const name = `${info.names[idx % info.names.length]} #${i + 1}`;
-  const price = info.basePrice + ((i % 7) * 1250);
+  const price = info.basePrice + ((i % 7) * 950);
   const packOptions: Product['packaging'][] = ['Verified Sealed Box', 'Luxury Gift Wrap', 'Express Tamper-Proof'];
   return {
     id: `MS-${1001 + i}`,
@@ -79,10 +93,10 @@ const INITIAL_PRODUCTS: Product[] = Array.from({ length: 108 }, (_, i) => {
     price,
     oldPrice: Math.round(price * 1.25),
     rating: Number((4.6 + (i % 5) * 0.1).toFixed(1)),
-    reviews: 42 + (i * 7) % 310,
+    reviews: 45 + (i * 7) % 320,
     vendor: info.vendor,
     packaging: packOptions[i % packOptions.length],
-    stock: 12 + (i % 45),
+    stock: 15 + (i % 45),
     image: info.imgs[idx % info.imgs.length],
     badge: i % 4 === 0 ? 'Top Rated' : i % 3 === 0 ? 'Escrow Verified' : 'Flagship Choice',
   };
@@ -91,7 +105,7 @@ const INITIAL_PRODUCTS: Product[] = Array.from({ length: 108 }, (_, i) => {
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('mstore_custom_catalog_v1');
+      const saved = localStorage.getItem('mstore_custom_catalog_v2');
       if (saved) {
         try { return JSON.parse(saved); } catch {}
       }
@@ -101,7 +115,7 @@ export default function HomePage() {
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('mstore_custom_catalog_v1', JSON.stringify(products));
+      localStorage.setItem('mstore_custom_catalog_v2', JSON.stringify(products));
     }
   }, [products]);
   const [selectedCat, setSelectedCat] = useState<string>('All Portions');
@@ -159,7 +173,7 @@ export default function HomePage() {
     setEditingProduct({
       id: `MS-${Date.now().toString().slice(-4)}`,
       title: '',
-      category: 'Men & Women Fashion',
+      category: "Men's Fashion & Apparel",
       price: 5000,
       oldPrice: 6500,
       rating: 5.0,
@@ -185,7 +199,7 @@ export default function HomePage() {
       {/* Security Top Bar */}
       <div className="bg-[#0B1120] border-b border-slate-800/80 text-xs text-slate-300 py-2 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span>256-Bit SSL Encrypted ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Escrow Buyer Protection ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Nationwide & Global Delivery</span>
+          <span>256-Bit SSL Encrypted ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ Escrow Buyer Protection ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ Nationwide & Global Delivery</span>
           <div className="flex items-center gap-4">
             <a href="/track" className="hover:text-amber-400 transition">Track Order</a><a href="/product" className="hover:text-amber-400 transition">Flagship Showcase</a><a href="/checkout" className="hover:text-amber-400 transition">Checkout</a><a href="/policies" className="hover:text-amber-400 transition">Policies & Legal</a>
             <a href="/portals" className="text-amber-400 font-bold hover:underline">7 Enterprise Portals</a><a href="/seller" className="hover:text-amber-400 transition">Seller Portal</a>
@@ -256,7 +270,7 @@ export default function HomePage() {
         <div className="rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#131C31] to-[#1E1B18] border border-amber-400/20 p-6 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <span className="inline-block bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-semibold px-3 py-1 rounded-full">
-              Verified Multi-Vendor Ecosystem ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Tamper-Proof Packaging ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Escrow Protected
+              Verified Multi-Vendor Ecosystem ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ Tamper-Proof Packaging ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ Escrow Protected
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
               Shop Direct From Verified Flagship Brands Across Pakistan
@@ -306,10 +320,10 @@ export default function HomePage() {
                 <div className="p-4 space-y-2">
                   <div className="flex items-center justify-between text-[11px] text-slate-400">
                     <span>{product.category}</span>
-                    <span className="text-amber-400 font-semibold">ÃƒÆ’Ã‚Â¢Ãƒâ€¹Ã…â€œÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ {product.rating} ({product.reviews})</span>
+                    <span className="text-amber-400 font-semibold">ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Â¹Ãƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ {product.rating} ({product.reviews})</span>
                   </div>
                   <h4 className="font-bold text-white text-sm line-clamp-1">{product.title}</h4>
-                  <p className="text-xs text-slate-400">Sold by: <span className="text-slate-200">{product.vendor}</span> ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Stock: {product.stock}</p>
+                  <p className="text-xs text-slate-400">Sold by: <span className="text-slate-200">{product.vendor}</span> ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ Stock: {product.stock}</p>
                   <div className="flex items-baseline gap-2 pt-1">
                     <span className="text-lg font-extrabold text-amber-400">PKR {product.price.toLocaleString()}</span>
                     <span className="text-xs text-slate-500 line-through">PKR {product.oldPrice.toLocaleString()}</span>
@@ -469,7 +483,7 @@ export default function HomePage() {
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-slate-800">
                 <h3 className="text-lg font-bold text-white">Escrow Protected Cart</h3>
-                <button onClick={() => setCartOpen(false)} className="text-slate-400 hover:text-white">ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢</button>
+                <button onClick={() => setCartOpen(false)} className="text-slate-400 hover:text-white">ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</button>
               </div>
               <div className="py-4 space-y-3 max-h-[65vh] overflow-y-auto">
                 {cart.length === 0 ? (
@@ -479,7 +493,7 @@ export default function HomePage() {
                     <div key={item.product.id} className="flex items-center justify-between bg-slate-900 p-3 rounded-xl">
                       <div>
                         <p className="text-sm font-semibold text-white">{item.product.title}</p>
-                        <p className="text-xs text-amber-400">PKR {item.product.price.toLocaleString()} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {item.qty}</p>
+                        <p className="text-xs text-amber-400">PKR {item.product.price.toLocaleString()} ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â {item.qty}</p>
                       </div>
                       <button onClick={() => setCart(cart.filter((c) => c.product.id !== item.product.id))} className="text-xs text-red-400">Remove</button>
                     </div>
@@ -497,7 +511,7 @@ export default function HomePage() {
                   onClick={() => { window.location.href = "/checkout"; }}
                   className="w-full bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-sm"
                 >
-                  Proceed to Secure Enterprise Checkout Ã¢â€ â€™
+                  Proceed to Secure Enterprise Checkout ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢
                 </button>
               </div>
             )}

@@ -414,7 +414,7 @@ export default function MStoreEnterpriseMarketplace() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0B1120] via-[#1E1B11] to-[#0B1120] border-b border-amber-400/40 shadow-[0_0_30px_rgba(245,158,11,0.2)] px-4 py-4">
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0B1120] via-[#1E1B11] to-[#0B1120] border-b border-amber-400/40 shadow-[0_0_30px_rgba(245,158,11,0.2)] px-4 py-4"><div className="bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-slate-950 text-[11px] font-black text-center py-1 tracking-wide">ROYAL GRAND LAUNCH — FREE NATIONWIDE DELIVERY ON ORDERS ABOVE PKR 5,000 | 100% ESCROW PROTECTED</div>
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-500 p-[2px] shadow-[0_0_28px_rgba(251,191,36,0.65)] animate-pulse"><div className="w-full h-full bg-[#090D16] rounded-2xl flex flex-col items-center justify-center"><span className="text-[9px] text-amber-400 leading-none">👑</span><span className="text-lg font-black bg-gradient-to-r from-amber-300 via-yellow-100 to-amber-400 bg-clip-text text-transparent leading-tight">MS</span></div></div>
@@ -463,7 +463,7 @@ export default function MStoreEnterpriseMarketplace() {
       </header>
 
       <section className="max-w-7xl mx-auto px-4 pt-6">
-        <div className="bg-gradient-to-r from-[#0F172A] via-[#131C31] to-[#0B1120] border border-amber-400/20 rounded-3xl p-6 md:p-10 flex flex-wrap items-center justify-between gap-6">
+        <div className="bg-gradient-to-r from-[#0F172A] via-[#131C31] to-[#0B1120] border border-amber-400/35 shadow-[0_8px_32px_rgba(245,158,11,0.12)] rounded-3xl p-6 md:p-10 flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <span className="inline-block bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-bold px-3.5 py-1 rounded-full">
               Verified Multi-Vendor Ecosystem | Tamper-Proof Packaging | Escrow Protected
@@ -496,7 +496,7 @@ export default function MStoreEnterpriseMarketplace() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filtered.map((product) => (
-            <div key={product.id} onClick={() => { setSelectedProduct(product); setPhotoIndex(0); }} className="cursor-pointer bg-[#0F172A]/90 backdrop-blur-md shadow-xl transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_35px_rgba(245,158,11,0.22)] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
+            <div key={product.id} onClick={() => { setSelectedProduct(product); setPhotoIndex(0); }} className="cursor-pointer bg-gradient-to-b from-[#11192E]/95 to-[#0A0F1D]/95 backdrop-blur-xl backdrop-blur-md shadow-xl transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_35px_rgba(245,158,11,0.22)] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
               <div>
                 <div className="relative h-52 bg-slate-950 overflow-hidden">
                   <img src={product.image} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />

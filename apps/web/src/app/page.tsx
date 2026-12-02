@@ -486,7 +486,7 @@ export default function MStoreEnterpriseMarketplace() {
         </div>
       </section>
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <main className="max-w-7xl mx-auto px-4 py-8"><section className="max-w-7xl mx-auto px-4 pt-5"><div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-gradient-to-r from-[#0F172A]/95 via-[#1C1917]/95 to-[#0F172A]/95 border border-amber-400/40 rounded-2xl p-4 shadow-[0_10px_40px_rgba(245,158,11,0.18)]"><div className="flex items-center gap-3"><span className="text-xl">🛡️</span><div><p className="text-xs font-black text-amber-300">100% ESCROW PROTECTION</p><p className="text-[11px] text-slate-300">Payment released only after delivery verification</p></div></div><div className="flex items-center gap-3"><span className="text-xl">⚡</span><div><p className="text-xs font-black text-amber-300">EXPRESS INSURED SHIPPING</p><p className="text-[11px] text-slate-300">24-48h dispatch across Pakistan & Global DHL</p></div></div><div className="flex items-center gap-3"><span className="text-xl">👑</span><div><p className="text-xs font-black text-amber-300">VIP CONCIERGE & 7-DAY RETURN</p><p className="text-[11px] text-slate-300">Dedicated support & instant refund guarantee</p></div></div></div></section>
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-extrabold text-white">
             {selectedCategory} ({filtered.length} Products)

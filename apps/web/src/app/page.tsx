@@ -400,7 +400,7 @@ export default function MStoreEnterpriseMarketplace() {
             <a href="/policies" className="hover:text-amber-400 transition">Policies & Legal</a>
             <a href="/system-health" className="hover:text-amber-400 transition">System Health</a>
             <a href="/portals" className="text-amber-400 font-bold hover:underline">Seller & Help Center</a>
-            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/seller" className="hover:text-amber-400 transition">Seller Portal</a>
+            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/affiliate" className="hover:text-amber-400 transition">Affiliate Portal</a> <a href="/finance" className="hover:text-amber-400 transition">Finance Ledger</a> <a href="/seller" className="hover:text-amber-400 transition">Seller Portal</a>
             {adminMode ? (
               <button onClick={() => setAdminMode(false)} className="bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-lg">
                 Admin Active (Lock)
@@ -476,7 +476,7 @@ export default function MStoreEnterpriseMarketplace() {
             </p>
           </div>
           <div className="flex gap-3">
-            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/seller" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-6 py-3 rounded-xl shadow-lg">
+            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/affiliate" className="hover:text-amber-400 transition">Affiliate Portal</a> <a href="/finance" className="hover:text-amber-400 transition">Finance Ledger</a> <a href="/seller" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-6 py-3 rounded-xl shadow-lg">
               Sell Any Product Worldwide
             </a>
             <a href="/track" className="bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold text-xs px-6 py-3 rounded-xl">

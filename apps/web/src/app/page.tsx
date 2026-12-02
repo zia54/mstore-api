@@ -269,7 +269,7 @@ export default function MStoreEnterpriseMarketplace() {
   const [adminMode, setAdminMode] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [showPinModal, setShowPinModal] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null); const [selectedProduct, setSelectedProduct] = useState<Product | null>(null); const [photoIndex, setPhotoIndex] = useState(0);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null); const [selectedProduct, setSelectedProduct] = useState<Product | null>(null); const [photoIndex, setPhotoIndex] = useState(0); const [wishlistIds, setWishlistIds] = useState<string[]>([]); const [compareIds, setCompareIds] = useState<string[]>([]);
   const [toast, setToast] = useState('');
 
   const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
@@ -400,7 +400,7 @@ export default function MStoreEnterpriseMarketplace() {
             <a href="/policies" className="hover:text-amber-400 transition">Policies & Legal</a>
             <a href="/system-health" className="hover:text-amber-400 transition">System Health</a>
             <a href="/portals" className="text-amber-400 font-bold hover:underline">Seller & Help Center</a>
-            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/affiliate" className="hover:text-amber-400 transition">Affiliate Portal</a> <a href="/finance" className="hover:text-amber-400 transition">Finance Ledger</a> <a href="/logistics" className="hover:text-amber-400 transition">Logistics</a> <a href="/support" className="hover:text-amber-400 transition">Support</a> <a href="/seller" className="hover:text-amber-400 transition">Seller Portal</a>
+            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/affiliate" className="hover:text-amber-400 transition">Affiliate Portal</a> <a href="/finance" className="hover:text-amber-400 transition">Finance Ledger</a> <a href="/logistics" className="hover:text-amber-400 transition">Logistics</a> <a href="/support" className="hover:text-amber-400 transition">Support</a> <a href="/store" className="hover:text-amber-400 transition">Storefronts</a> <a href="/seller" className="hover:text-amber-400 transition">Seller Portal</a>
             {adminMode ? (
               <button onClick={() => setAdminMode(false)} className="bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-lg">
                 Admin Active (Lock)
@@ -476,7 +476,7 @@ export default function MStoreEnterpriseMarketplace() {
             </p>
           </div>
           <div className="flex gap-3">
-            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/affiliate" className="hover:text-amber-400 transition">Affiliate Portal</a> <a href="/finance" className="hover:text-amber-400 transition">Finance Ledger</a> <a href="/logistics" className="hover:text-amber-400 transition">Logistics</a> <a href="/support" className="hover:text-amber-400 transition">Support</a> <a href="/seller" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-6 py-3 rounded-xl shadow-lg">
+            <a href="/login" className="text-emerald-400 font-bold hover:underline">Login / Register</a> <a href="/affiliate" className="hover:text-amber-400 transition">Affiliate Portal</a> <a href="/finance" className="hover:text-amber-400 transition">Finance Ledger</a> <a href="/logistics" className="hover:text-amber-400 transition">Logistics</a> <a href="/support" className="hover:text-amber-400 transition">Support</a> <a href="/store" className="hover:text-amber-400 transition">Storefronts</a> <a href="/seller" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-6 py-3 rounded-xl shadow-lg">
               Sell Any Product Worldwide
             </a>
             <a href="/track" className="bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold text-xs px-6 py-3 rounded-xl">
@@ -650,7 +650,7 @@ export default function MStoreEnterpriseMarketplace() {
                   </div>
                 </div>
                 <div className="flex gap-3 pt-2">
-                  <button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">Add to Cart</button>
+                  <button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">Add to Cart</button><div className="flex gap-1.5 mt-1.5"><button type="button" onClick={(e) => { e.stopPropagation(); setWishlistIds((w) => w.includes(product.id) ? w.filter((x) => x !== product.id) : [...w, product.id]); }} className="flex-1 bg-slate-900 border border-slate-700 hover:border-amber-400 text-[10px] font-bold py-1 rounded-lg text-amber-300">{wishlistIds.includes(product.id) ? "Saved in Wishlist" : "+ Wishlist"}</button><button type="button" onClick={(e) => { e.stopPropagation(); setCompareIds((cList) => cList.includes(product.id) ? cList.filter((x) => x !== product.id) : [...cList.slice(-2), product.id]); }} className="flex-1 bg-slate-900 border border-slate-700 hover:border-sky-400 text-[10px] font-bold py-1 rounded-lg text-sky-300">{compareIds.includes(product.id) ? "Comparing" : "+ Compare"}</button></div>
                   <button onClick={() => { addToCart(selectedProduct); window.location.href = '/checkout'; }} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition">Buy Now</button>
                 </div>
               </div>

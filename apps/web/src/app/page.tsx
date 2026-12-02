@@ -10,14 +10,14 @@ type Product = {
   rating: number;
   reviews: number;
   vendor: string;
-  packaging: 'Verified Sealed Box' | 'Luxury Gift Wrap' | 'Express Tamper-Proof';
+  packaging: 'Original Box' | 'Gift Packing' | 'Fast Delivery';
   stock: number;
   image: string;
   badge: string;
 };
 
 const CATEGORIES = [
-  'All Portions',
+  'All Categories',
   "Men's Fashion & Apparel",
   "Women's Fashion & Couture",
   'Electronics & Smart Gadgets',
@@ -234,7 +234,7 @@ const CATALOG_MATRIX: Record<string, { items: { name: string; img: string; price
 const INITIAL_PRODUCTS: Product[] = (() => {
   const list: Product[] = [];
   const catList = CATEGORIES.slice(1);
-  const packOptions: Product['packaging'][] = ['Verified Sealed Box', 'Luxury Gift Wrap', 'Express Tamper-Proof'];
+  const packOptions: Product['packaging'][] = ['Original Box', 'Gift Packing', 'Fast Delivery'];
   for (let itemIdx = 0; itemIdx < 20; itemIdx++) {
     for (let catIdx = 0; catIdx < catList.length; catIdx++) {
       const category = catList[catIdx];
@@ -262,14 +262,14 @@ const INITIAL_PRODUCTS: Product[] = (() => {
 
 export default function MStoreEnterpriseMarketplace() {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [selectedCategory, setSelectedCategory] = useState('All Portions');
+  const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState<{ product: Product; qty: number }[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [showPinModal, setShowPinModal] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null); const [selectedProduct, setSelectedProduct] = useState<Product | null>(null); const [photoIndex, setPhotoIndex] = useState(0);
   const [toast, setToast] = useState('');
 
   const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
@@ -311,7 +311,7 @@ export default function MStoreEnterpriseMarketplace() {
   }, [products]);
 
   const filtered = products.filter((p) => {
-    const matchCat = selectedCategory === 'All Portions' || p.category === selectedCategory;
+    const matchCat = selectedCategory === 'All Categories' || p.category === selectedCategory;
     const q = search.toLowerCase().trim();
     const matchSearch = !q || p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.vendor.toLowerCase().includes(q);
     return matchCat && matchSearch;
@@ -374,7 +374,7 @@ export default function MStoreEnterpriseMarketplace() {
       rating: 4.9,
       reviews: 10,
       vendor: 'M Store Official',
-      packaging: 'Verified Sealed Box',
+      packaging: 'Original Box',
       stock: 25,
       image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80',
       badge: 'New Arrival',
@@ -395,11 +395,11 @@ export default function MStoreEnterpriseMarketplace() {
           <div className="flex flex-wrap items-center gap-3">
             <a href="/orders-admin" className="hover:text-amber-400 transition">Order Control</a>
             <a href="/track" className="hover:text-amber-400 transition">Track Order</a>
-            <a href="/product" className="hover:text-amber-400 transition">Flagship Showcase</a>
+            <a href="/product" className="hover:text-amber-400 transition">Featured Items</a>
             <a href="/checkout" className="hover:text-amber-400 transition">Checkout</a>
             <a href="/policies" className="hover:text-amber-400 transition">Policies & Legal</a>
             <a href="/system-health" className="hover:text-amber-400 transition">System Health</a>
-            <a href="/portals" className="text-amber-400 font-bold hover:underline">7 Enterprise Portals</a>
+            <a href="/portals" className="text-amber-400 font-bold hover:underline">Seller & Help Center</a>
             <a href="/seller" className="hover:text-amber-400 transition">Seller Portal</a>
             {adminMode ? (
               <button onClick={() => setAdminMode(false)} className="bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-lg">
@@ -440,7 +440,7 @@ export default function MStoreEnterpriseMarketplace() {
               </button>
             )}
             <button onClick={() => setCartOpen(true)} className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-lg">
-              Escrow Cart ({cart.reduce((s, i) => s + i.qty, 0)})
+              My Cart ({cart.reduce((s, i) => s + i.qty, 0)})
             </button>
           </div>
         </div>
@@ -469,10 +469,10 @@ export default function MStoreEnterpriseMarketplace() {
               Verified Multi-Vendor Ecosystem | Tamper-Proof Packaging | Escrow Protected
             </span>
             <h2 className="text-3xl md:text-4xl font-black text-white leading-tight">
-              Shop Direct From Verified Flagship Brands Across Pakistan
+              Shop Quality Products Across Pakistan with Cash on Delivery
             </h2>
             <p className="text-xs md:text-sm text-slate-300">
-              Pay securely via Cash on Delivery, EasyPaisa, JazzCash, Cards, or Raast Instant Transfer with real-time sealed packaging verification.
+              Easy shopping with Cash on Delivery, JazzCash, EasyPaisa, and fast nationwide home delivery.
             </p>
           </div>
           <div className="flex gap-3">
@@ -496,7 +496,7 @@ export default function MStoreEnterpriseMarketplace() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filtered.map((product) => (
-            <div key={product.id} className="bg-[#0F172A] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
+            <div key={product.id} onClick={() => { setSelectedProduct(product); setPhotoIndex(0); }} className="cursor-pointer bg-[#0F172A]/90 backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_35px_rgba(245,158,11,0.22)] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
               <div>
                 <div className="relative h-52 bg-slate-950 overflow-hidden">
                   <img src={product.image} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
@@ -523,11 +523,10 @@ export default function MStoreEnterpriseMarketplace() {
               </div>
 
               <div className="px-4 pb-4 space-y-2">
-                <button
-                  onClick={() => addToCart(product)}
+                <button onClick={(e) => { e.stopPropagation(); addToCart(product); }}
                   className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs transition"
                 >
-                  Add to Escrow Cart
+                  Add to Cart
                 </button>
                 {adminMode && (
                   <div className="flex gap-2">
@@ -558,6 +557,74 @@ export default function MStoreEnterpriseMarketplace() {
         </div>
       </main>
 
+            {selectedProduct && (() => {
+        const idx = products.findIndex((x) => x.id === selectedProduct.id);
+        const photos = [
+          selectedProduct.image,
+          products[(idx + 1) % products.length]?.image || selectedProduct.image,
+          products[(idx + 2) % products.length]?.image || selectedProduct.image,
+          products[(idx + 3) % products.length]?.image || selectedProduct.image,
+          products[(idx + 4) % products.length]?.image || selectedProduct.image,
+        ];
+        return (
+          <div onClick={() => setSelectedProduct(null)} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div onClick={(e) => e.stopPropagation()} className="bg-[#0F172A] border border-amber-400/40 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
+              <div className="bg-slate-950 p-4 flex flex-col justify-between gap-3">
+                <div className="relative h-72 md:h-80 rounded-2xl overflow-hidden border border-slate-800">
+                  <img src={photos[photoIndex]} alt={selectedProduct.title} className="w-full h-full object-cover transition duration-300" />
+                  <span className="absolute top-3 left-3 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                    Photo {photoIndex + 1} of 5
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {photos.map((src, i) => (
+                    <button key={i} type="button" onClick={() => setPhotoIndex(i)} className={`h-14 rounded-xl overflow-hidden border-2 transition ${photoIndex === i ? 'border-amber-400 scale-105' : 'border-slate-800 opacity-70 hover:opacity-100'}`}>
+                      <img src={src} alt={`View ${i + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="p-6 flex flex-col justify-between space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-bold text-amber-400 uppercase">{selectedProduct.category}</span>
+                      <h3 className="text-xl font-black text-white mt-1">{selectedProduct.title}</h3>
+                    </div>
+                    <button onClick={() => setSelectedProduct(null)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded-lg text-xs font-bold">Close</button>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="bg-amber-400/20 text-amber-300 px-2.5 py-1 rounded-full font-bold">Rating {selectedProduct.rating} / 5 ({selectedProduct.reviews} Customer Reviews)</span>
+                    <span className="text-emerald-400 font-bold">In Stock ({selectedProduct.stock})</span>
+                  </div>
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-2xl font-black text-amber-400">PKR {selectedProduct.price.toLocaleString()}</span>
+                    <span className="text-sm text-slate-500 line-through">PKR {selectedProduct.oldPrice.toLocaleString()}</span>
+                    <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">18% OFF</span>
+                  </div>
+                  <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs text-slate-300">
+                    <p className="font-bold text-amber-300">Product Details & Description</p>
+                    <p>High-quality {selectedProduct.title} from {selectedProduct.vendor}. Carefully checked before dispatch and packed in {selectedProduct.packaging}.</p>
+                    <ul className="list-disc list-inside text-[11px] text-slate-400 space-y-1">
+                      <li>Delivery: 2 to 4 Working Days across Pakistan</li>
+                      <li>Payment: Cash on Delivery, EasyPaisa, JazzCash & Bank Card</li>
+                      <li>Return Policy: 7-Day Easy Return & Exchange Guarantee</li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">
+                    Add to Cart
+                  </button>
+                  <button onClick={() => { addToCart(selectedProduct); window.location.href = '/checkout'; }} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition">
+                    Buy Now
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {showPinModal && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <form onSubmit={verifyAdminPin} className="bg-[#0F172A] border border-amber-400/40 rounded-2xl p-6 max-w-sm w-full space-y-4">
@@ -620,9 +687,9 @@ export default function MStoreEnterpriseMarketplace() {
               onChange={(e) => setEditingProduct({ ...editingProduct, packaging: e.target.value as Product['packaging'] })}
               className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
             >
-              <option value="Verified Sealed Box">Verified Sealed Box</option>
-              <option value="Luxury Gift Wrap">Luxury Gift Wrap</option>
-              <option value="Express Tamper-Proof">Express Tamper-Proof</option>
+              <option value="Original Box">Original Box</option>
+              <option value="Gift Packing">Gift Packing</option>
+              <option value="Fast Delivery">Fast Delivery</option>
             </select>
             <div className="space-y-1">
               <label className="text-xs text-amber-400 font-semibold block">Upload Product Image (Laptop/Mobile) or Paste URL:</label>
@@ -662,7 +729,7 @@ export default function MStoreEnterpriseMarketplace() {
           <div className="bg-[#0B1120] border-l border-slate-800 w-full max-w-md p-6 flex flex-col justify-between">
             <div className="space-y-4 overflow-y-auto">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-lg font-extrabold text-white">Escrow Protected Cart</h3>
+                <h3 className="text-lg font-extrabold text-white">Shopping Cart</h3>
                 <button onClick={() => setCartOpen(false)} className="text-slate-400 hover:text-white text-sm">Close</button>
               </div>
               {cart.length === 0 ? (

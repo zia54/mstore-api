@@ -33,7 +33,7 @@ export default function CustomerSupportDisputePortal() {
           </select>
           <textarea required rows={4} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Describe your issue or return reason..." className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white" />
           <button type="submit" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-6 py-3 rounded-xl">Create Support Ticket</button>
-          {ticketId && <p className="text-xs text-emerald-400 font-bold">Ticket Created: {ticketId} — Assigned to M Store Dispute Resolution Team.</p>}
+          {ticketId && <p className="text-xs text-emerald-400 font-bold">Ticket Created: {ticketId}  Assigned to M Store Dispute Resolution Team.</p>}
         </form>
       </div>
     </div>

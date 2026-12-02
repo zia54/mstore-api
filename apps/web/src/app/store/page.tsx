@@ -41,13 +41,13 @@ export default function SellerStorefrontPage() {
               <div className="relative h-48">
                 <img src={p.img} alt={p.title} className="w-full h-full object-cover" />
                 <button onClick={() => toggleWish(p.id)} className="absolute top-3 right-3 bg-slate-950/80 border border-amber-400/40 px-2.5 py-1 rounded-full text-xs">
-                  {wishlist.includes(p.id) ? '❤️ Saved' : '🤍 Save'}
+                  {wishlist.includes(p.id) ? ' Saved' : ' Save'}
                 </button>
               </div>
               <div className="p-4 space-y-2">
                 <h3 className="font-bold text-white text-sm">{p.title}</h3>
                 <p className="text-xs text-amber-400 font-black">PKR {p.price.toLocaleString()}</p>
-                <p className="text-[11px] text-slate-400">Rating {p.rating}/5 • In Stock ({p.stock})</p>
+                <p className="text-[11px] text-slate-400">Rating {p.rating}/5  In Stock ({p.stock})</p>
               </div>
             </div>
           ))}

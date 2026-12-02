@@ -99,7 +99,7 @@ export default function AdminGovernancePortal() {
             {logs.map((l) => (
               <div key={l.id} className="bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 flex flex-wrap justify-between gap-2">
                 <span className="font-mono text-amber-400">{l.id} [{l.actor}]</span>
-                <span className="text-white font-semibold">{l.action} — {l.target}</span>
+                <span className="text-white font-semibold">{l.action}  {l.target}</span>
                 <span className="text-slate-400">{l.timestamp}</span>
               </div>
             ))}

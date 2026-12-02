@@ -49,7 +49,7 @@ async function runFullEnterpriseVerification() {
     assert.ok(data, `Empty JSON from ${api}`);
     console.log(`[PASS] API Route: ${api} -> 200 OK`);
   }
-  console.log("=== ALL 27 ENTERPRISE ROUTES & APIS VERIFIED 100% ===");
+  console.log("=== ALL 28 ENTERPRISE ROUTES & APIS VERIFIED 100% ===");
 }
 
 runFullEnterpriseVerification();

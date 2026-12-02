@@ -559,7 +559,59 @@ export default function MStoreEnterpriseMarketplace() {
 
             {selectedProduct && (() => {
         const idx = products.findIndex((x) => x.id === selectedProduct.id);
-        const sameCategory = products.filter((x) => x.category === selectedProduct.category && x.id !== selectedProduct.id); const keyword = selectedProduct.title.split(" ").pop()?.toLowerCase() || ""; const strictMatch = sameCategory.filter((x) => x.title.toLowerCase().includes(keyword)); const chosen = strictMatch.length >= 4 ? strictMatch : [selectedProduct, selectedProduct, selectedProduct, selectedProduct]; const photos = [selectedProduct.image, chosen[0]?.image || selectedProduct.image, chosen[1]?.image || selectedProduct.image, chosen[2]?.image || selectedProduct.image, chosen[3]?.image || selectedProduct.image];
+        const STYLE_BANKS: Record<string, string[]> = {
+  "Men's Fashion & Apparel": [
+    "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80",
+    "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80",
+    "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80",
+    "https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80",
+    "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
+    "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&q=80",
+    "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80",
+    "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80"
+  ],
+  "Women's Fashion & Couture": [
+    "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80",
+    "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600&q=80",
+    "https://images.unsplash.com/photo-1544441893-675973e31985?w=600&q=80",
+    "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&q=80",
+    "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600&q=80",
+    "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80",
+    "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600&q=80"
+  ],
+  "Electronics & Smart Gadgets": [
+    "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
+    "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&q=80",
+    "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600&q=80",
+    "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&q=80",
+    "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80",
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&q=80"
+  ],
+  "Branded Shoes & Sneakers": [
+    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
+    "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80",
+    "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&q=80",
+    "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&q=80",
+    "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?w=600&q=80",
+    "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=600&q=80"
+  ],
+  "Luxury Watches & Jewelry": [
+    "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80",
+    "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=600&q=80",
+    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80",
+    "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=600&q=80",
+    "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?w=600&q=80"
+  ]
+};
+const bank = STYLE_BANKS[selectedProduct.category] || products.filter((x) => x.category === selectedProduct.category).map((x) => x.image);
+const distinctOthers = bank.filter((u) => u !== selectedProduct.image);
+const photos = [
+  selectedProduct.image,
+  distinctOthers[0] || selectedProduct.image,
+  distinctOthers[1] || selectedProduct.image,
+  distinctOthers[2] || selectedProduct.image,
+  distinctOthers[3] || selectedProduct.image
+];
         return (
           <div onClick={() => setSelectedProduct(null)} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
             <div onClick={(e) => e.stopPropagation()} className="bg-[#0F172A] border border-amber-400/40 shadow-2xl rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
@@ -597,7 +649,7 @@ export default function MStoreEnterpriseMarketplace() {
                     <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">18% OFF</span>
                   </div>
                   <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs text-slate-300">
-                    <p className="font-bold text-amber-300">Color & Style Variants + Product Description</p><div className="flex flex-wrap gap-2 py-1">{["View 1 (Front)", "View 2 (Style)", "View 3 (Color)", "View 4 (Detail)", "View 5 (Edition)"].map((clr, ci) => (<button key={clr} type="button" onClick={() => setPhotoIndex(ci)} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${photoIndex === ci ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400"}`}>{clr}</button>))}</div>
+                    <p className="font-bold text-amber-300">Color & Style Variants + Product Description</p><div className="flex flex-wrap gap-2 py-1">{["Camel Brown", "Midnight Black", "Denim Blue", "Charcoal Grey", "Classic Edition"].map((clr, ci) => (<button key={clr} type="button" onClick={() => setPhotoIndex(ci)} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${photoIndex === ci ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400"}`}>{clr}</button>))}</div>
                     <p>High-quality {selectedProduct.title} from {selectedProduct.vendor}. Carefully checked before dispatch and packed in {selectedProduct.packaging}.</p>
                     <ul className="list-disc list-inside text-[11px] text-slate-400 space-y-1">
                       <li>Delivery: 2 to 4 Working Days across Pakistan</li>

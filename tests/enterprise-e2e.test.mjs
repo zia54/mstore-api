@@ -27,7 +27,9 @@ const getApis = [
   "/api/support/tickets",
   "/api/seller/payouts",
   "/api/catalog",
-  "/api/disputes"
+  "/api/disputes",
+  "/api/system/metrics",
+  "/api/orders/track"
 ];
 
 async function runFullEnterpriseVerification() {
@@ -44,7 +46,7 @@ async function runFullEnterpriseVerification() {
     assert.ok(data, `Empty JSON from ${api}`);
     console.log(`[PASS] API Route: ${api} -> 200 OK`);
   }
-  console.log("=== ALL 22 ENTERPRISE ROUTES & APIS VERIFIED 100% ===");
+  console.log("=== ALL 24 ENTERPRISE ROUTES & APIS VERIFIED 100% ===");
 }
 
 runFullEnterpriseVerification();

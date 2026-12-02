@@ -382,7 +382,7 @@ export default function MStoreEnterpriseMarketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-[#050811] via-[#121829] to-[#080C17] text-slate-100 font-sans">
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-2xl text-xs">
           {toast}
@@ -414,10 +414,10 @@ export default function MStoreEnterpriseMarketplace() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 bg-[#070B14]/95 backdrop-blur border-b border-slate-800 px-4 py-4">
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0B1120] via-[#1E1B11] to-[#0B1120] border-b border-amber-400/40 shadow-[0_0_30px_rgba(245,158,11,0.2)] px-4 py-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center shadow-lg">M</div>
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-400 animate-pulse shadow-[0_0_20px_rgba(251,191,36,0.6)] text-slate-950 font-black text-xl flex items-center justify-center shadow-lg">M</div>
             <div>
               <h1 className="text-xl font-black tracking-wide text-white">M STORE</h1>
               <p className="text-[10px] tracking-widest text-amber-400 uppercase">Luxury Global Marketplace</p>
@@ -491,7 +491,7 @@ export default function MStoreEnterpriseMarketplace() {
           <h3 className="text-lg font-extrabold text-white">
             {selectedCategory} ({filtered.length} Products)
           </h3>
-          <span className="text-xs text-slate-400">Real products with verified photos</span>
+          <span className="text-xs text-slate-400">Click any card for 4 photos & full details</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

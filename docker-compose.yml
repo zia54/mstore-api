@@ -1,0 +1,24 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mstore-postgres
+    environment:
+      POSTGRES_USER: mstore_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeStrong2026!}
+      POSTGRES_DB: mstore_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: mstore-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

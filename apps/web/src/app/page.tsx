@@ -477,7 +477,7 @@ export default function MStoreEnterpriseMarketplace() {
           </div>
           <div className="flex gap-3">
             <a href="/seller" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-6 py-3 rounded-xl shadow-lg">
-              Sell on M Store
+              Sell Any Product Worldwide
             </a>
             <a href="/track" className="bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold text-xs px-6 py-3 rounded-xl">
               Track Shipment
@@ -559,58 +559,63 @@ export default function MStoreEnterpriseMarketplace() {
 
             {selectedProduct && (() => {
         const idx = products.findIndex((x) => x.id === selectedProduct.id);
-        const STYLE_BANKS: Record<string, string[]> = {
-  "Men's Fashion & Apparel": [
+        const STRICT_ITEM_PHOTOS: Record<string, string[]> = {
+  jacket: [
     "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80",
     "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80",
     "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80",
     "https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80",
-    "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
-    "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&q=80",
-    "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80",
-    "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80"
+    "https://images.unsplash.com/photo-1544441893-675973e31985?w=600&q=80"
   ],
-  "Women's Fashion & Couture": [
+  coat: [
     "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80",
     "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600&q=80",
-    "https://images.unsplash.com/photo-1544441893-675973e31985?w=600&q=80",
-    "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&q=80",
-    "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600&q=80",
-    "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&q=80",
-    "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600&q=80"
+    "https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80",
+    "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
+    "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&q=80"
   ],
-  "Electronics & Smart Gadgets": [
+  headphones: [
     "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
-    "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&q=80",
-    "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600&q=80",
-    "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&q=80",
-    "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80",
-    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&q=80"
+    "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&q=80",
+    "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&q=80",
+    "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&q=80",
+    "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=600&q=80"
   ],
-  "Branded Shoes & Sneakers": [
+  sneakers: [
     "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
     "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80",
     "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&q=80",
     "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&q=80",
-    "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?w=600&q=80",
-    "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=600&q=80"
+    "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?w=600&q=80"
   ],
-  "Luxury Watches & Jewelry": [
+  watch: [
     "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80",
     "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=600&q=80",
     "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80",
     "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=600&q=80",
     "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?w=600&q=80"
+  ],
+  perfume: [
+    "https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&q=80",
+    "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&q=80",
+    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&q=80",
+    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=600&q=80",
+    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&q=80"
   ]
 };
-const bank = STYLE_BANKS[selectedProduct.category] || products.filter((x) => x.category === selectedProduct.category).map((x) => x.image);
-const distinctOthers = bank.filter((u) => u !== selectedProduct.image);
+const tLower = selectedProduct.title.toLowerCase();
+const matchedKey = Object.keys(STRICT_ITEM_PHOTOS).find((k) => tLower.includes(k));
+const sameWordItems = products.filter((x) => {
+  const lastWord = selectedProduct.title.split(" ").pop()?.toLowerCase() || "";
+  return lastWord.length > 2 && x.title.toLowerCase().includes(lastWord) && x.image !== selectedProduct.image;
+}).map((x) => x.image);
+const exactPool = matchedKey ? STRICT_ITEM_PHOTOS[matchedKey].filter((u) => u !== selectedProduct.image) : sameWordItems;
 const photos = [
   selectedProduct.image,
-  distinctOthers[0] || selectedProduct.image,
-  distinctOthers[1] || selectedProduct.image,
-  distinctOthers[2] || selectedProduct.image,
-  distinctOthers[3] || selectedProduct.image
+  exactPool[0] || selectedProduct.image,
+  exactPool[1] || selectedProduct.image,
+  exactPool[2] || selectedProduct.image,
+  exactPool[3] || selectedProduct.image
 ];
         return (
           <div onClick={() => setSelectedProduct(null)} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -703,13 +708,7 @@ const photos = [
               placeholder="Product Name"
               className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
             />
-            <select
-              value={editingProduct.category}
-              onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
-            >
-              {CATEGORIES.slice(1).map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <input required list="all-world-cats" value={editingProduct.category} onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })} placeholder="Type Any Category in the World (e.g. Fashion, Electronics, Auto, Home, Sports, Books, Toys...)" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" /><datalist id="all-world-cats">{CATEGORIES.slice(1).map((c) => <option key={c} value={c} />)}<option value="All-in-One Global Products" /><option value="Automobiles & Bikes" /><option value="Sports & Fitness" /><option value="Books & Stationery" /><option value="Toys & Baby Care" /><option value="Furniture & Decor" /><option value="Real Estate & Services" /></datalist>
             <div className="grid grid-cols-2 gap-2">
               <input
                 required

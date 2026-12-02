@@ -66,19 +66,8 @@ export default function SellerCentralPage() {
           <form onSubmit={handlePublish} className="space-y-3">
             <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Product Title" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
-                <option>Men & Women Fashion</option>
-                <option>Electronics & Gadgets</option>
-                <option>Luxury Watches & Jewelry</option>
-                <option>Sneakers & Footwear</option>
-                <option>Perfumes & Cosmetics</option>
-                <option>Bags & Travel Gear</option>
-              </select>
-              <select value={packaging} onChange={(e) => setPackaging(e.target.value as any)} className="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
-                <option value="Verified Sealed Box">Verified Sealed Box</option>
-                <option value="Luxury Gift Wrap">Luxury Gift Wrap</option>
-                <option value="Express Tamper-Proof">Express Tamper-Proof</option>
-              </select>
+              <input required placeholder="Enter Any Product Category (All-in-One Global Selling)" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
+              <input required placeholder="Enter Any Product Category (All-in-One Global Selling)" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <input required type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price (PKR)" className="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />

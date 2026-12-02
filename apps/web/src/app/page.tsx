@@ -382,14 +382,14 @@ export default function MStoreEnterpriseMarketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1e1b4b] via-[#311042] to-[#1e293b] text-slate-100 font-sans">
+    <div className="min-h-screen bg-[#F6F4EF] text-slate-900 font-sans">
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-2xl text-xs">
           {toast}
         </div>
       )}
 
-      <div className="bg-[#0B1120] border-b border-slate-800 px-4 py-2.5 text-[11px] text-slate-300">
+      <div className="bg-[#0B1120] border-b border-slate-800 px-4 py-2.5 text-[11px] text-slate-600">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>256-Bit SSL Encrypted | 100% Escrow Buyer Protection | Nationwide & Global Delivery</span>
           <div className="flex flex-wrap items-center gap-3">
@@ -419,7 +419,7 @@ export default function MStoreEnterpriseMarketplace() {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-400 animate-pulse shadow-[0_0_20px_rgba(251,191,36,0.6)] text-slate-950 font-black text-xl flex items-center justify-center shadow-lg">M</div>
             <div>
-              <h1 className="text-xl font-black tracking-wide text-white">M STORE</h1>
+              <h1 className="text-xl font-black tracking-wide text-slate-900">M STORE</h1>
               <p className="text-[10px] tracking-widest text-amber-400 uppercase">Luxury Global Marketplace</p>
             </div>
           </div>
@@ -429,7 +429,7 @@ export default function MStoreEnterpriseMarketplace() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search 160 products, brands, or categories..."
-              className="w-full bg-[#0F172A] border border-slate-700 focus:border-amber-400 rounded-full px-5 py-2.5 text-sm text-white outline-none"
+              className="w-full bg-[#0F172A] border border-slate-700 focus:border-amber-400 rounded-full px-5 py-2.5 text-sm text-slate-900 outline-none"
             />
           </div>
 
@@ -453,7 +453,7 @@ export default function MStoreEnterpriseMarketplace() {
               className={`whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition ${
                 selectedCategory === cat
                   ? 'bg-amber-400 text-slate-950'
-                  : 'bg-[#0F172A] text-slate-300 hover:bg-slate-800 border border-slate-800'
+                  : 'bg-[#0F172A] text-slate-600 hover:bg-slate-800 border border-slate-800'
               }`}
             >
               {cat}
@@ -468,10 +468,10 @@ export default function MStoreEnterpriseMarketplace() {
             <span className="inline-block bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-bold px-3.5 py-1 rounded-full">
               Verified Multi-Vendor Ecosystem | Tamper-Proof Packaging | Escrow Protected
             </span>
-            <h2 className="text-3xl md:text-4xl font-black text-white leading-tight">
+            <h2 className="text-3xl md:text-4xl font-black text-slate-900 leading-tight">
               Shop Quality Products Across Pakistan with Cash on Delivery
             </h2>
-            <p className="text-xs md:text-sm text-slate-300">
+            <p className="text-xs md:text-sm text-slate-600">
               Easy shopping with Cash on Delivery, JazzCash, EasyPaisa, and fast nationwide home delivery.
             </p>
           </div>
@@ -479,7 +479,7 @@ export default function MStoreEnterpriseMarketplace() {
             <a href="/seller" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-6 py-3 rounded-xl shadow-lg">
               Sell on M Store
             </a>
-            <a href="/track" className="bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold text-xs px-6 py-3 rounded-xl">
+            <a href="/track" className="bg-slate-900 hover:bg-slate-800 text-slate-900 border border-slate-700 font-bold text-xs px-6 py-3 rounded-xl">
               Track Shipment
             </a>
           </div>
@@ -488,15 +488,15 @@ export default function MStoreEnterpriseMarketplace() {
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-extrabold text-white">
+          <h3 className="text-lg font-extrabold text-slate-900">
             {selectedCategory} ({filtered.length} Products)
           </h3>
-          <span className="text-xs text-slate-400">Click any card for 4 photos & full details</span>
+          <span className="text-xs text-slate-500">Click any card for 4 photos & full details</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filtered.map((product) => (
-            <div key={product.id} onClick={() => { setSelectedProduct(product); setPhotoIndex(0); }} className="cursor-pointer bg-[#0F172A]/90 backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_35px_rgba(245,158,11,0.22)] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
+            <div key={product.id} onClick={() => { setSelectedProduct(product); setPhotoIndex(0); }} className="cursor-pointer bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_35px_rgba(245,158,11,0.22)] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
               <div>
                 <div className="relative h-52 bg-slate-950 overflow-hidden">
                   <img src={product.image} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
@@ -509,12 +509,12 @@ export default function MStoreEnterpriseMarketplace() {
                 </div>
 
                 <div className="p-4 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500">
                     <span className="truncate max-w-[160px]">{product.category}</span>
                     <span className="text-amber-400 font-bold">Rating {product.rating} ({product.reviews})</span>
                   </div>
-                  <h4 className="font-bold text-white text-sm line-clamp-1">{product.title}</h4>
-                  <p className="text-[11px] text-slate-400">Vendor: {product.vendor} | Stock: {product.stock}</p>
+                  <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{product.title}</h4>
+                  <p className="text-[11px] text-slate-500">Vendor: {product.vendor} | Stock: {product.stock}</p>
                   <div className="flex items-baseline gap-2 pt-1">
                     <span className="text-base font-black text-amber-400">PKR {product.price.toLocaleString()}</span>
                     <span className="text-xs text-slate-500 line-through">PKR {product.oldPrice.toLocaleString()}</span>
@@ -559,10 +559,10 @@ export default function MStoreEnterpriseMarketplace() {
 
             {selectedProduct && (() => {
         const idx = products.findIndex((x) => x.id === selectedProduct.id);
-        const sameCat = products.filter((x) => x.category === selectedProduct.category && x.id !== selectedProduct.id); const photos = [selectedProduct.image, sameCat[0]?.image || selectedProduct.image, sameCat[1]?.image || selectedProduct.image, sameCat[2]?.image || selectedProduct.image, sameCat[3]?.image || selectedProduct.image];
+        const itemType = selectedProduct.title.split(" ").pop()?.toLowerCase() || "product"; const sameType = products.filter((x) => x.title.toLowerCase().endsWith(itemType) && x.id !== selectedProduct.id); const pool = sameType.length >= 4 ? sameType : products.filter((x) => x.category === selectedProduct.category && x.id !== selectedProduct.id); const photos = [selectedProduct.image, pool[0]?.image || selectedProduct.image, pool[1]?.image || selectedProduct.image, pool[2]?.image || selectedProduct.image, pool[3]?.image || selectedProduct.image];
         return (
           <div onClick={() => setSelectedProduct(null)} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div onClick={(e) => e.stopPropagation()} className="bg-[#0F172A] border border-amber-400/40 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
+            <div onClick={(e) => e.stopPropagation()} className="bg-white border border-stone-200 shadow-2xl rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
               <div className="bg-slate-950 p-4 flex flex-col justify-between gap-3">
                 <div className="relative h-72 md:h-80 rounded-2xl overflow-hidden border border-slate-800">
                   <img src={photos[photoIndex]} alt={selectedProduct.title} className="w-full h-full object-cover transition duration-300" />
@@ -583,9 +583,9 @@ export default function MStoreEnterpriseMarketplace() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-bold text-amber-400 uppercase">{selectedProduct.category}</span>
-                      <h3 className="text-xl font-black text-white mt-1">{selectedProduct.title}</h3>
+                      <h3 className="text-xl font-black text-slate-900 mt-1">{selectedProduct.title}</h3>
                     </div>
-                    <button onClick={() => setSelectedProduct(null)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded-lg text-xs font-bold">Close</button>
+                    <button onClick={() => setSelectedProduct(null)} className="bg-slate-800 hover:bg-slate-700 text-slate-900 px-3 py-1 rounded-lg text-xs font-bold">Close</button>
                   </div>
                   <div className="flex items-center gap-3 text-xs">
                     <span className="bg-amber-400/20 text-amber-300 px-2.5 py-1 rounded-full font-bold">Rating {selectedProduct.rating} / 5 ({selectedProduct.reviews} Customer Reviews)</span>
@@ -596,10 +596,10 @@ export default function MStoreEnterpriseMarketplace() {
                     <span className="text-sm text-slate-500 line-through">PKR {selectedProduct.oldPrice.toLocaleString()}</span>
                     <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">18% OFF</span>
                   </div>
-                  <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs text-slate-300">
-                    <p className="font-bold text-amber-300">Color & Style Variants + Product Description</p><div className="flex flex-wrap gap-2 py-1">{["Classic Edition", "Midnight Black", "Royal Brown", "Pearl White", "Limited Gold"].map((clr, ci) => (<button key={clr} type="button" onClick={() => setPhotoIndex(ci)} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${photoIndex === ci ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400"}`}>{clr}</button>))}</div>
+                  <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs text-slate-600">
+                    <p className="font-bold text-amber-300">Color & Style Variants + Product Description</p><div className="flex flex-wrap gap-2 py-1">{["View 1 (Front)", "View 2 (Style)", "View 3 (Color)", "View 4 (Detail)", "View 5 (Edition)"].map((clr, ci) => (<button key={clr} type="button" onClick={() => setPhotoIndex(ci)} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${photoIndex === ci ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400"}`}>{clr}</button>))}</div>
                     <p>High-quality {selectedProduct.title} from {selectedProduct.vendor}. Carefully checked before dispatch and packed in {selectedProduct.packaging}.</p>
-                    <ul className="list-disc list-inside text-[11px] text-slate-400 space-y-1">
+                    <ul className="list-disc list-inside text-[11px] text-slate-500 space-y-1">
                       <li>Delivery: 2 to 4 Working Days across Pakistan</li>
                       <li>Payment: Cash on Delivery, EasyPaisa, JazzCash & Bank Card</li>
                       <li>Return Policy: 7-Day Easy Return & Exchange Guarantee</li>
@@ -621,20 +621,20 @@ export default function MStoreEnterpriseMarketplace() {
       })()}
       {showPinModal && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <form onSubmit={verifyAdminPin} className="bg-[#0F172A] border border-amber-400/40 rounded-2xl p-6 max-w-sm w-full space-y-4">
-            <h3 className="text-lg font-bold text-white">Security Admin Verification</h3>
-            <p className="text-xs text-slate-400">Enter Security PIN to manage products, prices & photos.</p>
+          <form onSubmit={verifyAdminPin} className="bg-white border border-stone-200 shadow-2xl rounded-2xl p-6 max-w-sm w-full space-y-4">
+            <h3 className="text-lg font-bold text-slate-900">Security Admin Verification</h3>
+            <p className="text-xs text-slate-500">Enter Security PIN to manage products, prices & photos.</p>
             <input
               type="password"
               required
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               placeholder="Enter Admin PIN"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900"
             />
             <div className="flex gap-2">
               <button type="submit" className="flex-1 bg-amber-400 text-slate-950 font-bold py-2 rounded-xl text-xs">Unlock</button>
-              <button type="button" onClick={() => setShowPinModal(false)} className="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs">Cancel</button>
+              <button type="button" onClick={() => setShowPinModal(false)} className="bg-slate-800 text-slate-900 px-4 py-2 rounded-xl text-xs">Cancel</button>
             </div>
           </form>
         </div>
@@ -642,19 +642,19 @@ export default function MStoreEnterpriseMarketplace() {
 
       {editingProduct && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
-          <form onSubmit={handleSaveProduct} className="bg-[#0F172A] border border-amber-400/40 rounded-2xl p-6 max-w-md w-full space-y-3">
-            <h3 className="text-lg font-bold text-white">Add or Edit Product</h3>
+          <form onSubmit={handleSaveProduct} className="bg-white border border-stone-200 shadow-2xl rounded-2xl p-6 max-w-md w-full space-y-3">
+            <h3 className="text-lg font-bold text-slate-900">Add or Edit Product</h3>
             <input
               required
               value={editingProduct.title}
               onChange={(e) => setEditingProduct({ ...editingProduct, title: e.target.value })}
               placeholder="Product Name"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900"
             />
             <select
               value={editingProduct.category}
               onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900"
             >
               {CATEGORIES.slice(1).map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -665,7 +665,7 @@ export default function MStoreEnterpriseMarketplace() {
                 value={editingProduct.price}
                 onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
                 placeholder="Price (PKR)"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900"
               />
               <input
                 required
@@ -673,13 +673,13 @@ export default function MStoreEnterpriseMarketplace() {
                 value={editingProduct.stock}
                 onChange={(e) => setEditingProduct({ ...editingProduct, stock: Number(e.target.value) })}
                 placeholder="Stock"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900"
               />
             </div>
             <select
               value={editingProduct.packaging}
               onChange={(e) => setEditingProduct({ ...editingProduct, packaging: e.target.value as Product['packaging'] })}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900"
             >
               <option value="Original Box">Original Box</option>
               <option value="Gift Packing">Gift Packing</option>
@@ -700,7 +700,7 @@ export default function MStoreEnterpriseMarketplace() {
                     reader.readAsDataURL(file);
                   }
                 }}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-600"
               />
             </div>
             <input
@@ -708,11 +708,11 @@ export default function MStoreEnterpriseMarketplace() {
               value={editingProduct.image}
               onChange={(e) => setEditingProduct({ ...editingProduct, image: e.target.value })}
               placeholder="Image URL"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900"
             />
             <div className="flex gap-2 pt-2">
               <button type="submit" className="flex-1 bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs">Save Product</button>
-              <button type="button" onClick={() => setEditingProduct(null)} className="bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs">Cancel</button>
+              <button type="button" onClick={() => setEditingProduct(null)} className="bg-slate-800 text-slate-900 px-4 py-2.5 rounded-xl text-xs">Cancel</button>
             </div>
           </form>
         </div>
@@ -723,16 +723,16 @@ export default function MStoreEnterpriseMarketplace() {
           <div className="bg-[#0B1120] border-l border-slate-800 w-full max-w-md p-6 flex flex-col justify-between">
             <div className="space-y-4 overflow-y-auto">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-lg font-extrabold text-white">Shopping Cart</h3>
-                <button onClick={() => setCartOpen(false)} className="text-slate-400 hover:text-white text-sm">Close</button>
+                <h3 className="text-lg font-extrabold text-slate-900">Shopping Cart</h3>
+                <button onClick={() => setCartOpen(false)} className="text-slate-500 hover:text-slate-900 text-sm">Close</button>
               </div>
               {cart.length === 0 ? (
-                <p className="text-xs text-slate-400 py-10 text-center">Your cart is empty.</p>
+                <p className="text-xs text-slate-500 py-10 text-center">Your cart is empty.</p>
               ) : (
                 cart.map((item) => (
                   <div key={item.product.id} className="bg-[#0F172A] p-3 rounded-xl flex items-center justify-between gap-3 border border-slate-800">
                     <div>
-                      <p className="text-xs font-bold text-white">{item.product.title}</p>
+                      <p className="text-xs font-bold text-slate-900">{item.product.title}</p>
                       <p className="text-[11px] text-amber-400">PKR {item.product.price.toLocaleString()} x {item.qty}</p>
                     </div>
                     <button

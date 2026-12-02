@@ -1,54 +1,31 @@
 import { NextResponse } from 'next/server';
 
-interface SellerApp {
+interface GovernanceItem {
   id: string;
+  sellerId: string;
   businessName: string;
-  ntnOrReg: string;
-  city: string;
-  commissionPct: number;
-  status: 'PENDING_KYC' | 'APPROVED' | 'SUSPENDED';
+  kycStatus: string;
+  riskScore: number;
+  flagReason: string;
 }
 
-interface AuditItem {
-  id: string;
-  actor: string;
-  action: string;
-  target: string;
-  timestamp: string;
-}
-
-const sellers = (globalThis as Record<string, unknown>).__mstoreSellers as SellerApp[] || [
-  { id: 'SLR-101', businessName: 'Royal Leather & Apparel House', ntnOrReg: 'NTN-4489210-7', city: 'Lahore', commissionPct: 10, status: 'APPROVED' },
-  { id: 'SLR-102', businessName: 'TechPulse Global Electronics', ntnOrReg: 'NTN-7731094-2', city: 'Islamabad', commissionPct: 8, status: 'PENDING_KYC' },
-  { id: 'SLR-103', businessName: 'Jhang Heritage Textiles & Crafts', ntnOrReg: 'NTN-9920145-1', city: 'Jhang', commissionPct: 7, status: 'PENDING_KYC' }
+const govStore = (globalThis as Record<string, unknown>).__mstoreGov as GovernanceItem[] || [
+  { id: 'GOV-101', sellerId: 'SLR-101', businessName: 'Royal Leather & Apparel House', kycStatus: 'APPROVED', riskScore: 12, flagReason: 'Verified business & NTN' },
+  { id: 'GOV-102', sellerId: 'SLR-102', businessName: 'TechPulse Global Electronics', kycStatus: 'PENDING_REVIEW', riskScore: 34, flagReason: 'Awaiting bank IBAN verification' }
 ];
-(globalThis as Record<string, unknown>).__mstoreSellers = sellers;
-
-const auditLogs = (globalThis as Record<string, unknown>).__mstoreAudit as AuditItem[] || [
-  { id: 'AUD-5001', actor: 'SUPER_ADMIN', action: 'SYSTEM_INITIALIZED', target: 'M Store Governance Engine', timestamp: '2026-12-02 18:00 PKT' }
-];
-(globalThis as Record<string, unknown>).__mstoreAudit = auditLogs;
+(globalThis as Record<string, unknown>).__mstoreGov = govStore;
 
 export async function GET() {
-  return NextResponse.json({ sellers, auditLogs });
+  return NextResponse.json({ items: govStore });
 }
 
 export async function POST(req: Request) {
-  const { sellerId, status, commissionPct, actor } = await req.json();
-  const target = sellers.find((s) => s.id === sellerId);
+  const { sellerId, kycStatus, flagReason } = await req.json();
+  const target = govStore.find((g) => g.sellerId === sellerId);
   if (!target) {
-    return NextResponse.json({ message: 'Seller record not found.' }, { status: 404 });
+    return NextResponse.json({ message: 'Seller governance record not found.' }, { status: 404 });
   }
-  if (status) target.status = status;
-  if (typeof commissionPct === 'number') target.commissionPct = commissionPct;
-
-  auditLogs.unshift({
-    id: `AUD-${Math.floor(1000 + Math.random() * 9000)}`,
-    actor: String(actor || 'SUPER_ADMIN'),
-    action: `SELLER_${target.status} (Commission: ${target.commissionPct}%)`,
-    target: `${target.businessName} (${target.id})`,
-    timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
-  });
-
-  return NextResponse.json({ seller: target, auditLogs, message: 'Action committed to immutable audit log.' });
+  if (kycStatus) target.kycStatus = String(kycStatus).toUpperCase();
+  if (flagReason) target.flagReason = String(flagReason);
+  return NextResponse.json({ item: target, message: 'Governance record updated.' });
 }

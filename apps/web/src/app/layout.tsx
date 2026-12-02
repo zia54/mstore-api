@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           aria-label="WhatsApp Live Support"
           className="fixed bottom-5 left-5 z-50 flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-3 rounded-full shadow-2xl transition"
         >
-          <span> | WhatsApp Concierge</span>
+          <span> | WhatsApp Contact</span>
         </a>
       </body>
     </html>

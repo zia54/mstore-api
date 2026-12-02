@@ -382,7 +382,7 @@ export default function MStoreEnterpriseMarketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#050811] via-[#121829] to-[#080C17] text-slate-100 font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-[#1e1b4b] via-[#311042] to-[#1e293b] text-slate-100 font-sans">
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-2xl text-xs">
           {toast}
@@ -559,13 +559,7 @@ export default function MStoreEnterpriseMarketplace() {
 
             {selectedProduct && (() => {
         const idx = products.findIndex((x) => x.id === selectedProduct.id);
-        const photos = [
-          selectedProduct.image,
-          products[(idx + 1) % products.length]?.image || selectedProduct.image,
-          products[(idx + 2) % products.length]?.image || selectedProduct.image,
-          products[(idx + 3) % products.length]?.image || selectedProduct.image,
-          products[(idx + 4) % products.length]?.image || selectedProduct.image,
-        ];
+        const sameCat = products.filter((x) => x.category === selectedProduct.category && x.id !== selectedProduct.id); const photos = [selectedProduct.image, sameCat[0]?.image || selectedProduct.image, sameCat[1]?.image || selectedProduct.image, sameCat[2]?.image || selectedProduct.image, sameCat[3]?.image || selectedProduct.image];
         return (
           <div onClick={() => setSelectedProduct(null)} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
             <div onClick={(e) => e.stopPropagation()} className="bg-[#0F172A] border border-amber-400/40 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
@@ -603,7 +597,7 @@ export default function MStoreEnterpriseMarketplace() {
                     <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">18% OFF</span>
                   </div>
                   <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs text-slate-300">
-                    <p className="font-bold text-amber-300">Product Details & Description</p>
+                    <p className="font-bold text-amber-300">Color & Style Variants + Product Description</p><div className="flex flex-wrap gap-2 py-1">{["Classic Edition", "Midnight Black", "Royal Brown", "Pearl White", "Limited Gold"].map((clr, ci) => (<button key={clr} type="button" onClick={() => setPhotoIndex(ci)} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${photoIndex === ci ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400"}`}>{clr}</button>))}</div>
                     <p>High-quality {selectedProduct.title} from {selectedProduct.vendor}. Carefully checked before dispatch and packed in {selectedProduct.packaging}.</p>
                     <ul className="list-disc list-inside text-[11px] text-slate-400 space-y-1">
                       <li>Delivery: 2 to 4 Working Days across Pakistan</li>

@@ -558,73 +558,61 @@ export default function MStoreEnterpriseMarketplace() {
       </main>
 
             {selectedProduct && (() => {
-        const idx = products.findIndex((x) => x.id === selectedProduct.id);
-        const STRICT_ITEM_PHOTOS: Record<string, string[]> = {
-  jacket: [
-    "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80",
-    "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80",
-    "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80",
-    "https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80",
-    "https://images.unsplash.com/photo-1544441893-675973e31985?w=600&q=80"
-  ],
-  coat: [
-    "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80",
-    "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600&q=80",
-    "https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80",
-    "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
-    "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&q=80"
-  ],
-  headphones: [
-    "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
-    "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&q=80",
-    "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&q=80",
-    "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&q=80",
-    "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=600&q=80"
-  ],
-  sneakers: [
-    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
-    "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80",
-    "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&q=80",
-    "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&q=80",
-    "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?w=600&q=80"
-  ],
-  watch: [
-    "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80",
-    "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=600&q=80",
-    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80",
-    "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=600&q=80",
-    "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?w=600&q=80"
-  ],
-  perfume: [
-    "https://images.unsplash.com/photo-1541643600914-78b084683601?w=600&q=80",
-    "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&q=80",
-    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&q=80",
-    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=600&q=80",
-    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600&q=80"
-  ]
-};
-const tLower = selectedProduct.title.toLowerCase();
-const matchedKey = Object.keys(STRICT_ITEM_PHOTOS).find((k) => tLower.includes(k));
-const sameWordItems = products.filter((x) => {
-  const lastWord = selectedProduct.title.split(" ").pop()?.toLowerCase() || "";
-  return lastWord.length > 2 && x.title.toLowerCase().includes(lastWord) && x.image !== selectedProduct.image;
-}).map((x) => x.image);
-const exactPool = matchedKey ? STRICT_ITEM_PHOTOS[matchedKey].filter((u) => u !== selectedProduct.image) : sameWordItems;
-const ITEM_PHOTOS: Record<string, string[]> = { jacket: ["https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80","https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80","https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80","https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80","https://images.unsplash.com/photo-1544441893-675973e31985?w=600&q=80"], coat: ["https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80","https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600&q=80","https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80","https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80","https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&q=80"], headphones: ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80","https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&q=80","https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&q=80","https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&q=80","https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=600&q=80"], sneakers: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80","https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80","https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&q=80","https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&q=80","https://images.unsplash.com/photo-1512374382149-233c42b6a83b?w=600&q=80"], watch: ["https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80","https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=600&q=80","https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80","https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=600&q=80","https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?w=600&q=80"] }; const key = Object.keys(ITEM_PHOTOS).find((k) => selectedProduct.title.toLowerCase().includes(k)); const list = key ? ITEM_PHOTOS[key].filter((u) => u !== selectedProduct.image) : [selectedProduct.image, selectedProduct.image, selectedProduct.image, selectedProduct.image]; const photos = [selectedProduct.image, list[0] || selectedProduct.image, list[1] || selectedProduct.image, list[2] || selectedProduct.image, list[3] || selectedProduct.image];
+        const GALLERY_MAP: Record<string, string[]> = {
+          jacket: [
+            "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80",
+            "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80",
+            "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80",
+            "https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80",
+            "https://images.unsplash.com/photo-1544441893-675973e31985?w=600&q=80"
+          ],
+          coat: [
+            "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80",
+            "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600&q=80",
+            "https://images.unsplash.com/photo-1544923246-77307dd654cb?w=600&q=80",
+            "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
+            "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=600&q=80"
+          ],
+          headphones: [
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
+            "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&q=80",
+            "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&q=80",
+            "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&q=80",
+            "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=600&q=80"
+          ],
+          sneakers: [
+            "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
+            "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80",
+            "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=600&q=80",
+            "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&q=80",
+            "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?w=600&q=80"
+          ],
+          watch: [
+            "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80",
+            "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=600&q=80",
+            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80",
+            "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=600&q=80",
+            "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?w=600&q=80"
+          ]
+        };
+        const titleLow = selectedProduct.title.toLowerCase();
+        const foundKey = Object.keys(GALLERY_MAP).find((k) => titleLow.includes(k));
+        const variants = foundKey ? GALLERY_MAP[foundKey].filter((u) => u !== selectedProduct.image) : [selectedProduct.image, selectedProduct.image, selectedProduct.image, selectedProduct.image];
+        const photos = [selectedProduct.image, variants[0] || selectedProduct.image, variants[1] || selectedProduct.image, variants[2] || selectedProduct.image, variants[3] || selectedProduct.image];
         return (
           <div onClick={() => setSelectedProduct(null)} className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div onClick={(e) => e.stopPropagation()} className="bg-[#0F172A] border border-amber-400/40 shadow-2xl rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
+            <div onClick={(e) => e.stopPropagation()} className="bg-[#0F172A] border border-amber-400/40 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
               <div className="bg-slate-950 p-4 flex flex-col justify-between gap-3">
                 <div className="relative h-72 md:h-80 rounded-2xl overflow-hidden border border-slate-800">
                   <img src={photos[photoIndex]} alt={selectedProduct.title} className="w-full h-full object-cover transition duration-300" />
                   <span className="absolute top-3 left-3 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
-                    Photo {photoIndex + 1} of 5
+                    Style {photoIndex + 1} of 5
                   </span>
                 </div>
                 <div className="grid grid-cols-5 gap-2">
                   {photos.map((src, i) => (
                     <button key={i} type="button" onClick={() => setPhotoIndex(i)} className={`h-14 rounded-xl overflow-hidden border-2 transition ${photoIndex === i ? 'border-amber-400 scale-105' : 'border-slate-800 opacity-70 hover:opacity-100'}`}>
-                      <img src={src} alt={`View ${i + 1}`} className="w-full h-full object-cover" />
+                      <img src={src} alt={`Style ${i + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -639,31 +627,31 @@ const ITEM_PHOTOS: Record<string, string[]> = { jacket: ["https://images.unsplas
                     <button onClick={() => setSelectedProduct(null)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded-lg text-xs font-bold">Close</button>
                   </div>
                   <div className="flex items-center gap-3 text-xs">
-                    <span className="bg-amber-400/20 text-amber-300 px-2.5 py-1 rounded-full font-bold">Rating {selectedProduct.rating} / 5 ({selectedProduct.reviews} Customer Reviews)</span>
+                    <span className="bg-amber-400/20 text-amber-300 px-2.5 py-1 rounded-full font-bold">Rating {selectedProduct.rating} / 5 ({selectedProduct.reviews} Reviews)</span>
                     <span className="text-emerald-400 font-bold">In Stock ({selectedProduct.stock})</span>
                   </div>
                   <div className="flex items-baseline gap-3">
                     <span className="text-2xl font-black text-amber-400">PKR {selectedProduct.price.toLocaleString()}</span>
                     <span className="text-sm text-slate-400 line-through">PKR {selectedProduct.oldPrice.toLocaleString()}</span>
-                    <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">18% OFF</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 py-1">
+                    {["Camel Brown", "Midnight Black", "Denim Blue", "Charcoal Grey", "Classic Edition"].map((clr, ci) => (
+                      <button key={clr} type="button" onClick={() => setPhotoIndex(ci)} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${photoIndex === ci ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400"}`}>{clr}</button>
+                    ))}
                   </div>
                   <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs text-slate-300">
-                    <p className="font-bold text-amber-300">Color & Style Variants + Product Description</p><div className="flex flex-wrap gap-2 py-1">{["Camel Brown", "Midnight Black", "Denim Blue", "Charcoal Grey", "Classic Edition"].map((clr, ci) => (<button key={clr} type="button" onClick={() => setPhotoIndex(ci)} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${photoIndex === ci ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400"}`}>{clr}</button>))}</div>
-                    <p>High-quality {selectedProduct.title} from {selectedProduct.vendor}. Carefully checked before dispatch and packed in {selectedProduct.packaging}.</p>
+                    <p className="font-bold text-amber-300">Product Details & Description</p>
+                    <p>{selectedProduct.description}</p>
                     <ul className="list-disc list-inside text-[11px] text-slate-400 space-y-1">
-                      <li>Delivery: 2 to 4 Working Days across Pakistan</li>
-                      <li>Payment: Cash on Delivery, EasyPaisa, JazzCash & Bank Card</li>
-                      <li>Return Policy: 7-Day Easy Return & Exchange Guarantee</li>
+                      <li>Seller: {selectedProduct.vendor}</li>
+                      <li>Delivery: 2 to 4 Working Days across Pakistan & Worldwide</li>
+                      <li>Payment: Cash on Delivery, EasyPaisa, JazzCash & Cards</li>
                     </ul>
                   </div>
                 </div>
                 <div className="flex gap-3 pt-2">
-                  <button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">
-                    Add to Cart
-                  </button>
-                  <button onClick={() => { addToCart(selectedProduct); window.location.href = '/checkout'; }} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition">
-                    Buy Now
-                  </button>
+                  <button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">Add to Cart</button>
+                  <button onClick={() => { addToCart(selectedProduct); window.location.href = '/checkout'; }} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition">Buy Now</button>
                 </div>
               </div>
             </div>

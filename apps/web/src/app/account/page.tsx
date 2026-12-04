@@ -22,7 +22,7 @@ export default function CustomerAccountPage() {
         })
         .finally(() => setLoading(false));
     } else {
-      setLoading(false);
+      try { const m = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/); if (m) { const parsed = JSON.parse(decodeURIComponent(m[1])); setUser(parsed.user || parsed); } } catch {} setLoading(false);
     }
   }, []);
 

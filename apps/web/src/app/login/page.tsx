@@ -10,7 +10,7 @@ export default function EnterpriseAuthPortal() {
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState('');
 
-  const apiBase = '/api';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-h9tv.vercel.app';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

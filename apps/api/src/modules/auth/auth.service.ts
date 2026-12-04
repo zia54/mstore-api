@@ -17,7 +17,7 @@ export class AuthService {
       data: { email: dto.email.toLowerCase(), passwordHash, fullName: (dto as any).fullName || (dto as any).name || dto.email.split('@')[0], role },
     });
     const accessToken = await this.jwtService.signAsync({ sub: user.id, email: user.email, role: user.role });
-    return { accessToken, user: { id: user.id, email: user.email, role: user.role, fullName: (dto as any).fullName || (dto as any).name || dto.email.split('@')[0]} };
+    return { accessToken, user: { id: user.id, email: user.email, role: user.role, fullName: user.fullName } };
   }
 
   async login(email: string, password: string) {
@@ -26,6 +26,6 @@ export class AuthService {
     const isValid = await argon2.verify(user.passwordHash, password);
     if (!isValid) throw new UnauthorizedException('Invalid email or password');
     const accessToken = await this.jwtService.signAsync({ sub: user.id, email: user.email, role: user.role });
-    return { accessToken, user: { id: user.id, email: user.email, role: user.role, fullName: (dto as any).fullName || (dto as any).name || dto.email.split('@')[0]} };
+    return { accessToken, user: { id: user.id, email: user.email, role: user.role, fullName: user.fullName } };
   }
 }

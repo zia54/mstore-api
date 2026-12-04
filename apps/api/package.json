@@ -7,8 +7,9 @@
     "prisma:migrate": "prisma migrate dev --name init",
     "prisma:seed": "ts-node prisma/seed.ts",
     "start:dev": "nest start --watch",
-    "build": "nest build",
-    "test": "jest"
+    "build": "npx prisma generate && nest build",
+    "test": "jest",
+    "postinstall": "npx prisma generate"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.22",

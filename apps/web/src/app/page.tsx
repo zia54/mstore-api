@@ -273,7 +273,7 @@ export default function MStoreEnterpriseMarketplace() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null); const [selectedProduct, setSelectedProduct] = useState<Product | null>(null); const [photoIndex, setPhotoIndex] = useState(0); const [wishlistIds, setWishlistIds] = useState<string[]>([]); const [compareIds, setCompareIds] = useState<string[]>([]);
   const [toast, setToast] = useState('');
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api.vercel.app';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
 
   const notify = (msg: string) => {
     setToast(msg);

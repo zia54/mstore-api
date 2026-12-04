@@ -12,7 +12,7 @@ export default function ProductDetailPage() {
     { q: 'Can I pay via Raast or Cash on Delivery?', a: 'Yes, Raast Instant Transfer, JazzCash, Easypaisa, Cards, and COD are all supported at checkout.' },
   ]);
 
-  const affiliateLink = 'https://mstore-api.vercel.app/product?ref=MSTORE-PRO10';
+  const affiliateLink = '/product?ref=MSTORE-PRO10';
 
   const handleCopyRef = () => {
     if (typeof navigator !== 'undefined') navigator.clipboard.writeText(affiliateLink);

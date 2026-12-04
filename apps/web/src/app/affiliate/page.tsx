@@ -7,7 +7,7 @@ export default function AffiliateEnterprisePortal() {
   const [payoutAmount, setPayoutAmount] = useState('5000');
   const [msg, setMsg] = useState('');
 
-  const referralUrl = `https://mstore-api.vercel.app/?ref=${encodeURIComponent(code)}&item=${encodeURIComponent(productSlug)}`;
+  const referralUrl = `/?ref=${encodeURIComponent(code)}&item=${encodeURIComponent(productSlug)}`;
 
   return (
     <div className="min-h-screen bg-[#070B14] text-slate-100 p-6">

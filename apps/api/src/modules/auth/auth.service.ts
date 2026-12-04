@@ -1,4 +1,4 @@
-﻿import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -14,7 +14,7 @@ export class AuthService {
     const allowedRoles = ['CUSTOMER', 'SELLER', 'AFFILIATE', 'B2B_BUYER'];
     const role = dto.role && allowedRoles.includes(dto.role) ? dto.role : 'CUSTOMER';
     const user = await this.prisma.user.create({
-      data: { email: dto.email.toLowerCase(), passwordHash, fullName: dto.fullName, role },
+      data: { email: dto.email.toLowerCase(), passwordHash, fullName: (dto as any).fullName || (dto as any).name || dto.email.split('@')[0], role },
     });
     const accessToken = await this.jwtService.signAsync({ sub: user.id, email: user.email, role: user.role });
     return { accessToken, user: { id: user.id, email: user.email, role: user.role, fullName: user.fullName } };

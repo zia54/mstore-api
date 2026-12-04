@@ -26,6 +26,7 @@ export default function CustomerAccountPage() {
     }
   }, []);
 
+  if (typeof window !== 'undefined' && !user) { try { const m = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/); if (m) { const pData = JSON.parse(decodeURIComponent(m[1])); const u = pData.user || pData; if (u) setUser(u); } } catch {} }
   if (!user && !loading) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 space-y-4">

@@ -1,85 +1,203 @@
-'use client';
-import React, { useState } from 'react';
+﻿'use client';
 
-export default function EnterpriseAuthPortal() {
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useStore } from '@/lib/store';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const loginUser = useStore((s: any) => s.loginUser);
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [role, setRole] = useState<'CUSTOMER' | 'SELLER' | 'AFFILIATE' | 'ADMIN'>('CUSTOMER');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [role, setRole] = useState('CUSTOMER');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzK.vercel.app';
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  function persistAuthSession(data: any) {
+    const cleanEmail = email.trim().toLowerCase();
+    const resolvedUser = data?.user || {
+      id: data?.id || Date.now().toString(),
+      email: cleanEmail,
+      fullName: name.trim() || cleanEmail.split('@')[0] || 'Customer',
+      name: name.trim() || cleanEmail.split('@')[0] || 'Customer',
+      role: data?.role || role || 'CUSTOMER',
+    };
+    const resolvedToken = data?.accessToken || data?.token || 'session-active';
+
+    if (typeof loginUser === 'function') {
+      try {
+        loginUser(resolvedUser, resolvedToken);
+      } catch {}
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('mstore_user', JSON.stringify(resolvedUser));
+        localStorage.setItem('mstore_token', resolvedToken);
+      } catch {}
+      const payload = encodeURIComponent(
+        JSON.stringify({ user: resolvedUser, token: resolvedToken })
+      );
+      document.cookie = mstore_auth=; path=/; max-age=86400; SameSite=Lax;
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setStatus('Verifying credentials with M Store Security Server...');
+    setLoading(true);
+    setStatus('');
+
     try {
-      const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
-      const res = await fetch(`${apiBase}${endpoint}`, {
+      const cleanEmail = email.trim().toLowerCase();
+      const endpoint =
+        mode === 'login' ? ${apiBase}/portals/auth/login : ${apiBase}/portals/auth/register;
+
+      const bodyPayload =
+        mode === 'login'
+          ? { email: cleanEmail, password, role }
+          : {
+              email: cleanEmail,
+              password,
+              fullName: name.trim() || cleanEmail.split('@')[0],
+              name: name.trim() || cleanEmail.split('@')[0],
+              phone: phone.trim(),
+              role,
+            };
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, phone, password, role }),
+        body: JSON.stringify(bodyPayload),
       });
-      const data = await res.json();
-      if (res.ok && (data.token || data.user)) {
-        localStorage.setItem('mstore_session', JSON.stringify({ user: data.user || { name, email, role }, token: data.token || 'session-active' }));
-        setStatus(`Authenticated as ${role}. Redirecting...`);
-        setTimeout(() => {
-          if (role === 'SELLER') window.location.href = '/seller';
-          else if (role === 'ADMIN') window.location.href = '/orders-admin';
-          else if (role === 'AFFILIATE') window.location.href = '/portals';
-          else window.location.href = '/account';
-        }, 900);
-      } else {
-        setStatus(data.message || 'Authentication failed. Check credentials.');
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setStatus(data?.message || 'Authentication failed. Please check your details.');
+        setLoading(false);
+        return;
       }
+
+      persistAuthSession(data);
+      setStatus('Success! Redirecting to your account dashboard...');
+      router.push('/account');
+      router.refresh();
     } catch {
-      setStatus('Server connection error. Please retry.');
+      setStatus('Network error while connecting to authentication service.');
+    } finally {
+      setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-[#0F172A] border border-amber-400/30 rounded-3xl p-7 shadow-2xl space-y-5">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-5">
         <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] uppercase tracking-widest text-amber-400 font-bold">M Store Security Gate</span>
-            <h1 className="text-2xl font-black text-white mt-0.5">{mode === 'login' ? 'Sign In to Portal' : 'Create Enterprise Account'}</h1>
-          </div>
-          <a href="/" className="text-xs text-slate-400 hover:text-amber-300">Home</a>
+          <h1 className="text-2xl font-bold text-white">
+            {mode === 'login' ? 'Secure Sign In' : 'Register & Verify Account'}
+          </h1>
+          <Link href="/" className="text-sm text-amber-400 hover:underline">
+            Storefront
+          </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button type="button" onClick={() => setMode('login')} className={`py-2 rounded-lg text-xs font-bold transition ${mode === 'login' ? 'bg-amber-400 text-slate-950' : 'text-slate-400'}`}>Login</button>
-          <button type="button" onClick={() => setMode('register')} className={`py-2 rounded-lg text-xs font-bold transition ${mode === 'register' ? 'bg-amber-400 text-slate-950' : 'text-slate-400'}`}>Register</button>
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('login');
+              setStatus('');
+            }}
+            className={py-2 rounded-lg text-sm font-semibold }
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('register');
+              setStatus('');
+            }}
+            className={py-2 rounded-lg text-sm font-semibold }
+          >
+            Register
+          </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label className="text-[11px] text-slate-400 block mb-1">Account Role (RBAC)</label>
-            <select value={role} onChange={(e) => setRole(e.target.value as typeof role)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
-              <option value="CUSTOMER">Individual / Business Customer</option>
-              <option value="SELLER">Verified Marketplace Seller</option>
-              <option value="AFFILIATE">Affiliate Marketing Partner</option>
-              <option value="ADMIN">Marketplace Administrator</option>
-            </select>
-          </div>
           {mode === 'register' && (
             <>
-              <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Full Name or Business Name" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white" />
-              <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile Number (e.g. 03001234567)" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white" />
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Full Name"
+                required
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+              />
+              <input
+                type="text"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Phone Number (Optional)"
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+              />
             </>
           )}
-          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email Address" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white" />
-          <input required type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Strong Password (min 8 chars)" className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white" />
-          <button type="submit" className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">
-            {mode === 'login' ? 'Secure Sign In' : 'Register & Verify Account'}
+
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+          >
+            <option value="CUSTOMER">Customer</option>
+            <option value="SELLER">Seller</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email Address"
+            required
+            className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+          />
+
+          <input
+            type="password"
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Strong Password (min 6 chars)"
+            required
+            className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 transition disabled:opacity-60"
+          >
+            {loading
+              ? 'Please wait...'
+              : mode === 'login'
+              ? 'Secure Sign In'
+              : 'Register & Verify Account'}
           </button>
         </form>
 
-        {status && <p className="text-xs text-center text-amber-300 bg-slate-950 border border-amber-400/20 rounded-xl p-2.5">{status}</p>}
+        {status && (
+          <p className="text-xs text-center text-amber-300 bg-slate-950 border border-amber-400/40 rounded-xl p-3">
+            {status}
+          </p>
+        )}
       </div>
     </div>
   );

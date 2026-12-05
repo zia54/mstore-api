@@ -6,7 +6,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 @Injectable()
 export class AuthService {
   constructor(
-import { PrismaService } from '../../prisma/prisma.service';
+    private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
 

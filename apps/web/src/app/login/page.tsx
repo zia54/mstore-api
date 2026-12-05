@@ -2,10 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useStore } from '@/lib/store';
 
 export default function LoginPage() {
-  const loginUser = useStore((s: any) => s.loginUser);
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -27,12 +25,6 @@ export default function LoginPage() {
       role: data?.role || role || 'CUSTOMER',
     };
     const resolvedToken = data?.accessToken || data?.token || 'session-active';
-
-    if (typeof loginUser === 'function') {
-      try {
-        loginUser(resolvedUser, resolvedToken);
-      } catch {}
-    }
 
     if (typeof window !== 'undefined') {
       try {

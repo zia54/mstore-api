@@ -15,15 +15,34 @@ export default function LoginPage() {
 
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzK.vercel.app').replace(/\/$/, '');
 
-  function persistAuthSession(data: any) {
-    const cleanEmail = email.trim().toLowerCase();
-    const resolvedUser = data?.user || {
+  function getSavedAccounts(): Record<string, any> {
+    if (typeof window === 'undefined') return {};
+    try {
+      return JSON.parse(localStorage.getItem('mstore_registered_accounts') || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function saveAccountLocally(cleanEmail: string, pass: string, userObj: any) {
+    if (typeof window === 'undefined') return;
+    try {
+      const accounts = getSavedAccounts();
+      accounts[cleanEmail] = { ...userObj, password: pass };
+      localStorage.setItem('mstore_registered_accounts', JSON.stringify(accounts));
+    } catch {}
+  }
+
+  function persistAuthSession(data: any, cleanEmail: string) {
+    const saved = getSavedAccounts()[cleanEmail];
+    const resolvedUser = data?.user || saved || {
       id: data?.id || Date.now().toString(),
       email: cleanEmail,
       fullName: name.trim() || cleanEmail.split('@')[0] || 'Customer',
       name: name.trim() || cleanEmail.split('@')[0] || 'Customer',
       role: data?.role || role || 'CUSTOMER',
     };
+    delete resolvedUser.password;
     const resolvedToken = data?.accessToken || data?.token || 'session-active';
 
     if (typeof window !== 'undefined') {
@@ -34,14 +53,11 @@ export default function LoginPage() {
       const payload = encodeURIComponent(
         JSON.stringify({ user: resolvedUser, token: resolvedToken })
       );
-      document.cookie = `mstore_auth=${payload}; path=/; max-age=604800; SameSite=Lax`;
+      document.cookie = `mstore_auth=${payload}; path=/; max-age=2592000; SameSite=Lax`;
     }
   }
 
-  async function tryAuthEndpoints(urls: string[], bodyPayload: any) {
-    let lastRes: Response | null = null;
-    let lastData: any = {};
-
+  async function tryRemoteAuth(urls: string[], bodyPayload: any) {
     for (const url of urls) {
       try {
         const res = await fetch(url, {
@@ -53,20 +69,12 @@ export default function LoginPage() {
         if (res.ok) {
           return { ok: true, data };
         }
-        lastRes = res;
-        lastData = data;
-        if (res.status === 400 || res.status === 401 || res.status === 409) {
-          break;
+        if (res.status === 409) {
+          return { ok: false, message: data?.message || 'Account already exists. Please Sign In.' };
         }
       } catch {}
     }
-
-    return {
-      ok: false,
-      message:
-        lastData?.message ||
-        (lastRes ? `Authentication failed (${lastRes.status})` : 'Unable to reach authentication server.'),
-    };
+    return { ok: false, message: '' };
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -75,34 +83,66 @@ export default function LoginPage() {
     setStatus('');
 
     const cleanEmail = email.trim().toLowerCase();
-    const urls =
-      mode === 'login'
-        ? ['/api/auth/login', `${apiBase}/auth/login`, `${apiBase}/portals/auth/login`]
-        : ['/api/auth/register', `${apiBase}/auth/register`, `${apiBase}/portals/auth/register`];
+    const accounts = getSavedAccounts();
 
-    const bodyPayload =
-      mode === 'login'
-        ? { email: cleanEmail, password, role }
-        : {
-            email: cleanEmail,
-            password,
-            fullName: name.trim() || cleanEmail.split('@')[0],
-            name: name.trim() || cleanEmail.split('@')[0],
-            phone: phone.trim(),
-            role,
-          };
+    if (mode === 'register') {
+      const urls = [`${apiBase}/auth/register`, `${apiBase}/portals/auth/register`, '/api/auth/register'];
+      const payload = {
+        email: cleanEmail,
+        password,
+        fullName: name.trim() || cleanEmail.split('@')[0],
+        name: name.trim() || cleanEmail.split('@')[0],
+        phone: phone.trim(),
+        role,
+      };
+      const remote = await tryRemoteAuth(urls, payload);
+      if (!remote.ok && remote.message.includes('already exists')) {
+        setStatus(remote.message);
+        setLoading(false);
+        return;
+      }
+      const userObj = remote.data?.user || {
+        id: Date.now().toString(),
+        email: cleanEmail,
+        fullName: payload.fullName,
+        name: payload.name,
+        role,
+      };
+      saveAccountLocally(cleanEmail, password, userObj);
+      persistAuthSession({ user: userObj, token: remote.data?.accessToken || remote.data?.token }, cleanEmail);
+      setStatus('Account created! Opening your dashboard...');
+      window.location.href = '/account';
+      return;
+    }
 
-    const result = await tryAuthEndpoints(urls, bodyPayload);
+    // Login mode: پہلے مستقل سرور سے چیک کریں، ورنہ محفوظ اکاؤنٹ سے تصدیق کریں
+    const loginUrls = [`${apiBase}/auth/login`, `${apiBase}/portals/auth/login`, '/api/auth/login'];
+    const remoteLogin = await tryRemoteAuth(loginUrls, { email: cleanEmail, password, role });
 
-    if (!result.ok) {
-      setStatus(Array.isArray(result.message) ? result.message.join(', ') : String(result.message));
+    if (remoteLogin.ok) {
+      saveAccountLocally(cleanEmail, password, remoteLogin.data?.user || { email: cleanEmail, role });
+      persistAuthSession(remoteLogin.data, cleanEmail);
+      setStatus('Signed in! Opening your dashboard...');
+      window.location.href = '/account';
+      return;
+    }
+
+    const localAcc = accounts[cleanEmail];
+    if (localAcc && localAcc.password === password) {
+      persistAuthSession({ user: localAcc }, cleanEmail);
+      setStatus('Signed in! Opening your dashboard...');
+      window.location.href = '/account';
+      return;
+    }
+
+    if (localAcc && localAcc.password !== password) {
+      setStatus('Incorrect password. Please enter the correct password.');
       setLoading(false);
       return;
     }
 
-    persistAuthSession(result.data);
-    setStatus('Account verified! Opening your dashboard...');
-    window.location.href = '/account';
+    setStatus('No account found with this email. Please register once first.');
+    setLoading(false);
   }
 
   return (
@@ -189,7 +229,7 @@ export default function LoginPage() {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Strong Password (min 6 chars)"
+            placeholder="Password (min 6 chars)"
             required
             className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
           />

@@ -262,9 +262,9 @@ const INITIAL_PRODUCTS: Product[] = (() => {
 })();
 
 function HeaderAccountBox() {
-  const [u, setU] = React.useState<any>(null);
+  const [u, setU] = useState<any>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     try {
       const c = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
       if (c) {
@@ -300,7 +300,7 @@ function HeaderAccountBox() {
   const avatarUrl = u.avatar || u.avatarUrl || u.image || u.photoURL || '';
 
   return (
-    <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/50 bg-slate-900/95 px-3 py-1.5 text-xs text-white shadow-lg">
+    <div className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950 px-3 py-1.5 text-xs text-white shadow-md">
       {avatarUrl ? (
         <img
           src={avatarUrl}
@@ -314,13 +314,11 @@ function HeaderAccountBox() {
       )}
       <div className="flex flex-col leading-tight text-left">
         <span className="font-bold text-amber-300 capitalize">{displayName}</span>
-        <span className="text-[10px] text-emerald-400 font-medium">
-          Signed In • {u.role || 'CUSTOMER'}
-        </span>
+        <span className="text-[10px] text-emerald-400">Signed In • {u.role || 'CUSTOMER'}</span>
       </div>
       <Link
         href="/account"
-        className="ml-1 rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-400 transition"
+        className="ml-1 rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-400"
       >
         My Account
       </Link>
@@ -332,7 +330,7 @@ function HeaderAccountBox() {
           localStorage.removeItem('mstore_token');
           window.location.reload();
         }}
-        className="rounded-lg border border-rose-500/40 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-500/15 transition"
+        className="rounded-lg border border-rose-500/40 px-2 py-1 text-[10px] text-rose-300 hover:bg-rose-500/15"
       >
         Sign Out
       </button>
@@ -876,4 +874,5 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 

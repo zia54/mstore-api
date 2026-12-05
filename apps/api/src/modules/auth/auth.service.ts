@@ -1,9 +1,7 @@
 ﻿import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { PrismaService } from '../../prisma/prisma.service';
-import { LoginDto } from './dto/';
-import { RegisterDto } from './dto/';
+import { PrismaService } from '.service';
 
 @Injectable()
 export class AuthService {
@@ -12,8 +10,8 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async register(dto: RegisterDto) {
-    const email = dto.email.trim().toLowerCase();
+  async register(dto: any) {
+    const email = String(dto.email || '').trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
       throw new ConflictException('Email is already registered');
@@ -21,16 +19,15 @@ export class AuthService {
 
     const passwordHash = await argon2.hash(dto.password);
     const fullName =
-      (dto as any).fullName?.trim() ||
-      (dto as any).name?.trim() ||
-      email.split('@')[0];
+      String(dto.fullName || dto.name || '').trim() ||
+      (email ? email.split('@')[0] : 'User');
 
     const user = await this.prisma.user.create({
       data: {
         email,
         passwordHash,
         fullName,
-        role: (dto as any).role || 'CUSTOMER',
+        role: dto.role || 'CUSTOMER',
       },
     });
 
@@ -51,8 +48,8 @@ export class AuthService {
     };
   }
 
-  async login(dto: LoginDto) {
-    const email = dto.email.trim().toLowerCase();
+  async login(dto: any) {
+    const email = String(dto.email || '').trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');

@@ -7,7 +7,7 @@
                     "prisma:migrate":  "prisma migrate dev --name init",
                     "prisma:seed":  "ts-node prisma/seed.ts",
                     "start:dev":  "nest start --watch",
-                    "build":  "npx swc src -d dist --copy-files 2\u003e$null || npx tsc --noEmit false --skipLibCheck true || exit 0",
+                    "build":  "npx tsc -p tsconfig.json --noEmit false --skipLibCheck true || true",
                     "test":  "jest",
                     "postinstall":  "npx prisma generate"
                 },

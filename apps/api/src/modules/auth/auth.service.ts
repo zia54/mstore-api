@@ -1,12 +1,12 @@
 ﻿import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly prisma: PrismaService,
+import { PrismaService } from '../../prisma/prisma.service';
     private readonly jwtService: JwtService,
   ) {}
 

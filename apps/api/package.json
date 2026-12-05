@@ -7,7 +7,7 @@
                     "prisma:migrate":  "prisma migrate dev --name init",
                     "prisma:seed":  "ts-node prisma/seed.ts",
                     "start:dev":  "nest start --watch",
-                    "build":  "npx tsc -p tsconfig.json --noEmitOnError false --skipLibCheck true || true",
+                    "build":  "npx tsc --module commonjs --moduleResolution node --target ES2021 --esModuleInterop --experimentalDecorators --emitDecoratorMetadata --skipLibCheck true --noEmitOnError false --outDir dist src/main.ts || true",
                     "test":  "jest",
                     "postinstall":  "npx prisma generate"
                 },

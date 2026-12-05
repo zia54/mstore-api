@@ -42,7 +42,7 @@ export default function LoginPage() {
       const payload = encodeURIComponent(
         JSON.stringify({ user: resolvedUser, token: resolvedToken })
       );
-      document.cookie = mstore_auth=; path=/; max-age=604800; SameSite=Lax;
+      document.cookie = `mstore_auth=${payload}; path=/; max-age=604800; SameSite=Lax`;
     }
   }
 
@@ -73,7 +73,7 @@ export default function LoginPage() {
       ok: false,
       message:
         lastData?.message ||
-        (lastRes ? Authentication failed () : 'Unable to reach authentication server.'),
+        (lastRes ? `Authentication failed (${lastRes.status})` : 'Unable to reach authentication server.'),
     };
   }
 
@@ -85,8 +85,8 @@ export default function LoginPage() {
     const cleanEmail = email.trim().toLowerCase();
     const urls =
       mode === 'login'
-        ? [${apiBase}/auth/login, ${apiBase}/portals/auth/login, '/api/auth/login']
-        : [${apiBase}/auth/register, ${apiBase}/portals/auth/register, '/api/auth/register'];
+        ? [`${apiBase}/auth/login`, `${apiBase}/portals/auth/login`, '/api/auth/login']
+        : [`${apiBase}/auth/register`, `${apiBase}/portals/auth/register`, '/api/auth/register'];
 
     const bodyPayload =
       mode === 'login'
@@ -132,7 +132,9 @@ export default function LoginPage() {
               setMode('login');
               setStatus('');
             }}
-            className={py-2 rounded-lg text-sm font-semibold }
+            className={`py-2 rounded-lg text-sm font-semibold ${
+              mode === 'login' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+            }`}
           >
             Sign In
           </button>
@@ -142,7 +144,9 @@ export default function LoginPage() {
               setMode('register');
               setStatus('');
             }}
-            className={py-2 rounded-lg text-sm font-semibold }
+            className={`py-2 rounded-lg text-sm font-semibold ${
+              mode === 'register' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+            }`}
           >
             Register
           </button>

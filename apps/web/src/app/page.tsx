@@ -261,7 +261,86 @@ const INITIAL_PRODUCTS: Product[] = (() => {
   return list;
 })();
 
-function HeaderAccountBox() { const [u, setU] = React.useState<any>(null); React.useEffect(() => { try { const c = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/); if (c) { const p = JSON.parse(decodeURIComponent(c[1])); setU(p?.user || p); return; } const ls = localStorage.getItem('mstore_user'); if (ls) setU(JSON.parse(ls)); } catch {} }, []); if (!u?.email) return <HeaderAccountBox />; return (<div className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-slate-900 px-3 py-1.5 text-xs text-white"><span className="font-semibold text-amber-300">{u.fullName || u.name || u.email.split('@')[0]}</span><span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">{u.role || 'CUSTOMER'}</span><Link href="/account" className="rounded bg-amber-500 px-2 py-0.5 font-bold text-slate-950">Dashboard</Link><button type="button" onClick={() => { document.cookie = 'mstore_auth=; path=/; max-age=0'; localStorage.removeItem('mstore_user'); localStorage.removeItem('mstore_token'); window.location.reload(); }} className="text-rose-300 hover:underline">Sign Out</button></div>); } export default function MStoreEnterpriseMarketplace() {
+function HeaderAccountBox() {
+  const [u, setU] = React.useState<any>(null);
+
+  React.useEffect(() => {
+    try {
+      const c = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
+      if (c) {
+        const p = JSON.parse(decodeURIComponent(c[1]));
+        const parsedUser = p?.user || p;
+        if (parsedUser?.email) {
+          setU(parsedUser);
+          return;
+        }
+      }
+      const ls = localStorage.getItem('mstore_user');
+      if (ls) {
+        const lsUser = JSON.parse(ls);
+        if (lsUser?.email) setU(lsUser);
+      }
+    } catch {}
+  }, []);
+
+  if (!u?.email) {
+    return (
+      <HeaderAccountBox />
+    );
+  }
+
+  const displayName = u.fullName || u.name || u.email.split('@')[0] || 'User';
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .map((part: string) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase() || 'ZS';
+  const avatarUrl = u.avatar || u.avatarUrl || u.image || u.photoURL || '';
+
+  return (
+    <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/50 bg-slate-900/95 px-3 py-1.5 text-xs text-white shadow-lg">
+      {avatarUrl ? (
+        <img
+          src={avatarUrl}
+          alt={displayName}
+          className="h-7 w-7 rounded-full object-cover border border-amber-400"
+        />
+      ) : (
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 font-extrabold text-[11px] text-slate-950">
+          {initials}
+        </span>
+      )}
+      <div className="flex flex-col leading-tight text-left">
+        <span className="font-bold text-amber-300 capitalize">{displayName}</span>
+        <span className="text-[10px] text-emerald-400 font-medium">
+          Signed In • {u.role || 'CUSTOMER'}
+        </span>
+      </div>
+      <Link
+        href="/account"
+        className="ml-1 rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-400 transition"
+      >
+        My Account
+      </Link>
+      <button
+        type="button"
+        onClick={() => {
+          document.cookie = 'mstore_auth=; path=/; max-age=0';
+          localStorage.removeItem('mstore_user');
+          localStorage.removeItem('mstore_token');
+          window.location.reload();
+        }}
+        className="rounded-lg border border-rose-500/40 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-500/15 transition"
+      >
+        Sign Out
+      </button>
+    </div>
+  );
+}
+
+export default function MStoreEnterpriseMarketplace() {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [search, setSearch] = useState('');
@@ -797,3 +876,4 @@ function HeaderAccountBox() { const [u, setU] = React.useState<any>(null); React
     </div>
   );
 }
+

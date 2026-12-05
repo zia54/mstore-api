@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 const product = { id: 'default', name: 'M Store Featured Item', price: 0 };
 import React, { useEffect, useState } from 'react';
 
@@ -261,7 +261,7 @@ const INITIAL_PRODUCTS: Product[] = (() => {
   return list;
 })();
 
-export default function MStoreEnterpriseMarketplace() {
+function HeaderAccountBox() { const [u, setU] = React.useState<any>(null); React.useEffect(() => { try { const c = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/); if (c) { const p = JSON.parse(decodeURIComponent(c[1])); setU(p?.user || p); return; } const ls = localStorage.getItem('mstore_user'); if (ls) setU(JSON.parse(ls)); } catch {} }, []); if (!u?.email) return <HeaderAccountBox />; return (<div className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-slate-900 px-3 py-1.5 text-xs text-white"><span className="font-semibold text-amber-300">{u.fullName || u.name || u.email.split('@')[0]}</span><span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">{u.role || 'CUSTOMER'}</span><Link href="/account" className="rounded bg-amber-500 px-2 py-0.5 font-bold text-slate-950">Dashboard</Link><button type="button" onClick={() => { document.cookie = 'mstore_auth=; path=/; max-age=0'; localStorage.removeItem('mstore_user'); localStorage.removeItem('mstore_token'); window.location.reload(); }} className="text-rose-300 hover:underline">Sign Out</button></div>); } export default function MStoreEnterpriseMarketplace() {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [search, setSearch] = useState('');

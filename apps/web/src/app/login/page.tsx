@@ -55,7 +55,7 @@ export default function LoginPage() {
         }
         lastRes = res;
         lastData = data;
-        if (res.status !== 404) {
+        if (res.status === 400 || res.status === 401 || res.status === 409) {
           break;
         }
       } catch {}
@@ -77,8 +77,8 @@ export default function LoginPage() {
     const cleanEmail = email.trim().toLowerCase();
     const urls =
       mode === 'login'
-        ? [`${apiBase}/auth/login`, `${apiBase}/portals/auth/login`, '/api/auth/login']
-        : [`${apiBase}/auth/register`, `${apiBase}/portals/auth/register`, '/api/auth/register'];
+        ? ['/api/auth/login', `${apiBase}/auth/login`, `${apiBase}/portals/auth/login`]
+        : ['/api/auth/register', `${apiBase}/auth/register`, `${apiBase}/portals/auth/register`];
 
     const bodyPayload =
       mode === 'login'

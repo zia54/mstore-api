@@ -1,7 +1,7 @@
 ﻿import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { PrismaService } from '.service';
+import { PrismaService } from '';
 
 @Injectable()
 export class AuthService {

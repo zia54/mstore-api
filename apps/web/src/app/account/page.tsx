@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -27,7 +27,7 @@ export default function CustomerAccountPage() {
   }, []);
 
   if (typeof window !== 'undefined' && !user) { try { const m = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/); if (m) { const pData = JSON.parse(decodeURIComponent(m[1])); const u = pData.user || pData; if (u) setUser(u); } } catch {} }
-  if (!user && !loading) {
+  if (!user && !loading && typeof window !== 'undefined' && !localStorage.getItem('mstore_user')) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 space-y-4">
         <h1 className="text-2xl font-bold text-white">Sign In Required</h1>
@@ -120,3 +120,4 @@ export default function CustomerAccountPage() {
     </div>
   );
 }
+

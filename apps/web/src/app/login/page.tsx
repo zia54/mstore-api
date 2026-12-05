@@ -2,11 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
 
 export default function LoginPage() {
-  const router = useRouter();
   const loginUser = useStore((s: any) => s.loginUser);
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -17,7 +15,7 @@ export default function LoginPage() {
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzK.vercel.app';
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzK.vercel.app').replace(/\/$/, '');
 
   function persistAuthSession(data: any) {
     const cleanEmail = email.trim().toLowerCase();
@@ -44,8 +42,39 @@ export default function LoginPage() {
       const payload = encodeURIComponent(
         JSON.stringify({ user: resolvedUser, token: resolvedToken })
       );
-      document.cookie = mstore_auth=; path=/; max-age=86400; SameSite=Lax;
+      document.cookie = mstore_auth=; path=/; max-age=604800; SameSite=Lax;
     }
+  }
+
+  async function tryAuthEndpoints(urls: string[], bodyPayload: any) {
+    let lastRes: Response | null = null;
+    let lastData: any = {};
+
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyPayload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          return { ok: true, data };
+        }
+        lastRes = res;
+        lastData = data;
+        if (res.status !== 404) {
+          break;
+        }
+      } catch {}
+    }
+
+    return {
+      ok: false,
+      message:
+        lastData?.message ||
+        (lastRes ? Authentication failed () : 'Unable to reach authentication server.'),
+    };
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -53,46 +82,35 @@ export default function LoginPage() {
     setLoading(true);
     setStatus('');
 
-    try {
-      const cleanEmail = email.trim().toLowerCase();
-      const endpoint =
-        mode === 'login' ? ${apiBase}/portals/auth/login : ${apiBase}/portals/auth/register;
+    const cleanEmail = email.trim().toLowerCase();
+    const urls =
+      mode === 'login'
+        ? [${apiBase}/auth/login, ${apiBase}/portals/auth/login, '/api/auth/login']
+        : [${apiBase}/auth/register, ${apiBase}/portals/auth/register, '/api/auth/register'];
 
-      const bodyPayload =
-        mode === 'login'
-          ? { email: cleanEmail, password, role }
-          : {
-              email: cleanEmail,
-              password,
-              fullName: name.trim() || cleanEmail.split('@')[0],
-              name: name.trim() || cleanEmail.split('@')[0],
-              phone: phone.trim(),
-              role,
-            };
+    const bodyPayload =
+      mode === 'login'
+        ? { email: cleanEmail, password, role }
+        : {
+            email: cleanEmail,
+            password,
+            fullName: name.trim() || cleanEmail.split('@')[0],
+            name: name.trim() || cleanEmail.split('@')[0],
+            phone: phone.trim(),
+            role,
+          };
 
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyPayload),
-      });
+    const result = await tryAuthEndpoints(urls, bodyPayload);
 
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setStatus(data?.message || 'Authentication failed. Please check your details.');
-        setLoading(false);
-        return;
-      }
-
-      persistAuthSession(data);
-      setStatus('Success! Redirecting to your account dashboard...');
-      router.push('/account');
-      router.refresh();
-    } catch {
-      setStatus('Network error while connecting to authentication service.');
-    } finally {
+    if (!result.ok) {
+      setStatus(Array.isArray(result.message) ? result.message.join(', ') : String(result.message));
       setLoading(false);
+      return;
     }
+
+    persistAuthSession(result.data);
+    setStatus('Account verified! Opening your dashboard...');
+    window.location.href = '/account';
   }
 
   return (

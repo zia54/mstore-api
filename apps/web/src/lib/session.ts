@@ -12,6 +12,13 @@ const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v2';
 const ACTIVE_USER_KEY = 'mstore_user';
 const ACTIVE_TOKEN_KEY = 'mstore_token';
 
+function sanitizeText(val: unknown, maxLen = 120): string {
+  return String(val ?? '')
+    .replace(/[<>]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
 export function getSavedVault(): Record<string, MStoreUser & { passwordHash: string }> {
   if (typeof window === 'undefined') return {};
   try {
@@ -25,10 +32,16 @@ export function saveAccountToVault(user: MStoreUser, rawPassword: string) {
   if (typeof window === 'undefined') return;
   try {
     const vault = getSavedVault();
-    const cleanEmail = user.email.toLowerCase().trim();
+    const cleanEmail = sanitizeText(user.email, 120).toLowerCase();
+    const cleanName = sanitizeText(user.fullName || user.name || cleanEmail.split('@')[0], 80);
     vault[cleanEmail] = {
-      ...user,
+      id: sanitizeText(user.id || Date.now().toString(), 64),
       email: cleanEmail,
+      fullName: cleanName,
+      name: cleanName,
+      phone: sanitizeText(user.phone || '', 30),
+      role: sanitizeText(user.role || 'CUSTOMER', 24).toUpperCase(),
+      avatar: sanitizeText(user.avatar || '', 300),
       passwordHash: btoa(unescape(encodeURIComponent(rawPassword))),
     };
     localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(vault));
@@ -37,32 +50,38 @@ export function saveAccountToVault(user: MStoreUser, rawPassword: string) {
 
 export function verifyAccountFromVault(email: string, rawPassword: string): MStoreUser | null {
   const vault = getSavedVault();
-  const cleanEmail = email.toLowerCase().trim();
+  const cleanEmail = sanitizeText(email, 120).toLowerCase();
   const entry = vault[cleanEmail];
   if (!entry) return null;
   const encoded = btoa(unescape(encodeURIComponent(rawPassword)));
   if (entry.passwordHash !== encoded) return null;
-  const { passwordHash, ...safeUser } = entry;
+  const { passwordHash: _ph, ...safeUser } = entry;
   return safeUser;
 }
 
 export function setActiveSession(user: MStoreUser, token = 'mstore-verified-session') {
   if (typeof window === 'undefined') return;
+  const cleanEmail = sanitizeText(user.email, 120).toLowerCase();
+  const cleanName = sanitizeText(user.fullName || user.name || cleanEmail.split('@')[0] || 'Member', 80);
   const normalized: MStoreUser = {
-    id: user.id || Date.now().toString(),
-    email: user.email.toLowerCase().trim(),
-    fullName: user.fullName || user.name || user.email.split('@')[0],
-    name: user.name || user.fullName || user.email.split('@')[0],
-    phone: user.phone || '',
-    role: (user.role || 'CUSTOMER').toUpperCase(),
-    avatar: user.avatar || '',
+    id: sanitizeText(user.id || Date.now().toString(), 64),
+    email: cleanEmail,
+    fullName: cleanName,
+    name: cleanName,
+    phone: sanitizeText(user.phone || '', 30),
+    role: sanitizeText(user.role || 'CUSTOMER', 24).toUpperCase(),
+    avatar: sanitizeText(user.avatar || '', 300),
   };
+  const safeToken = sanitizeText(token, 200) || 'mstore-verified-session';
   try {
     localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(normalized));
-    localStorage.setItem(ACTIVE_TOKEN_KEY, token);
+    localStorage.setItem(ACTIVE_TOKEN_KEY, safeToken);
   } catch {}
-  const cookiePayload = encodeURIComponent(JSON.stringify({ user: normalized, token }));
-  document.cookie = `mstore_auth=${cookiePayload}; path=/; max-age=31536000; SameSite=Lax`;
+  try {
+    const cookiePayload = encodeURIComponent(JSON.stringify({ user: normalized, token: safeToken }));
+    const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `mstore_auth=${cookiePayload}; path=/; max-age=2592000; SameSite=Lax${secureFlag}`;
+  } catch {}
   window.dispatchEvent(new Event('mstore-auth-changed'));
 }
 
@@ -72,7 +91,15 @@ export function getActiveSession(): MStoreUser | null {
     const lsRaw = localStorage.getItem(ACTIVE_USER_KEY);
     if (lsRaw) {
       const parsed = JSON.parse(lsRaw);
-      if (parsed?.email) return parsed;
+      if (parsed?.email) {
+        const cookieMatch = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
+        if (!cookieMatch) {
+          const payload = encodeURIComponent(JSON.stringify({ user: parsed, token: localStorage.getItem(ACTIVE_TOKEN_KEY) || 'mstore-verified-session' }));
+          const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie = `mstore_auth=${payload}; path=/; max-age=2592000; SameSite=Lax${secureFlag}`;
+        }
+        return parsed;
+      }
     }
     const cookieMatch = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
     if (cookieMatch) {
@@ -93,6 +120,6 @@ export function clearActiveSession() {
     localStorage.removeItem(ACTIVE_USER_KEY);
     localStorage.removeItem(ACTIVE_TOKEN_KEY);
   } catch {}
-  document.cookie = 'mstore_auth=; path=/; max-age=0';
+  document.cookie = 'mstore_auth=; path=/; max-age=0; SameSite=Lax';
   window.dispatchEvent(new Event('mstore-auth-changed'));
 }

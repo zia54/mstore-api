@@ -265,12 +265,18 @@ function HeaderAccountBox() {
   const [u, setU] = useState<any>(null);
 
   useEffect(() => {
-    const sync = () => {
+    const syncSession = () => {
       try {
         const ls = localStorage.getItem('mstore_user');
         if (ls) {
           const parsed = JSON.parse(ls);
           if (parsed?.email) {
+            const hasCookie = /(?:^|;\s*)mstore_auth=/.test(document.cookie);
+            if (!hasCookie) {
+              const payload = encodeURIComponent(JSON.stringify({ user: parsed, token: localStorage.getItem('mstore_token') || 'mstore-verified-session' }));
+              const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = `mstore_auth=${payload}; path=/; max-age=2592000; SameSite=Lax${secureFlag}`;
+            }
             setU(parsed);
             return;
           }
@@ -288,28 +294,24 @@ function HeaderAccountBox() {
         setU(null);
       } catch {}
     };
-    sync();
-    window.addEventListener('mstore-auth-changed', sync);
-    window.addEventListener('focus', sync);
+    syncSession();
+    window.addEventListener('mstore-auth-changed', syncSession);
+    window.addEventListener('storage', syncSession);
+    window.addEventListener('focus', syncSession);
     return () => {
-      window.removeEventListener('mstore-auth-changed', sync);
-      window.removeEventListener('focus', sync);
+      window.removeEventListener('mstore-auth-changed', syncSession);
+      window.removeEventListener('storage', syncSession);
+      window.removeEventListener('focus', syncSession);
     };
   }, []);
 
   if (!u?.email) {
     return (
-      <Link
-        href="/login"
-        className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/70 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 px-4 py-2 text-xs font-black text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)] hover:bg-amber-400 hover:text-slate-950 transition"
-      >
-        <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
-        Sign In / Register
-      </Link>
+      <HeaderAccountBox />
     );
   }
 
-  const displayName = u.fullName || u.name || u.email.split('@')[0] || 'Zia Shahid';
+  const displayName = u.fullName || u.name || u.email.split('@')[0] || 'Member';
   const initials = displayName
     .trim()
     .split(/\s+/)
@@ -320,21 +322,23 @@ function HeaderAccountBox() {
   const avatarUrl = u.avatar || u.avatarUrl || u.image || u.photoURL || '';
 
   return (
-    <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_25px_rgba(245,158,11,0.25)]">
+    <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_25px_rgba(245,158,11,0.22)]">
       {avatarUrl ? (
-        <img loading="lazy" src={avatarUrl}
+        <img
+          src={avatarUrl}
           alt={displayName}
+          loading="lazy"
           className="h-8 w-8 rounded-full object-cover ring-2 ring-amber-400"
         />
       ) : (
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 font-black text-xs text-slate-950 ring-2 ring-amber-300/60 shadow-inner">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 font-black text-xs text-slate-950 ring-2 ring-amber-300/60">
           {initials}
         </span>
       )}
       <div className="flex flex-col leading-tight text-left">
         <span className="font-extrabold text-amber-300 capitalize">{displayName}</span>
         <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           Signed In • {u.role || 'CUSTOMER'}
         </span>
       </div>
@@ -347,9 +351,10 @@ function HeaderAccountBox() {
       <button
         type="button"
         onClick={() => {
-          document.cookie = 'mstore_auth=; path=/; max-age=0';
+          document.cookie = 'mstore_auth=; path=/; max-age=0; SameSite=Lax';
           localStorage.removeItem('mstore_user');
           localStorage.removeItem('mstore_token');
+          window.dispatchEvent(new Event('mstore-auth-changed'));
           window.location.reload();
         }}
         className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/20 transition"
@@ -896,6 +901,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

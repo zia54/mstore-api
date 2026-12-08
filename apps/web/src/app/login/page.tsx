@@ -78,12 +78,11 @@ export default function LoginPage() {
 
       saveAccountToVault(userRecord, password);
       setActiveSession(userRecord, remote.data?.token || 'verified-session');
-      setStatus('Account registered & permanently saved! Launching dashboard...');
+      setStatus('Account created & permanently saved! Opening dashboard...');
       window.location.href = '/account';
       return;
     }
 
-    // SIGN IN: پہلے مستقل والٹ اور سرور دونوں سے چیک کریں
     const remoteLogin = await postToEndpoints(
       ['/api/auth/login', `${apiBase}/auth/login`, `${apiBase}/portals/auth/login`],
       { email: cleanEmail, password, role }
@@ -99,14 +98,13 @@ export default function LoginPage() {
       };
       saveAccountToVault(u, password);
       setActiveSession(u, remoteLogin.data.token || 'verified-session');
-      setStatus('Welcome back! Opening your dashboard...');
+      setStatus('Signed in! Opening dashboard...');
       window.location.href = '/account';
       return;
     }
 
     const vaultUser = verifyAccountFromVault(cleanEmail, password);
     if (vaultUser) {
-      // سرور کی عارضی کیش بھی دوبارہ گرم کر دیں
       postToEndpoints(['/api/auth/register'], {
         email: vaultUser.email,
         password,
@@ -115,35 +113,35 @@ export default function LoginPage() {
         role: vaultUser.role,
       });
       setActiveSession(vaultUser, 'verified-session');
-      setStatus('Welcome back! Opening your dashboard...');
+      setStatus('Signed in! Opening dashboard...');
       window.location.href = '/account';
       return;
     }
 
     const vault = getSavedVault();
     if (vault[cleanEmail]) {
-      setStatus('Incorrect password for this account. Please check and try again.');
+      setStatus('Incorrect password. Please enter your registered password.');
     } else {
-      setStatus('No account found with this email yet. Click Register once to create your permanent account.');
+      setStatus('Account not found yet. Register once to save your permanent account.');
     }
     setLoading(false);
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black text-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-3xl border border-amber-400/30 bg-slate-900/80 backdrop-blur-xl p-7 shadow-[0_0_50px_rgba(245,158,11,0.12)] space-y-6">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(245,158,11,0.14),_rgba(2,6,23,1)_65%)] text-slate-100 flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-3xl border border-amber-400/30 bg-slate-900/80 backdrop-blur-2xl p-7 shadow-[0_20px_70px_rgba(0,0,0,0.65)] space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-400">
-              M-Store Identity Vault
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-amber-400">
+              M-Store Cyber Vault
             </span>
             <h1 className="text-2xl font-black text-white mt-0.5">
-              {mode === 'login' ? 'Sign In to Store' : 'Create Account'}
+              {mode === 'login' ? 'Sign In' : 'Register Account'}
             </h1>
           </div>
           <Link
             href="/"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:border-amber-400 transition"
+            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs font-bold text-amber-300 hover:border-amber-400 transition"
           >
             ← Storefront
           </Link>
@@ -176,7 +174,7 @@ export default function LoginPage() {
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            Register Once
+            Register
           </button>
         </div>
 
@@ -187,7 +185,7 @@ export default function LoginPage() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Full Name (e.g. Zia Shahid)"
+                placeholder="Full Name"
                 required
                 className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
               />
@@ -206,9 +204,9 @@ export default function LoginPage() {
             onChange={(e) => setRole(e.target.value as any)}
             className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
           >
-            <option value="CUSTOMER">Customer Portal</option>
-            <option value="SELLER">Seller Studio</option>
-            <option value="ADMIN">Admin Command</option>
+            <option value="CUSTOMER">Customer</option>
+            <option value="SELLER">Seller</option>
+            <option value="ADMIN">Admin</option>
           </select>
 
           <input
@@ -225,7 +223,7 @@ export default function LoginPage() {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password (min 6 characters)"
+            placeholder="Password (min 6 chars)"
             required
             className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
           />
@@ -233,10 +231,10 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:brightness-110 text-slate-950 font-black py-3.5 text-sm tracking-wide shadow-[0_10px_25px_rgba(245,158,11,0.25)] transition disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:brightness-110 text-slate-950 font-black py-3.5 text-sm shadow-[0_10px_25px_rgba(245,158,11,0.25)] transition disabled:opacity-60"
           >
             {loading
-              ? 'Verifying Identity...'
+              ? 'Verifying...'
               : mode === 'login'
               ? 'Secure Sign In →'
               : 'Create Permanent Account →'}

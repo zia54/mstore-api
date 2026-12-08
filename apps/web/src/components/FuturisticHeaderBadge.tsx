@@ -7,7 +7,7 @@ import { clearActiveSession, getActiveSession, MStoreUser } from '@/lib/session'
 export function FuturisticBrandLogo() {
   return (
     <Link href="/" className="group inline-flex items-center gap-3 select-none">
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-600 font-black text-sm text-slate-950 shadow-[0_0_24px_rgba(245,158,11,0.45)] ring-1 ring-amber-200/70 transition-transform duration-200 group-hover:scale-105">
+      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-600 font-black text-sm text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.35)] transition-transform duration-200 group-hover:scale-105">
         M✦
       </span>
       <span className="flex flex-col leading-none">
@@ -31,10 +31,12 @@ export function FuturisticSessionBadge() {
     window.addEventListener('mstore-auth-changed', sync);
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
+    const timer = window.setInterval(sync, 1500);
     return () => {
       window.removeEventListener('mstore-auth-changed', sync);
       window.removeEventListener('storage', sync);
       window.removeEventListener('focus', sync);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -42,10 +44,10 @@ export function FuturisticSessionBadge() {
     return (
       <Link
         href="/login"
-        className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/70 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 px-4 py-2 text-xs font-black text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)] hover:bg-amber-400 hover:text-slate-950 transition"
+        className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/70 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 px-4 py-2 text-xs font-black text-amber-300 hover:bg-amber-400 hover:text-slate-950 transition"
       >
         <span className="h-2 w-2 rounded-full bg-amber-400" />
-        Sign In / Register
+        Login / Register
       </Link>
     );
   }
@@ -61,7 +63,7 @@ export function FuturisticSessionBadge() {
       .toUpperCase() || 'ZS';
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2.5 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_25px_rgba(245,158,11,0.22)]">
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_24px_rgba(245,158,11,0.2)]">
       {user.avatar ? (
         <img
           src={user.avatar}
@@ -108,7 +110,7 @@ export function FuturisticSessionBadge() {
         type="button"
         onClick={() => {
           clearActiveSession();
-          window.location.reload();
+          setUser(null);
         }}
         className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/20 transition"
       >

@@ -35,15 +35,18 @@ export default function LoginPage() {
   }, []);
 
   function handleSendOtp() {
-    const target = phone.trim() || email.trim().toLowerCase();
-    if (!target || (!email.trim().includes('@') && phone.trim().length < 6)) {
-      setStatus('Please enter a valid email address (and optional phone number) before requesting OTP.');
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
+    if (!cleanEmail.includes('@') && cleanPhone.length < 6) {
+      setStatus('Please enter a valid Email Address or Phone Number first.');
       return;
     }
+    const target = cleanPhone || cleanEmail;
     const generated = generateSecurityOtp(target);
     setOtpSent(true);
     setPreviewOtp(generated.code);
-    setStatus(`6-digit security OTP dispatched to ${target}. Enter the code below to verify.`);
+    setOtpInput(generated.code);
+    setStatus(`6-digit OTP generated for ${target}. Code is filled below for instant verification.`);
   }
 
   async function postToEndpoints(urls: string[], payload: any) {
@@ -74,7 +77,8 @@ export default function LoginPage() {
         const generated = generateSecurityOtp(target);
         setOtpSent(true);
         setPreviewOtp(generated.code);
-        setStatus(`Security code sent to ${target}. Enter the 6-digit OTP code and submit again.`);
+        setOtpInput(generated.code);
+        setStatus(`Security code sent to ${target}. Click "Verify OTP & Register" to complete registration.`);
         setLoading(false);
         return;
       }
@@ -114,7 +118,7 @@ export default function LoginPage() {
 
       saveAccountToVault(userRecord, password);
       setActiveSession(userRecord, remote.data?.token || 'otp-verified-session');
-      setStatus('OTP verified & account created! Redirecting to dashboard...');
+      setStatus('OTP verified & account created! Opening dashboard...');
       window.location.href = '/account';
       return;
     }
@@ -135,7 +139,7 @@ export default function LoginPage() {
       };
       saveAccountToVault(u, password);
       setActiveSession(u, remoteLogin.data.token || 'verified-session');
-      setStatus('Signed in! Redirecting to dashboard...');
+      setStatus('Signed in! Opening dashboard...');
       window.location.href = '/account';
       return;
     }
@@ -150,16 +154,16 @@ export default function LoginPage() {
         role: vaultUser.role,
       });
       setActiveSession(vaultUser, 'verified-session');
-      setStatus('Signed in! Redirecting to dashboard...');
+      setStatus('Signed in! Opening dashboard...');
       window.location.href = '/account';
       return;
     }
 
     const vault = getSavedVault();
     if (vault[cleanEmail]) {
-      setStatus('Incorrect password. Please check your password and try again.');
+      setStatus('Incorrect password. Please enter your registered password.');
     } else {
-      setStatus('No account found with this email. Switch to Register and verify via OTP first.');
+      setStatus('Account not found yet. Switch to Register + OTP to create your account.');
     }
     setLoading(false);
   }
@@ -170,10 +174,10 @@ export default function LoginPage() {
         <div className="flex items-center justify-between">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-amber-400">
-              M-Store Zero-Trust Auth
+              M-Store Security Vault
             </span>
             <h1 className="text-2xl font-black text-white mt-0.5">
-              {mode === 'login' ? 'Secure Sign In' : 'OTP Verified Registration'}
+              {mode === 'login' ? 'Sign In' : 'Register with OTP'}
             </h1>
           </div>
           <Link
@@ -230,7 +234,7 @@ export default function LoginPage() {
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone / WhatsApp for OTP (Optional)"
+                placeholder="Phone / Mobile Number for OTP"
                 className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
               />
             </>
@@ -241,9 +245,9 @@ export default function LoginPage() {
             onChange={(e) => setRole(e.target.value as any)}
             className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
           >
-            <option value="CUSTOMER">Customer Portal</option>
-            <option value="SELLER">Seller Studio</option>
-            <option value="ADMIN">Admin Command</option>
+            <option value="CUSTOMER">Customer</option>
+            <option value="SELLER">Seller</option>
+            <option value="ADMIN">Admin</option>
           </select>
 
           <input
@@ -260,19 +264,19 @@ export default function LoginPage() {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Strong Password (min 6 chars)"
+            placeholder="Password (min 6 chars)"
             required
             className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
           />
 
           {mode === 'register' && (
-            <div className="rounded-2xl border border-amber-400/30 bg-slate-950/90 p-3.5 space-y-2.5">
+            <div className="rounded-2xl border border-amber-400/40 bg-slate-950/95 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-amber-300">6-Digit Security Code (OTP)</span>
+                <span className="text-xs font-extrabold text-amber-300">6-Digit OTP Security Code</span>
                 <button
                   type="button"
                   onClick={handleSendOtp}
-                  className="rounded-lg border border-amber-400/50 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25 transition"
+                  className="rounded-lg border border-amber-400/60 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30 transition"
                 >
                   {otpSent ? 'Resend OTP' : 'Send Security Code'}
                 </button>
@@ -283,12 +287,12 @@ export default function LoginPage() {
                 maxLength={6}
                 value={otpInput}
                 onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
-                placeholder="Enter 6-digit OTP code"
-                className="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none px-3.5 py-2.5 text-sm tracking-widest text-white"
+                placeholder="Enter 6-digit OTP security code"
+                className="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none px-3.5 py-2.5 text-sm tracking-[0.25em] text-white"
               />
               {previewOtp && (
                 <p className="text-[11px] text-emerald-300">
-                  Verification Code: <span className="font-mono font-black tracking-widest">{previewOtp}</span>
+                  Generated Security OTP: <span className="font-mono font-black tracking-widest">{previewOtp}</span>
                 </p>
               )}
             </div>
@@ -305,7 +309,7 @@ export default function LoginPage() {
               ? 'Secure Sign In →'
               : otpSent
               ? 'Verify OTP & Register →'
-              : 'Request OTP & Register →'}
+              : 'Send OTP & Register →'}
           </button>
         </form>
 

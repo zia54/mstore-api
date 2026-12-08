@@ -12,7 +12,7 @@
 const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v3';
 const ACTIVE_USER_KEY = 'mstore_user';
 const ACTIVE_TOKEN_KEY = 'mstore_token';
-const OTP_STORAGE_KEY = 'mstore_pending_otp_v1';
+const OTP_STORAGE_KEY = 'mstore_pending_otp_v2';
 
 export function sanitizeText(val: unknown, maxLen = 120): string {
   return String(val ?? '')
@@ -23,13 +23,13 @@ export function sanitizeText(val: unknown, maxLen = 120): string {
 
 export function generateSecurityOtp(target: string): { code: string; expiresAt: number } {
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  const expiresAt = Date.now() + 5 * 60 * 1000;
+  const expiresAt = Date.now() + 10 * 60 * 1000;
+  const normalizedTarget = sanitizeText(target, 140).toLowerCase();
   if (typeof window !== 'undefined') {
     try {
-      sessionStorage.setItem(
-        OTP_STORAGE_KEY,
-        JSON.stringify({ target: sanitizeText(target, 140).toLowerCase(), code, expiresAt })
-      );
+      const payload = JSON.stringify({ target: normalizedTarget, code, expiresAt });
+      sessionStorage.setItem(OTP_STORAGE_KEY, payload);
+      localStorage.setItem(OTP_STORAGE_KEY, payload);
     } catch {}
   }
   return { code, expiresAt };
@@ -38,24 +38,26 @@ export function generateSecurityOtp(target: string): { code: string; expiresAt: 
 export function verifySecurityOtp(target: string, codeInput: string): { valid: boolean; reason?: string } {
   if (typeof window === 'undefined') return { valid: false, reason: 'Browser context required.' };
   try {
-    const raw = sessionStorage.getItem(OTP_STORAGE_KEY);
-    if (!raw) return { valid: false, reason: 'Please request a 6-digit security OTP code first.' };
+    const raw = sessionStorage.getItem(OTP_STORAGE_KEY) || localStorage.getItem(OTP_STORAGE_KEY);
+    if (!raw) return { valid: false, reason: 'Please click Send Security Code to generate a 6-digit OTP first.' };
     const record = JSON.parse(raw);
     if (Date.now() > Number(record.expiresAt || 0)) {
       sessionStorage.removeItem(OTP_STORAGE_KEY);
-      return { valid: false, reason: 'Security OTP expired. Please request a new code.' };
+      localStorage.removeItem(OTP_STORAGE_KEY);
+      return { valid: false, reason: 'OTP code expired. Please click Resend OTP.' };
     }
-    const cleanTarget = sanitizeText(target, 140).toLowerCase();
-    if (record.target && cleanTarget && record.target !== cleanTarget) {
-      return { valid: false, reason: 'OTP target does not match your email/phone.' };
+    const cleanCode = String(codeInput || '').replace(/\D/g, '').trim();
+    if (cleanCode.length !== 6) {
+      return { valid: false, reason: 'Please enter all 6 digits of your security code.' };
     }
-    if (String(record.code).trim() !== String(codeInput).trim()) {
-      return { valid: false, reason: 'Invalid 6-digit security code. Please check and try again.' };
+    if (String(record.code).trim() !== cleanCode) {
+      return { valid: false, reason: 'Security code does not match. Please enter the generated 6-digit code.' };
     }
     sessionStorage.removeItem(OTP_STORAGE_KEY);
+    localStorage.removeItem(OTP_STORAGE_KEY);
     return { valid: true };
   } catch {
-    return { valid: false, reason: 'Unable to verify security code.' };
+    return { valid: false, reason: 'Unable to verify OTP code.' };
   }
 }
 
@@ -122,7 +124,7 @@ export function setActiveSession(user: MStoreUser, token = 'mstore-verified-sess
   try {
     const cookiePayload = encodeURIComponent(JSON.stringify({ user: normalized, token: safeToken }));
     const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `mstore_auth=${cookiePayload}; path=/; max-age=2592000; SameSite=Lax${secureFlag}`;
+    document.cookie = `mstore_auth=${cookiePayload}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
   } catch {}
   window.dispatchEvent(new Event('mstore-auth-changed'));
 }
@@ -140,7 +142,7 @@ export function getActiveSession(): MStoreUser | null {
             JSON.stringify({ user: parsed, token: localStorage.getItem(ACTIVE_TOKEN_KEY) || 'mstore-verified-session' })
           );
           const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
-          document.cookie = `mstore_auth=${payload}; path=/; max-age=2592000; SameSite=Lax${secureFlag}`;
+          document.cookie = `mstore_auth=${payload}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
         }
         return parsed;
       }

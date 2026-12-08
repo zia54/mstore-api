@@ -6,10 +6,9 @@
   phone?: string;
   role: 'CUSTOMER' | 'SELLER' | 'ADMIN' | string;
   avatar?: string;
-  verifiedOtp?: boolean;
 }
 
-const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v5';
+const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v6';
 const ACTIVE_USER_KEY = 'mstore_user';
 const ACTIVE_TOKEN_KEY = 'mstore_token';
 
@@ -43,7 +42,6 @@ export function saveAccountToVault(user: MStoreUser, rawPassword: string) {
       phone: sanitizeText(user.phone || '', 30),
       role: sanitizeText(user.role || 'CUSTOMER', 24).toUpperCase(),
       avatar: sanitizeText(user.avatar || '', 300),
-      verifiedOtp: true,
       passwordHash: btoa(unescape(encodeURIComponent(rawPassword))),
     };
     localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(vault));
@@ -61,7 +59,7 @@ export function verifyAccountFromVault(email: string, rawPassword: string): MSto
   return safeUser;
 }
 
-export function setActiveSession(user: MStoreUser, token = 'mstore-verified-session') {
+export function setActiveSession(user: MStoreUser, token = 'mstore-persistent-session') {
   if (typeof window === 'undefined') return;
   const cleanEmail = sanitizeText(user.email, 120).toLowerCase();
   const cleanName = sanitizeText(user.fullName || user.name || cleanEmail.split('@')[0] || 'Member', 80);
@@ -73,9 +71,8 @@ export function setActiveSession(user: MStoreUser, token = 'mstore-verified-sess
     phone: sanitizeText(user.phone || '', 30),
     role: sanitizeText(user.role || 'CUSTOMER', 24).toUpperCase(),
     avatar: sanitizeText(user.avatar || '', 300),
-    verifiedOtp: true,
   };
-  const safeToken = sanitizeText(token, 200) || 'mstore-verified-session';
+  const safeToken = sanitizeText(token, 200) || 'mstore-persistent-session';
   try {
     localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(normalized));
     localStorage.setItem(ACTIVE_TOKEN_KEY, safeToken);
@@ -98,7 +95,7 @@ export function getActiveSession(): MStoreUser | null {
         const hasCookie = /(?:^|;\s*)mstore_auth=/.test(document.cookie);
         if (!hasCookie) {
           const payload = encodeURIComponent(
-            JSON.stringify({ user: parsed, token: localStorage.getItem(ACTIVE_TOKEN_KEY) || 'mstore-verified-session' })
+            JSON.stringify({ user: parsed, token: localStorage.getItem(ACTIVE_TOKEN_KEY) || 'mstore-persistent-session' })
           );
           const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
           document.cookie = `mstore_auth=${payload}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;

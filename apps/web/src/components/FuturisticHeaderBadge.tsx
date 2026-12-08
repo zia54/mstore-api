@@ -7,7 +7,7 @@ import { clearActiveSession, getActiveSession, MStoreUser } from '@/lib/session'
 export function FuturisticBrandLogo() {
   return (
     <Link href="/" className="group inline-flex items-center gap-3 select-none">
-      <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-slate-950 shadow-[0_0_26px_rgba(245,158,11,0.5)] ring-1 ring-amber-200/80 transition-all duration-300 group-hover:scale-105 group-hover:rotate-1">
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-slate-950 shadow-[0_0_24px_rgba(245,158,11,0.45)] ring-1 ring-amber-200/80 transition-transform duration-300 group-hover:scale-105">
         <svg
           viewBox="0 0 40 40"
           className="h-6 w-6 fill-none stroke-slate-950"
@@ -41,12 +41,10 @@ export function FuturisticSessionBadge() {
     window.addEventListener('mstore-auth-changed', sync);
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
-    const timer = window.setInterval(sync, 1000);
     return () => {
       window.removeEventListener('mstore-auth-changed', sync);
       window.removeEventListener('storage', sync);
       window.removeEventListener('focus', sync);
-      window.clearInterval(timer);
     };
   }, []);
 
@@ -56,7 +54,7 @@ export function FuturisticSessionBadge() {
         href="/login"
         className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/70 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 px-4 py-2 text-xs font-black text-amber-300 hover:bg-amber-400 hover:text-slate-950 transition"
       >
-        <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+        <span className="h-2 w-2 rounded-full bg-amber-400" />
         Login / Register
       </Link>
     );
@@ -73,7 +71,7 @@ export function FuturisticSessionBadge() {
       .toUpperCase() || 'ZS';
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_24px_rgba(245,158,11,0.22)]">
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-md px-3 py-1.5 text-xs text-white shadow-[0_0_20px_rgba(245,158,11,0.2)]">
       {user.avatar ? (
         <img
           src={user.avatar}

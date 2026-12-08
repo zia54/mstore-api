@@ -8,197 +8,212 @@ interface CategoryThemeItem {
   title: string;
   subtitle: string;
   highlight: string;
-  orbA: string;
-  orbB: string;
-  borderGlow: string;
-  badgeStyle: string;
-  artAccent: string;
+  gradientBg: string;
+  accentHex: string;
+  badgeClasses: string;
+  visualBadge: string;
 }
 
 const THEMES: Record<string, CategoryThemeItem> = {
   all: {
     key: 'all',
-    tag: 'Verified Multi-Vendor Ecosystem • Escrow Protected',
+    tag: 'Global Multi-Vendor Showcase • Escrow Protected',
     title: 'Shop Quality Products Across Pakistan with Cash on Delivery',
-    subtitle: 'Discover curated collections, trusted sellers, and fast nationwide delivery with Cash on Delivery.',
-    highlight: 'Nationwide Express • Protected Checkout',
-    orbA: 'bg-amber-400/25',
-    orbB: 'bg-yellow-500/15',
-    borderGlow: 'border-amber-400/35',
-    badgeStyle: 'border-amber-400/40 bg-amber-500/10 text-amber-200',
-    artAccent: '#f59e0b',
+    subtitle: 'Explore luxury fashion, smart gadgets, fine fragrances, and curated essentials with fast delivery.',
+    highlight: 'All Collections • Instant Dispatch',
+    gradientBg: 'from-amber-500/20 via-slate-900/95 to-slate-950',
+    accentHex: '#f59e0b',
+    badgeClasses: 'border-amber-400/45 bg-amber-500/15 text-amber-200',
+    visualBadge: 'Global Marketplace Visual',
   },
-  men: {
-    key: 'men',
-    tag: 'Menswear Runway Collection • Tailored & Modern',
-    title: 'Elevate Your Signature Look with Men’s Fashion & Apparel',
-    subtitle: 'Refined outerwear, sharp tailoring, and breathable everyday essentials crafted for modern style.',
-    highlight: 'Runway Tailoring • Seasonal Edit',
-    orbA: 'bg-sky-400/25',
-    orbB: 'bg-indigo-500/20',
-    borderGlow: 'border-sky-400/40',
-    badgeStyle: 'border-sky-400/40 bg-sky-500/15 text-sky-200',
-    artAccent: '#38bdf8',
-  },
-  women: {
-    key: 'women',
-    tag: 'Atelier & Couture Showcase • Silk & Craftsmanship',
-    title: 'Step Into Timeless Grace with Women’s Fashion & Couture',
-    subtitle: 'Luminous fabrics, intricate embroidery, and contemporary silhouettes designed for every occasion.',
-    highlight: 'Couture Craft • Festive & Daily Edit',
-    orbA: 'bg-rose-400/25',
-    orbB: 'bg-fuchsia-500/20',
-    borderGlow: 'border-rose-400/40',
-    badgeStyle: 'border-rose-400/40 bg-rose-500/15 text-rose-200',
-    artAccent: '#fb7185',
-  },
-  electronics: {
-    key: 'electronics',
-    tag: 'Next-Gen Tech & Smart Devices • Precision Engineered',
-    title: 'Power Your Day with Electronics & Smart Gadgets',
-    subtitle: 'High-clarity audio, smart wearables, and connected gear engineered for speed and reliability.',
-    highlight: 'Smart Hardware • Warranty Ready',
-    orbA: 'bg-cyan-400/25',
-    orbB: 'bg-blue-600/20',
-    borderGlow: 'border-cyan-400/40',
-    badgeStyle: 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200',
-    artAccent: '#22d3ee',
-  },
-  shoes: {
-    key: 'shoes',
-    tag: 'Footwear Vault • Performance & Street Icons',
-    title: 'Move With Confidence in Branded Shoes & Sneakers',
-    subtitle: 'Responsive cushioning, iconic profiles, and durable traction built for all-day comfort.',
-    highlight: 'Sneaker Drop • Cushioned Comfort',
-    orbA: 'bg-emerald-400/25',
-    orbB: 'bg-teal-500/20',
-    borderGlow: 'border-emerald-400/40',
-    badgeStyle: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
-    artAccent: '#34d399',
-  },
-  groceries: {
-    key: 'groceries',
-    tag: 'Daily Pantry & Fresh Staples • Rapid Restock',
-    title: 'Refresh Your Home With Daily Essentials & Groceries',
-    subtitle: 'Trusted pantry staples, household care, and quality essentials delivered straight to your door.',
-    highlight: 'Fresh Pantry • Everyday Value',
-    orbA: 'bg-lime-400/25',
-    orbB: 'bg-emerald-500/15',
-    borderGlow: 'border-lime-400/40',
-    badgeStyle: 'border-lime-400/40 bg-lime-500/15 text-lime-200',
-    artAccent: '#a3e635',
+  perfumes: {
+    key: 'perfumes',
+    tag: 'Signature Fragrances & Personal Care • Luxury Edit',
+    title: 'Indulge in Captivating Perfumes & Personal Care',
+    subtitle: 'Rich oud notes, botanical skincare, and refined daily rituals crafted for lasting impressions.',
+    highlight: 'Aroma & Care • Botanical Luxe',
+    gradientBg: 'from-violet-500/25 via-purple-950/90 to-slate-950',
+    accentHex: '#c084fc',
+    badgeClasses: 'border-purple-400/45 bg-purple-500/15 text-purple-200',
+    visualBadge: 'Fragrance & Care Graphic',
   },
   luxury: {
     key: 'luxury',
-    tag: 'Private Collector Edition • Timepieces & Fine Jewelry',
-    title: 'Experience Lasting Prestige in Luxury Watches & Jewelry',
-    subtitle: 'Precision craftsmanship, radiant finishes, and heirloom pieces curated for discerning taste.',
-    highlight: 'Collector Series • Fine Finish',
-    orbA: 'bg-amber-300/30',
-    orbB: 'bg-yellow-500/20',
-    borderGlow: 'border-amber-300/45',
-    badgeStyle: 'border-amber-300/45 bg-amber-400/15 text-amber-100',
-    artAccent: '#fbbf24',
+    tag: 'Horology & Fine Jewelry • Collector Showcase',
+    title: 'Timeless Prestige in Luxury Watches & Jewelry',
+    subtitle: 'Precision timepieces, radiant gold accents, and heirloom craftsmanship designed to stand apart.',
+    highlight: 'Fine Jewelry • Precision Timepieces',
+    gradientBg: 'from-amber-400/25 via-yellow-950/90 to-slate-950',
+    accentHex: '#fbbf24',
+    badgeClasses: 'border-amber-300/50 bg-amber-400/15 text-amber-100',
+    visualBadge: 'Luxury Watch & Jewelry Graphic',
+  },
+  shoes: {
+    key: 'shoes',
+    tag: 'Footwear Vault • Branded Shoes & Sneakers',
+    title: 'Step Boldly With Branded Shoes & Sneakers',
+    subtitle: 'Responsive cushioning, iconic silhouettes, and versatile footwear engineered for everyday movement.',
+    highlight: 'Sneaker Drop • Cushioned Motion',
+    gradientBg: 'from-emerald-500/25 via-teal-950/90 to-slate-950',
+    accentHex: '#34d399',
+    badgeClasses: 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200',
+    visualBadge: 'Branded Footwear Graphic',
+  },
+  men: {
+    key: 'men',
+    tag: 'Menswear & Tailored Coats • Global Runway Edit',
+    title: 'Elevate Your Presence With Men’s Fashion & Apparel',
+    subtitle: 'Structured coats, crisp tailoring, and refined essentials styled with international polish.',
+    highlight: 'Tailored Coats • Modern Menswear',
+    gradientBg: 'from-sky-500/25 via-slate-900/95 to-slate-950',
+    accentHex: '#38bdf8',
+    badgeClasses: 'border-sky-400/45 bg-sky-500/15 text-sky-200',
+    visualBadge: 'Menswear & Coat Graphic',
+  },
+  women: {
+    key: 'women',
+    tag: 'Couture & Editorial Fashion • Silk & Grace',
+    title: 'Discover Statement Style in Women’s Fashion & Couture',
+    subtitle: 'Luminous textures, graceful cuts, and contemporary pieces curated for standout elegance.',
+    highlight: 'Couture Edit • Radiant Style',
+    gradientBg: 'from-rose-500/25 via-pink-950/90 to-slate-950',
+    accentHex: '#fb7185',
+    badgeClasses: 'border-rose-400/45 bg-rose-500/15 text-rose-200',
+    visualBadge: 'Couture & Fashion Graphic',
+  },
+  electronics: {
+    key: 'electronics',
+    tag: 'Smart Tech & Precision Gear • Next-Gen Innovation',
+    title: 'Upgrade Your World With Electronics & Smart Gadgets',
+    subtitle: 'Sleek audio, smart devices, and high-performance electronics built for speed and clarity.',
+    highlight: 'Smart Tech • Modern Innovation',
+    gradientBg: 'from-cyan-500/25 via-blue-950/90 to-slate-950',
+    accentHex: '#22d3ee',
+    badgeClasses: 'border-cyan-400/45 bg-cyan-500/15 text-cyan-200',
+    visualBadge: 'Smart Tech Graphic',
+  },
+  groceries: {
+    key: 'groceries',
+    tag: 'Home Essentials & Pantry • Everyday Quality',
+    title: 'Refresh Every Space With Daily Essentials & Groceries',
+    subtitle: 'Trusted household staples, kitchen essentials, and dependable quality delivered to your door.',
+    highlight: 'Daily Staples • Home Comfort',
+    gradientBg: 'from-lime-500/20 via-emerald-950/90 to-slate-950',
+    accentHex: '#a3e635',
+    badgeClasses: 'border-lime-400/45 bg-lime-500/15 text-lime-200',
+    visualBadge: 'Home & Essentials Graphic',
   },
 };
 
-export function getHeroTheme(categoryName?: string): CategoryThemeItem {
-  const s = String(categoryName || '').toLowerCase();
-  if (s.includes('men') && !s.includes('women')) return THEMES.men;
-  if (s.includes('women') || s.includes('couture')) return THEMES.women;
-  if (s.includes('elect') || s.includes('gadget') || s.includes('smart')) return THEMES.electronics;
-  if (s.includes('shoe') || s.includes('sneaker') || s.includes('branded')) return THEMES.shoes;
-  if (s.includes('groc') || s.includes('daily') || s.includes('essential')) return THEMES.groceries;
-  if (s.includes('lux') || s.includes('watch') || s.includes('jewel')) return THEMES.luxury;
+export function resolveHeroTheme(raw?: string): CategoryThemeItem {
+  const s = String(raw || '').toLowerCase();
+  if (s.includes('perfume') || s.includes('fragrance') || s.includes('personal') || s.includes('care')) {
+    return THEMES.perfumes;
+  }
+  if (s.includes('lux') || s.includes('watch') || s.includes('jewel')) {
+    return THEMES.luxury;
+  }
+  if (s.includes('shoe') || s.includes('sneaker') || s.includes('foot')) {
+    return THEMES.shoes;
+  }
+  if (s.includes('men') && !s.includes('women')) {
+    return THEMES.men;
+  }
+  if (s.includes('women') || s.includes('couture')) {
+    return THEMES.women;
+  }
+  if (s.includes('elect') || s.includes('gadget') || s.includes('smart') || s.includes('tech')) {
+    return THEMES.electronics;
+  }
+  if (s.includes('groc') || s.includes('daily') || s.includes('essential') || s.includes('home')) {
+    return THEMES.groceries;
+  }
   return THEMES.all;
 }
 
-export function CategoryHeroBackdrop({ categoryName }: { categoryName?: string }) {
-  const theme = getHeroTheme(categoryName);
+export function CategoryHeroBanner({ categoryName }: { categoryName?: string }) {
+  const theme = resolveHeroTheme(categoryName);
 
   return (
     <div
       key={theme.key}
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl transition-all duration-700"
-      aria-hidden="true"
+      className={`relative overflow-hidden rounded-3xl border ${theme.badgeClasses.split(' ')[0]} bg-gradient-to-br ${theme.gradientBg} p-6 sm:p-8 lg:p-10 shadow-2xl transition-all duration-500 will-change-transform`}
     >
-      {/* Animated Ambient Gradient Orbs */}
-      <div
-        className={`absolute -top-24 -right-16 h-72 w-72 rounded-full blur-3xl animate-pulse ${theme.orbA}`}
-      />
-      <div
-        className={`absolute -bottom-24 left-1/4 h-80 w-80 rounded-full blur-3xl animate-bounce ${theme.orbB}`}
-        style={{ animationDuration: '7s' }}
-      />
-
-      {/* Editorial Vector Graphic Overlay */}
-      <svg
-        viewBox="0 0 800 320"
-        className="absolute right-0 top-0 h-full w-full opacity-25 transition-all duration-700"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <defs>
-          <linearGradient id={`grad-${theme.key}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={theme.artAccent} stopOpacity="0.45" />
-            <stop offset="100%" stopColor={theme.artAccent} stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-        <circle cx="650" cy="150" r="125" fill={`url(#grad-${theme.key})`} />
-        <circle
-          cx="650"
-          cy="150"
-          r="165"
-          fill="none"
-          stroke={theme.artAccent}
-          strokeOpacity="0.25"
-          strokeDasharray="8 8"
-        />
-        <path
-          d="M460 270 Q580 70 770 120"
-          fill="none"
-          stroke={theme.artAccent}
-          strokeWidth="2"
-          strokeOpacity="0.35"
-        />
-        <rect
-          x="570"
-          y="75"
-          width="160"
-          height="150"
-          rx="24"
-          fill="none"
-          stroke={theme.artAccent}
-          strokeOpacity="0.2"
-        />
-      </svg>
-    </div>
-  );
-}
-
-export function CategoryHeroText({ categoryName }: { categoryName?: string }) {
-  const theme = getHeroTheme(categoryName);
-
-  return (
-    <div key={`txt-${theme.key}`} className="space-y-3 transition-all duration-500">
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-wide transition-all duration-500 ${theme.badgeStyle}`}
-        >
-          <span className="h-2 w-2 rounded-full bg-current animate-ping" />
-          {theme.tag}
-        </span>
-        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">
-          {theme.highlight}
-        </span>
+      {/* Decorative Editorial SVG Graphic on Right */}
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-1/2 opacity-35 transition-opacity duration-500" aria-hidden="true">
+        <svg viewBox="0 0 500 280" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id={`glow-${theme.key}`} cx="65%" cy="45%" r="55%">
+              <stop offset="0%" stopColor={theme.accentHex} stopOpacity="0.55" />
+              <stop offset="100%" stopColor={theme.accentHex} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="330" cy="130" r="145" fill={`url(#glow-${theme.key})`} />
+          <circle
+            cx="330"
+            cy="130"
+            r="105"
+            fill="none"
+            stroke={theme.accentHex}
+            strokeOpacity="0.35"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="245"
+            y="55"
+            width="170"
+            height="150"
+            rx="28"
+            fill="none"
+            stroke={theme.accentHex}
+            strokeOpacity="0.25"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M140 230 Q270 70 460 150"
+            fill="none"
+            stroke={theme.accentHex}
+            strokeWidth="2"
+            strokeOpacity="0.4"
+          />
+        </svg>
       </div>
 
-      <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-black leading-tight tracking-tight text-white drop-shadow-sm transition-all duration-500">
-        {theme.title}
-      </h1>
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="max-w-3xl space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-wide ${theme.badgeClasses}`}
+            >
+              <span className="h-2 w-2 rounded-full bg-current" />
+              {theme.tag}
+            </span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-200">
+              {theme.highlight}
+            </span>
+          </div>
 
-      <p className="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed transition-all duration-500">
-        {theme.subtitle}
-      </p>
+          <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-black leading-tight tracking-tight text-white">
+            {theme.title}
+          </h1>
+
+          <p className="max-w-2xl text-sm sm:text-base text-slate-200/90 leading-relaxed">
+            {theme.subtitle}
+          </p>
+        </div>
+
+        <div className="shrink-0 self-start lg:self-center rounded-2xl border border-white/15 bg-slate-950/65 px-4 py-3 text-right backdrop-blur-sm">
+          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+            Active Collection
+          </div>
+          <div className="text-sm font-extrabold text-white mt-0.5">
+            {categoryName && categoryName.trim() ? categoryName : 'All Categories'}
+          </div>
+          <div className="text-[11px] font-semibold mt-1" style={{ color: theme.accentHex }}>
+            {theme.visualBadge}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

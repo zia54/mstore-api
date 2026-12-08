@@ -1,7 +1,8 @@
 ﻿'use client';
 
 import { FuturisticBrandLogo, FuturisticSessionBadge } from '@/components/FuturisticHeaderBadge';
-import { CategoryHeroBackdrop, CategoryHeroText } from '@/components/CategoryHeroShowcase';
+import { CategoryHeroBanner } from '@/components/CategoryHeroShowcase';
+
 
 
 const product = { id: 'default', name: 'M Store Featured Item', price: 0 };
@@ -428,7 +429,7 @@ export default function MStoreEnterpriseMarketplace() {
           <div className="flex items-center gap-3">
             <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-500 p-[2px] shadow-[0_0_28px_rgba(251,191,36,0.65)] animate-pulse"><div className="w-full h-full bg-[#090D16] rounded-2xl flex flex-col items-center justify-center"><span className="text-[9px] text-amber-400 leading-none"></span><span className="text-lg font-black bg-gradient-to-r from-amber-300 via-yellow-100 to-amber-400 bg-clip-text text-transparent leading-tight">MS</span></div></div>
             <div>
-              <h1 className="text-xl font-black tracking-wide text-white">M STORE</h1>
+              <CategoryHeroBanner categoryName={currentCategoryValue} />
               <p className="text-[10px] tracking-widest text-amber-400 uppercase">Luxury Global Marketplace</p>
             </div>
           </div>
@@ -478,7 +479,6 @@ export default function MStoreEnterpriseMarketplace() {
               Verified Multi-Vendor Ecosystem | Tamper-Proof Packaging | Escrow Protected
             </span>
             <h2 className="text-3xl md:text-4xl font-black text-white leading-tight">
-              <CategoryHeroText categoryName={currentCategoryValue} />
             </h2>
             <p className="text-xs md:text-sm text-slate-300">
               
@@ -805,6 +805,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

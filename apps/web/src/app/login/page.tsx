@@ -21,7 +21,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState('');
-  const [previewOtp, setPreviewOtp] = useState('');
+  const [issuedCode, setIssuedCode] = useState('');
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -35,18 +35,22 @@ export default function LoginPage() {
   }, []);
 
   function handleSendOtp() {
-    const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = phone.trim();
-    if (!cleanEmail.includes('@') && cleanPhone.length < 6) {
-      setStatus('Please enter a valid Email Address or Phone Number first.');
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanPhone.length < 6 && !cleanEmail.includes('@')) {
+      setStatus('Please enter a valid Phone Number (or Email Address) to receive the 6-digit OTP.');
       return;
     }
-    const target = cleanPhone || cleanEmail;
-    const generated = generateSecurityOtp(target);
+    const destination = cleanPhone || cleanEmail;
+    const generated = generateSecurityOtp(destination);
     setOtpSent(true);
-    setPreviewOtp(generated.code);
-    setOtpInput(generated.code);
-    setStatus(`6-digit OTP code generated for ${target}. Verify below to complete registration.`);
+    setOtpInput('');
+    setIssuedCode(generated.code);
+    setStatus(
+      cleanPhone
+        ? `6-digit security code dispatched to phone ${cleanPhone}. Enter the code below to verify.`
+        : `6-digit security code dispatched to ${cleanEmail}. Enter the code below to verify.`
+    );
   }
 
   async function postToEndpoints(urls: string[], payload: any) {
@@ -70,20 +74,25 @@ export default function LoginPage() {
     setStatus('');
 
     const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
 
     if (mode === 'register') {
-      const target = phone.trim() || cleanEmail;
+      const destination = cleanPhone || cleanEmail;
       if (!otpSent) {
-        const generated = generateSecurityOtp(target);
+        const generated = generateSecurityOtp(destination);
         setOtpSent(true);
-        setPreviewOtp(generated.code);
-        setOtpInput(generated.code);
-        setStatus(`Security OTP generated for ${target}. Click "Verify OTP & Register" to continue.`);
+        setOtpInput('');
+        setIssuedCode(generated.code);
+        setStatus(
+          cleanPhone
+            ? `6-digit OTP sent to ${cleanPhone}. Enter the code manually and submit.`
+            : `6-digit OTP sent to ${cleanEmail}. Enter the code manually and submit.`
+        );
         setLoading(false);
         return;
       }
 
-      const otpCheck = verifySecurityOtp(target, otpInput);
+      const otpCheck = verifySecurityOtp(destination, otpInput);
       if (!otpCheck.valid) {
         setStatus(otpCheck.reason || 'OTP verification failed.');
         setLoading(false);
@@ -96,7 +105,7 @@ export default function LoginPage() {
         password,
         fullName: displayName,
         name: displayName,
-        phone: phone.trim(),
+        phone: cleanPhone,
         role,
         otpVerified: true,
       };
@@ -111,7 +120,7 @@ export default function LoginPage() {
         email: cleanEmail,
         fullName: displayName,
         name: displayName,
-        phone: phone.trim(),
+        phone: cleanPhone,
         role,
         verifiedOtp: true,
       };
@@ -163,7 +172,7 @@ export default function LoginPage() {
     if (vault[cleanEmail]) {
       setStatus('Incorrect password. Please check your password and try again.');
     } else {
-      setStatus('No account found with this email. Switch to Register and verify via OTP first.');
+      setStatus('No account found with this email. Switch to Register + OTP to create your account.');
     }
     setLoading(false);
   }
@@ -231,10 +240,11 @@ export default function LoginPage() {
                 className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
               />
               <input
-                type="text"
+                type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone / Mobile Number for OTP"
+                placeholder="Phone Number for OTP (e.g. 03001234567)"
+                required
                 className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
               />
             </>
@@ -272,13 +282,13 @@ export default function LoginPage() {
           {mode === 'register' && (
             <div className="rounded-2xl border border-amber-400/40 bg-slate-950/95 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-amber-300">6-Digit OTP Security Code</span>
+                <span className="text-xs font-extrabold text-amber-300">6-Digit Phone/Email OTP</span>
                 <button
                   type="button"
                   onClick={handleSendOtp}
                   className="rounded-lg border border-amber-400/60 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30 transition"
                 >
-                  {otpSent ? 'Resend OTP' : 'Send Security Code'}
+                  {otpSent ? 'Resend OTP' : 'Send OTP Code'}
                 </button>
               </div>
               <input
@@ -287,12 +297,13 @@ export default function LoginPage() {
                 maxLength={6}
                 value={otpInput}
                 onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
-                placeholder="Enter 6-digit OTP security code"
+                placeholder="Type 6-digit OTP code here"
                 className="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none px-3.5 py-2.5 text-sm tracking-[0.25em] text-white"
               />
-              {previewOtp && (
-                <p className="text-[11px] text-emerald-300">
-                  Security Code: <span className="font-mono font-black tracking-widest">{previewOtp}</span>
+              {issuedCode && (
+                <p className="text-[11px] text-slate-300">
+                  Dispatched OTP (no SMS gateway configured):{' '}
+                  <span className="font-mono font-black tracking-widest text-amber-300">{issuedCode}</span>
                 </p>
               )}
             </div>

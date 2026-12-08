@@ -7,25 +7,25 @@ import { clearActiveSession, getActiveSession, MStoreUser } from '@/lib/session'
 export function FuturisticBrandLogo() {
   return (
     <Link href="/" className="group inline-flex items-center gap-3 select-none">
-      <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-slate-950 shadow-[0_0_24px_rgba(245,158,11,0.42)] ring-1 ring-amber-200/60 transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_32px_rgba(245,158,11,0.65)]">
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-slate-950 shadow-[0_0_26px_rgba(245,158,11,0.5)] ring-1 ring-amber-200/80 transition-all duration-300 group-hover:scale-105 group-hover:rotate-1">
         <svg
-          viewBox="0 0 36 36"
+          viewBox="0 0 40 40"
           className="h-6 w-6 fill-none stroke-slate-950"
-          strokeWidth="2.4"
+          strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <path d="M6 26V10l12 10L30 10v16" />
-          <circle cx="18" cy="8" r="2" className="fill-slate-950 stroke-none" />
+          <path d="M7 29V11l13 11L33 11v18" />
+          <polygon points="20,5 23,9 20,13 17,9" className="fill-slate-950 stroke-none" />
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-base font-black tracking-[0.08em] text-white">
-          M<span className="text-amber-400">✦</span>STORE
+        <span className="text-base font-black tracking-[0.12em] text-white">
+          M<span className="text-amber-400 mx-0.5">✦</span>STORE
         </span>
-        <span className="text-[10px] font-bold tracking-[0.22em] text-amber-300/85 uppercase mt-1">
-          Global Marketplace
+        <span className="text-[9px] font-bold tracking-[0.24em] text-amber-300/90 uppercase mt-1">
+          Luxury Global Marketplace
         </span>
       </span>
     </Link>
@@ -56,7 +56,7 @@ export function FuturisticSessionBadge() {
         href="/login"
         className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/70 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 px-4 py-2 text-xs font-black text-amber-300 hover:bg-amber-400 hover:text-slate-950 transition"
       >
-        <span className="h-2 w-2 rounded-full bg-amber-400" />
+        <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
         Login / Register
       </Link>
     );

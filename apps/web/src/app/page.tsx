@@ -1,6 +1,8 @@
 ﻿'use client';
 
 import { FuturisticBrandLogo, FuturisticSessionBadge } from '@/components/FuturisticHeaderBadge';
+import { CategoryHeroBackdrop, CategoryHeroText } from '@/components/CategoryHeroShowcase';
+
 
 const product = { id: 'default', name: 'M Store Featured Item', price: 0 };
 import React, { useEffect, useState } from 'react';
@@ -265,71 +267,6 @@ const INITIAL_PRODUCTS: Product[] = (() => {
 })();
 
 
-const CATEGORY_HERO_THEMES: Record<
-  string,
-  { badge: string; title: string; subtitle: string; gradient: string; accent: string }
-> = {
-  all: {
-    badge: 'Verified Multi-Vendor Ecosystem • Tamper-Proof Packaging • Escrow Protected',
-    title: '{CATEGORY_HERO_THEMES[resolveCategoryThemeKey((typeof selectedCategory !== "undefined" ? selectedCategory : (typeof activeCategory !== "undefined" ? activeCategory : "all")))].title}',
-    subtitle: '{CATEGORY_HERO_THEMES[resolveCategoryThemeKey((typeof selectedCategory !== "undefined" ? selectedCategory : (typeof activeCategory !== "undefined" ? activeCategory : "all")))].subtitle}',
-    gradient: 'from-amber-500/20 via-slate-900/90 to-slate-950',
-    accent: 'border-amber-400/40 text-amber-300',
-  },
-  men: {
-    badge: 'Menswear Runway Edit • Tailored Silhouettes & Street Luxe',
-    title: 'Elevate Your Everyday Look with Men’s Fashion & Apparel',
-    subtitle: 'Crisp tailoring, breathable essentials, and modern streetwear crafted for effortless confidence.',
-    gradient: 'from-sky-500/20 via-indigo-950/90 to-slate-950',
-    accent: 'border-sky-400/40 text-sky-300',
-  },
-  women: {
-    badge: 'Atelier & Couture Capsule • Silk, Embroidery & Modern Drapes',
-    title: 'Discover Statement Style in Women’s Fashion & Couture',
-    subtitle: 'Refined festive ensembles, everyday chic silhouettes, and signature accessories curated globally.',
-    gradient: 'from-rose-500/20 via-fuchsia-950/90 to-slate-950',
-    accent: 'border-rose-400/40 text-rose-300',
-  },
-  electronics: {
-    badge: 'Next-Gen Tech Lab • Smart Audio, Wearables & Precision Gear',
-    title: 'Upgrade Your World with Electronics & Smart Gadgets',
-    subtitle: 'High-performance devices, smart accessories, and reliable daily tech backed by warranty.',
-    gradient: 'from-cyan-500/20 via-blue-950/90 to-slate-950',
-    accent: 'border-cyan-400/40 text-cyan-300',
-  },
-  shoes: {
-    badge: 'Footwear Vault • Performance Runners & Limited Sneakers',
-    title: 'Step Into Motion with Branded Shoes & Sneakers',
-    subtitle: 'Cushioned soles, iconic silhouettes, and all-day comfort from all-categories to street classics.',
-    gradient: 'from-emerald-500/20 via-teal-950/90 to-slate-950',
-    accent: 'border-emerald-400/40 text-emerald-300',
-  },
-  groceries: {
-    badge: 'Fresh Pantry Express • Daily Staples & Kitchen Essentials',
-    title: 'Restock Effortlessly with Daily Essentials & Groceries',
-    subtitle: 'Trusted pantry picks, household care, and fast doorstep replenishment every week.',
-    gradient: 'from-lime-500/20 via-emerald-950/90 to-slate-950',
-    accent: 'border-lime-400/40 text-lime-300',
-  },
-  luxury: {
-    badge: 'Private Collector Showcase • Precision Timepieces & Fine Jewelry',
-    title: 'Timeless Prestige in Luxury Watches & Jewelry',
-    subtitle: 'Crafted brilliance, heirloom detailing, and elevated finishes designed to stand out.',
-    gradient: 'from-amber-400/25 via-yellow-950/90 to-slate-950',
-    accent: 'border-amber-300/50 text-amber-200',
-  },
-};
-
-function resolveCategoryThemeKey(raw: unknown) {
-  const s = String(raw ?? '').toLowerCase();
-  if (s.includes('men') && !s.includes('women')) return 'men';
-  if (s.includes('women') || s.includes('couture')) return 'women';
-  if (s.includes('elect') || s.includes('gadget') || s.includes('tech')) return 'electronics';
-  if (s.includes('shoe') || s.includes('sneaker') || s.includes('foot')) return 'shoes';
-  if (s.includes('groc') || s.includes('daily') || s.includes('essential')) return 'groceries';
-  if (s.includes('lux') || s.includes('watch') || s.includes('jewel')) return 'luxury';
-  return 'all';
-}
 
 export default function MStoreEnterpriseMarketplace() {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
@@ -540,10 +477,10 @@ export default function MStoreEnterpriseMarketplace() {
               Verified Multi-Vendor Ecosystem | Tamper-Proof Packaging | Escrow Protected
             </span>
             <h2 className="text-3xl md:text-4xl font-black text-white leading-tight">
-              {CATEGORY_HERO_THEMES[resolveCategoryThemeKey((typeof selectedCategory !== "undefined" ? selectedCategory : (typeof activeCategory !== "undefined" ? activeCategory : "all")))].title}
+              <CategoryHeroText categoryName={activeCat} />
             </h2>
             <p className="text-xs md:text-sm text-slate-300">
-              {CATEGORY_HERO_THEMES[resolveCategoryThemeKey((typeof selectedCategory !== "undefined" ? selectedCategory : (typeof activeCategory !== "undefined" ? activeCategory : "all")))].subtitle}
+              
             </p>
           </div>
           <div className="flex gap-3">
@@ -867,6 +804,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

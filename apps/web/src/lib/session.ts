@@ -6,17 +6,57 @@
   phone?: string;
   role: 'CUSTOMER' | 'SELLER' | 'ADMIN' | string;
   avatar?: string;
+  verifiedOtp?: boolean;
 }
 
-const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v2';
+const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v3';
 const ACTIVE_USER_KEY = 'mstore_user';
 const ACTIVE_TOKEN_KEY = 'mstore_token';
+const OTP_STORAGE_KEY = 'mstore_pending_otp_v1';
 
-function sanitizeText(val: unknown, maxLen = 120): string {
+export function sanitizeText(val: unknown, maxLen = 120): string {
   return String(val ?? '')
     .replace(/[<>]/g, '')
     .trim()
     .slice(0, maxLen);
+}
+
+export function generateSecurityOtp(target: string): { code: string; expiresAt: number } {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const expiresAt = Date.now() + 5 * 60 * 1000;
+  if (typeof window !== 'undefined') {
+    try {
+      sessionStorage.setItem(
+        OTP_STORAGE_KEY,
+        JSON.stringify({ target: sanitizeText(target, 140).toLowerCase(), code, expiresAt })
+      );
+    } catch {}
+  }
+  return { code, expiresAt };
+}
+
+export function verifySecurityOtp(target: string, codeInput: string): { valid: boolean; reason?: string } {
+  if (typeof window === 'undefined') return { valid: false, reason: 'Browser context required.' };
+  try {
+    const raw = sessionStorage.getItem(OTP_STORAGE_KEY);
+    if (!raw) return { valid: false, reason: 'Please request a 6-digit security OTP code first.' };
+    const record = JSON.parse(raw);
+    if (Date.now() > Number(record.expiresAt || 0)) {
+      sessionStorage.removeItem(OTP_STORAGE_KEY);
+      return { valid: false, reason: 'Security OTP expired. Please request a new code.' };
+    }
+    const cleanTarget = sanitizeText(target, 140).toLowerCase();
+    if (record.target && cleanTarget && record.target !== cleanTarget) {
+      return { valid: false, reason: 'OTP target does not match your email/phone.' };
+    }
+    if (String(record.code).trim() !== String(codeInput).trim()) {
+      return { valid: false, reason: 'Invalid 6-digit security code. Please check and try again.' };
+    }
+    sessionStorage.removeItem(OTP_STORAGE_KEY);
+    return { valid: true };
+  } catch {
+    return { valid: false, reason: 'Unable to verify security code.' };
+  }
 }
 
 export function getSavedVault(): Record<string, MStoreUser & { passwordHash: string }> {
@@ -42,6 +82,7 @@ export function saveAccountToVault(user: MStoreUser, rawPassword: string) {
       phone: sanitizeText(user.phone || '', 30),
       role: sanitizeText(user.role || 'CUSTOMER', 24).toUpperCase(),
       avatar: sanitizeText(user.avatar || '', 300),
+      verifiedOtp: true,
       passwordHash: btoa(unescape(encodeURIComponent(rawPassword))),
     };
     localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(vault));
@@ -71,6 +112,7 @@ export function setActiveSession(user: MStoreUser, token = 'mstore-verified-sess
     phone: sanitizeText(user.phone || '', 30),
     role: sanitizeText(user.role || 'CUSTOMER', 24).toUpperCase(),
     avatar: sanitizeText(user.avatar || '', 300),
+    verifiedOtp: true,
   };
   const safeToken = sanitizeText(token, 200) || 'mstore-verified-session';
   try {
@@ -92,9 +134,11 @@ export function getActiveSession(): MStoreUser | null {
     if (lsRaw) {
       const parsed = JSON.parse(lsRaw);
       if (parsed?.email) {
-        const cookieMatch = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
-        if (!cookieMatch) {
-          const payload = encodeURIComponent(JSON.stringify({ user: parsed, token: localStorage.getItem(ACTIVE_TOKEN_KEY) || 'mstore-verified-session' }));
+        const hasCookie = /(?:^|;\s*)mstore_auth=/.test(document.cookie);
+        if (!hasCookie) {
+          const payload = encodeURIComponent(
+            JSON.stringify({ user: parsed, token: localStorage.getItem(ACTIVE_TOKEN_KEY) || 'mstore-verified-session' })
+          );
           const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
           document.cookie = `mstore_auth=${payload}; path=/; max-age=2592000; SameSite=Lax${secureFlag}`;
         }

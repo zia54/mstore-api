@@ -1,4 +1,5 @@
-﻿'use client';
+﻿import { FuturisticBrandLogo, FuturisticSessionBadge } from '@/components/FuturisticHeaderBadge';
+'use client';
 const product = { id: 'default', name: 'M Store Featured Item', price: 0 };
 import React, { useEffect, useState } from 'react';
 
@@ -260,110 +261,6 @@ const INITIAL_PRODUCTS: Product[] = (() => {
   }
   return list;
 })();
-
-function HeaderAccountBox() {
-  const [u, setU] = useState<any>(null);
-
-  useEffect(() => {
-    const syncSession = () => {
-      try {
-        const ls = localStorage.getItem('mstore_user');
-        if (ls) {
-          const parsed = JSON.parse(ls);
-          if (parsed?.email) {
-            const hasCookie = /(?:^|;\s*)mstore_auth=/.test(document.cookie);
-            if (!hasCookie) {
-              const payload = encodeURIComponent(JSON.stringify({ user: parsed, token: localStorage.getItem('mstore_token') || 'mstore-verified-session' }));
-              const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
-              document.cookie = `mstore_auth=${payload}; path=/; max-age=2592000; SameSite=Lax${secureFlag}`;
-            }
-            setU(parsed);
-            return;
-          }
-        }
-        const c = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
-        if (c) {
-          const p = JSON.parse(decodeURIComponent(c[1]));
-          const cu = p?.user || p;
-          if (cu?.email) {
-            localStorage.setItem('mstore_user', JSON.stringify(cu));
-            setU(cu);
-            return;
-          }
-        }
-        setU(null);
-      } catch {}
-    };
-    syncSession();
-    window.addEventListener('mstore-auth-changed', syncSession);
-    window.addEventListener('storage', syncSession);
-    window.addEventListener('focus', syncSession);
-    return () => {
-      window.removeEventListener('mstore-auth-changed', syncSession);
-      window.removeEventListener('storage', syncSession);
-      window.removeEventListener('focus', syncSession);
-    };
-  }, []);
-
-  if (!u?.email) {
-    return (
-      <HeaderAccountBox />
-    );
-  }
-
-  const displayName = u.fullName || u.name || u.email.split('@')[0] || 'Member';
-  const initials = displayName
-    .trim()
-    .split(/\s+/)
-    .map((part: string) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase() || 'ZS';
-  const avatarUrl = u.avatar || u.avatarUrl || u.image || u.photoURL || '';
-
-  return (
-    <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_25px_rgba(245,158,11,0.22)]">
-      {avatarUrl ? (
-        <img
-          src={avatarUrl}
-          alt={displayName}
-          loading="lazy"
-          className="h-8 w-8 rounded-full object-cover ring-2 ring-amber-400"
-        />
-      ) : (
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 font-black text-xs text-slate-950 ring-2 ring-amber-300/60">
-          {initials}
-        </span>
-      )}
-      <div className="flex flex-col leading-tight text-left">
-        <span className="font-extrabold text-amber-300 capitalize">{displayName}</span>
-        <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Signed In • {u.role || 'CUSTOMER'}
-        </span>
-      </div>
-      <Link
-        href="/account"
-        className="ml-1 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-1.5 font-black text-slate-950 hover:brightness-110 transition"
-      >
-        Dashboard
-      </Link>
-      <button
-        type="button"
-        onClick={() => {
-          document.cookie = 'mstore_auth=; path=/; max-age=0; SameSite=Lax';
-          localStorage.removeItem('mstore_user');
-          localStorage.removeItem('mstore_token');
-          window.dispatchEvent(new Event('mstore-auth-changed'));
-          window.location.reload();
-        }}
-        className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/20 transition"
-      >
-        Sign Out
-      </button>
-    </div>
-  );
-}
 
 export default function MStoreEnterpriseMarketplace() {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
@@ -901,6 +798,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

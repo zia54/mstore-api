@@ -269,6 +269,7 @@ const INITIAL_PRODUCTS: Product[] = (() => {
 
 
 export default function MStoreEnterpriseMarketplace() {
+  const currentCategoryValue = typeof selectedCategory !== "undefined" ? selectedCategory : (typeof activeCategory !== "undefined" ? activeCategory : "all");
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [search, setSearch] = useState('');
@@ -477,7 +478,7 @@ export default function MStoreEnterpriseMarketplace() {
               Verified Multi-Vendor Ecosystem | Tamper-Proof Packaging | Escrow Protected
             </span>
             <h2 className="text-3xl md:text-4xl font-black text-white leading-tight">
-              <CategoryHeroText categoryName={activeCat} />
+              <CategoryHeroText categoryName={currentCategoryValue} />
             </h2>
             <p className="text-xs md:text-sm text-slate-300">
               
@@ -804,6 +805,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

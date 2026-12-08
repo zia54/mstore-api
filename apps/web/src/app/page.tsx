@@ -1,5 +1,6 @@
-﻿import { FuturisticBrandLogo, FuturisticSessionBadge } from '@/components/FuturisticHeaderBadge';
-'use client';
+﻿'use client';
+
+import { FuturisticBrandLogo, FuturisticSessionBadge } from '@/components/FuturisticHeaderBadge';
 const product = { id: 'default', name: 'M Store Featured Item', price: 0 };
 import React, { useEffect, useState } from 'react';
 
@@ -798,6 +799,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

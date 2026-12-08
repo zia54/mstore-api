@@ -1,26 +1,48 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 
-const usersStore = (globalThis as Record<string, unknown>).__mstoreUsers as Map<string, { name: string; email: string; phone: string; role: string; hash: string }> || new Map();
+const usersStore =
+  (globalThis as Record<string, unknown>).__mstoreUsers as Map<
+    string,
+    { id: string; name: string; fullName: string; email: string; phone: string; role: string; hash: string }
+  > || new Map();
 (globalThis as Record<string, unknown>).__mstoreUsers = usersStore;
 
 export async function POST(req: Request) {
   try {
-    const { name, email, phone, password, role } = await req.json();
-    if (!email || !password || password.length < 8) {
-      return NextResponse.json({ message: 'Valid email and min 8-char password required.' }, { status: 400 });
+    const body = await req.json();
+    const cleanEmail = String(body.email || '').toLowerCase().trim();
+    const password = String(body.password || '');
+    const fullName = String(body.fullName || body.name || cleanEmail.split('@')[0] || 'M Store Member').trim();
+    const role = String(body.role || 'CUSTOMER').toUpperCase();
+    const phone = String(body.phone || '').trim();
+
+    if (!cleanEmail || !cleanEmail.includes('@') || password.length < 6) {
+      return NextResponse.json({ message: 'Valid email and at least 6-character password required.' }, { status: 400 });
     }
-    const cleanEmail = String(email).toLowerCase().trim();
-    if (usersStore.has(cleanEmail)) {
-      return NextResponse.json({ message: 'Account already exists. Please sign in.' }, { status: 409 });
-    }
+
     const salt = crypto.randomBytes(16).toString('hex');
-    const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
-    const userRecord = { name: String(name || 'M Store User'), email: cleanEmail, phone: String(phone || ''), role: String(role || 'CUSTOMER'), hash: `${salt}:${derived}` };
-    usersStore.set(cleanEmail, userRecord);
+    const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+    const id = usersStore.get(cleanEmail)?.id || crypto.randomUUID();
+
+    const record = {
+      id,
+      name: fullName,
+      fullName,
+      email: cleanEmail,
+      phone,
+      role,
+      hash: `${salt}:${derived}`,
+    };
+    usersStore.set(cleanEmail, record);
+
     const token = crypto.randomBytes(32).toString('hex');
-    return NextResponse.json({ user: { name: userRecord.name, email: userRecord.email, role: userRecord.role }, token, security: 'scrypt-hashed-rbac' });
+    return NextResponse.json({
+      user: { id: record.id, name: record.name, fullName: record.fullName, email: record.email, phone: record.phone, role: record.role },
+      token,
+      accessToken: token,
+    });
   } catch {
-    return NextResponse.json({ message: 'Registration validation failed.' }, { status: 500 });
+    return NextResponse.json({ message: 'Registration failed.' }, { status: 500 });
   }
 }

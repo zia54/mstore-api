@@ -265,31 +265,51 @@ function HeaderAccountBox() {
   const [u, setU] = useState<any>(null);
 
   useEffect(() => {
-    try {
-      const c = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
-      if (c) {
-        const p = JSON.parse(decodeURIComponent(c[1]));
-        const parsedUser = p?.user || p;
-        if (parsedUser?.email) {
-          setU(parsedUser);
-          return;
+    const sync = () => {
+      try {
+        const ls = localStorage.getItem('mstore_user');
+        if (ls) {
+          const parsed = JSON.parse(ls);
+          if (parsed?.email) {
+            setU(parsed);
+            return;
+          }
         }
-      }
-      const ls = localStorage.getItem('mstore_user');
-      if (ls) {
-        const lsUser = JSON.parse(ls);
-        if (lsUser?.email) setU(lsUser);
-      }
-    } catch {}
+        const c = document.cookie.match(/(?:^|;\s*)mstore_auth=([^;]+)/);
+        if (c) {
+          const p = JSON.parse(decodeURIComponent(c[1]));
+          const cu = p?.user || p;
+          if (cu?.email) {
+            localStorage.setItem('mstore_user', JSON.stringify(cu));
+            setU(cu);
+            return;
+          }
+        }
+        setU(null);
+      } catch {}
+    };
+    sync();
+    window.addEventListener('mstore-auth-changed', sync);
+    window.addEventListener('focus', sync);
+    return () => {
+      window.removeEventListener('mstore-auth-changed', sync);
+      window.removeEventListener('focus', sync);
+    };
   }, []);
 
   if (!u?.email) {
     return (
-      <HeaderAccountBox />
+      <Link
+        href="/login"
+        className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/70 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 px-4 py-2 text-xs font-black text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)] hover:bg-amber-400 hover:text-slate-950 transition"
+      >
+        <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
+        Sign In / Register
+      </Link>
     );
   }
 
-  const displayName = u.fullName || u.name || u.email.split('@')[0] || 'User';
+  const displayName = u.fullName || u.name || u.email.split('@')[0] || 'Zia Shahid';
   const initials = displayName
     .trim()
     .split(/\s+/)
@@ -300,27 +320,29 @@ function HeaderAccountBox() {
   const avatarUrl = u.avatar || u.avatarUrl || u.image || u.photoURL || '';
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950 px-3 py-1.5 text-xs text-white shadow-md">
+    <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_25px_rgba(245,158,11,0.25)]">
       {avatarUrl ? (
-        <img
-          src={avatarUrl}
+        <img loading="lazy" src={avatarUrl}
           alt={displayName}
-          className="h-7 w-7 rounded-full object-cover border border-amber-400"
+          className="h-8 w-8 rounded-full object-cover ring-2 ring-amber-400"
         />
       ) : (
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 font-extrabold text-[11px] text-slate-950">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 font-black text-xs text-slate-950 ring-2 ring-amber-300/60 shadow-inner">
           {initials}
         </span>
       )}
       <div className="flex flex-col leading-tight text-left">
-        <span className="font-bold text-amber-300 capitalize">{displayName}</span>
-        <span className="text-[10px] text-emerald-400">Signed In • {u.role || 'CUSTOMER'}</span>
+        <span className="font-extrabold text-amber-300 capitalize">{displayName}</span>
+        <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          Signed In • {u.role || 'CUSTOMER'}
+        </span>
       </div>
       <Link
         href="/account"
-        className="ml-1 rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-400"
+        className="ml-1 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-1.5 font-black text-slate-950 hover:brightness-110 transition"
       >
-        My Account
+        Dashboard
       </Link>
       <button
         type="button"
@@ -330,7 +352,7 @@ function HeaderAccountBox() {
           localStorage.removeItem('mstore_token');
           window.location.reload();
         }}
-        className="rounded-lg border border-rose-500/40 px-2 py-1 text-[10px] text-rose-300 hover:bg-rose-500/15"
+        className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/20 transition"
       >
         Sign Out
       </button>
@@ -577,7 +599,7 @@ export default function MStoreEnterpriseMarketplace() {
             <div key={product.id} onClick={() => { setSelectedProduct(product); setPhotoIndex(0); }} className="cursor-pointer bg-gradient-to-b from-[#11192E]/95 to-[#0A0F1D]/95 backdrop-blur-xl backdrop-blur-md shadow-xl transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_35px_rgba(245,158,11,0.22)] border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden flex flex-col justify-between transition group">
               <div>
                 <div className="relative h-52 bg-slate-950 overflow-hidden">
-                  <img src={product.image} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                  <img loading="lazy" src={product.image} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                   <span className="absolute top-3 left-3 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                     {product.badge}
                   </span>
@@ -682,7 +704,7 @@ export default function MStoreEnterpriseMarketplace() {
             <div onClick={(e) => e.stopPropagation()} className="bg-[#0F172A] border border-amber-400/40 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
               <div className="bg-slate-950 p-4 flex flex-col justify-between gap-3">
                 <div className="relative h-72 md:h-80 rounded-2xl overflow-hidden border border-slate-800">
-                  <img src={photos[photoIndex]} alt={selectedProduct.title} className="w-full h-full object-cover transition duration-300" />
+                  <img loading="lazy" src={photos[photoIndex]} alt={selectedProduct.title} className="w-full h-full object-cover transition duration-300" />
                   <span className="absolute top-3 left-3 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                     Style {photoIndex + 1} of 5
                   </span>
@@ -690,7 +712,7 @@ export default function MStoreEnterpriseMarketplace() {
                 <div className="grid grid-cols-5 gap-2">
                   {photos.map((src, i) => (
                     <button key={i} type="button" onClick={() => setPhotoIndex(i)} className={`h-14 rounded-xl overflow-hidden border-2 transition ${photoIndex === i ? 'border-amber-400 scale-105' : 'border-slate-800 opacity-70 hover:opacity-100'}`}>
-                      <img src={src} alt={`Style ${i + 1}`} className="w-full h-full object-cover" />
+                      <img loading="lazy" src={src} alt={`Style ${i + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -874,5 +896,6 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 

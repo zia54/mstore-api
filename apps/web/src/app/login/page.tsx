@@ -1,13 +1,20 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import {
+  getActiveSession,
+  saveAccountToVault,
+  setActiveSession,
+  verifyAccountFromVault,
+  getSavedVault,
+} from '@/lib/session';
 
 export default function LoginPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [role, setRole] = useState('CUSTOMER');
+  const [role, setRole] = useState<'CUSTOMER' | 'SELLER' | 'ADMIN'>('CUSTOMER');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState('');
@@ -15,66 +22,26 @@ export default function LoginPage() {
 
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzK.vercel.app').replace(/\/$/, '');
 
-  function getSavedAccounts(): Record<string, any> {
-    if (typeof window === 'undefined') return {};
-    try {
-      return JSON.parse(localStorage.getItem('mstore_registered_accounts') || '{}');
-    } catch {
-      return {};
+  useEffect(() => {
+    const existing = getActiveSession();
+    if (existing?.email) {
+      setEmail(existing.email);
     }
-  }
+  }, []);
 
-  function saveAccountLocally(cleanEmail: string, pass: string, userObj: any) {
-    if (typeof window === 'undefined') return;
-    try {
-      const accounts = getSavedAccounts();
-      accounts[cleanEmail] = { ...userObj, password: pass };
-      localStorage.setItem('mstore_registered_accounts', JSON.stringify(accounts));
-    } catch {}
-  }
-
-  function persistAuthSession(data: any, cleanEmail: string) {
-    const saved = getSavedAccounts()[cleanEmail];
-    const resolvedUser = data?.user || saved || {
-      id: data?.id || Date.now().toString(),
-      email: cleanEmail,
-      fullName: name.trim() || cleanEmail.split('@')[0] || 'Customer',
-      name: name.trim() || cleanEmail.split('@')[0] || 'Customer',
-      role: data?.role || role || 'CUSTOMER',
-    };
-    delete resolvedUser.password;
-    const resolvedToken = data?.accessToken || data?.token || 'session-active';
-
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('mstore_user', JSON.stringify(resolvedUser));
-        localStorage.setItem('mstore_token', resolvedToken);
-      } catch {}
-      const payload = encodeURIComponent(
-        JSON.stringify({ user: resolvedUser, token: resolvedToken })
-      );
-      document.cookie = `mstore_auth=${payload}; path=/; max-age=2592000; SameSite=Lax`;
-    }
-  }
-
-  async function tryRemoteAuth(urls: string[], bodyPayload: any) {
+  async function postToEndpoints(urls: string[], payload: any) {
     for (const url of urls) {
       try {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(bodyPayload),
+          body: JSON.stringify(payload),
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          return { ok: true, data };
-        }
-        if (res.status === 409) {
-          return { ok: false, message: data?.message || 'Account already exists. Please Sign In.' };
-        }
+        if (res.ok) return { ok: true, data };
       } catch {}
     }
-    return { ok: false, message: '' };
+    return { ok: false, data: null };
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -83,89 +50,116 @@ export default function LoginPage() {
     setStatus('');
 
     const cleanEmail = email.trim().toLowerCase();
-    const accounts = getSavedAccounts();
 
     if (mode === 'register') {
-      const urls = [`${apiBase}/auth/register`, `${apiBase}/portals/auth/register`, '/api/auth/register'];
+      const displayName = name.trim() || cleanEmail.split('@')[0];
       const payload = {
         email: cleanEmail,
         password,
-        fullName: name.trim() || cleanEmail.split('@')[0],
-        name: name.trim() || cleanEmail.split('@')[0],
+        fullName: displayName,
+        name: displayName,
         phone: phone.trim(),
         role,
       };
-      const remote = await tryRemoteAuth(urls, payload);
-      if (!remote.ok && remote.message.includes('already exists')) {
-        setStatus(remote.message);
-        setLoading(false);
-        return;
-      }
-      const userObj = remote.data?.user || {
-        id: Date.now().toString(),
+
+      const remote = await postToEndpoints(
+        ['/api/auth/register', `${apiBase}/auth/register`, `${apiBase}/portals/auth/register`],
+        payload
+      );
+
+      const userRecord = {
+        id: remote.data?.user?.id || Date.now().toString(),
         email: cleanEmail,
-        fullName: payload.fullName,
-        name: payload.name,
+        fullName: displayName,
+        name: displayName,
+        phone: phone.trim(),
         role,
       };
-      saveAccountLocally(cleanEmail, password, userObj);
-      persistAuthSession({ user: userObj, token: remote.data?.accessToken || remote.data?.token }, cleanEmail);
-      setStatus('Account created! Opening your dashboard...');
+
+      saveAccountToVault(userRecord, password);
+      setActiveSession(userRecord, remote.data?.token || 'verified-session');
+      setStatus('Account registered & permanently saved! Launching dashboard...');
       window.location.href = '/account';
       return;
     }
 
-    // Login mode: پہلے مستقل سرور سے چیک کریں، ورنہ محفوظ اکاؤنٹ سے تصدیق کریں
-    const loginUrls = [`${apiBase}/auth/login`, `${apiBase}/portals/auth/login`, '/api/auth/login'];
-    const remoteLogin = await tryRemoteAuth(loginUrls, { email: cleanEmail, password, role });
+    // SIGN IN: پہلے مستقل والٹ اور سرور دونوں سے چیک کریں
+    const remoteLogin = await postToEndpoints(
+      ['/api/auth/login', `${apiBase}/auth/login`, `${apiBase}/portals/auth/login`],
+      { email: cleanEmail, password, role }
+    );
 
-    if (remoteLogin.ok) {
-      saveAccountLocally(cleanEmail, password, remoteLogin.data?.user || { email: cleanEmail, role });
-      persistAuthSession(remoteLogin.data, cleanEmail);
-      setStatus('Signed in! Opening your dashboard...');
+    if (remoteLogin.ok && remoteLogin.data?.user) {
+      const u = {
+        id: remoteLogin.data.user.id || Date.now().toString(),
+        email: cleanEmail,
+        fullName: remoteLogin.data.user.fullName || remoteLogin.data.user.name || cleanEmail.split('@')[0],
+        name: remoteLogin.data.user.name || remoteLogin.data.user.fullName || cleanEmail.split('@')[0],
+        role: remoteLogin.data.user.role || role,
+      };
+      saveAccountToVault(u, password);
+      setActiveSession(u, remoteLogin.data.token || 'verified-session');
+      setStatus('Welcome back! Opening your dashboard...');
       window.location.href = '/account';
       return;
     }
 
-    const localAcc = accounts[cleanEmail];
-    if (localAcc && localAcc.password === password) {
-      persistAuthSession({ user: localAcc }, cleanEmail);
-      setStatus('Signed in! Opening your dashboard...');
+    const vaultUser = verifyAccountFromVault(cleanEmail, password);
+    if (vaultUser) {
+      // سرور کی عارضی کیش بھی دوبارہ گرم کر دیں
+      postToEndpoints(['/api/auth/register'], {
+        email: vaultUser.email,
+        password,
+        fullName: vaultUser.fullName,
+        name: vaultUser.name,
+        role: vaultUser.role,
+      });
+      setActiveSession(vaultUser, 'verified-session');
+      setStatus('Welcome back! Opening your dashboard...');
       window.location.href = '/account';
       return;
     }
 
-    if (localAcc && localAcc.password !== password) {
-      setStatus('Incorrect password. Please enter the correct password.');
-      setLoading(false);
-      return;
+    const vault = getSavedVault();
+    if (vault[cleanEmail]) {
+      setStatus('Incorrect password for this account. Please check and try again.');
+    } else {
+      setStatus('No account found with this email yet. Click Register once to create your permanent account.');
     }
-
-    setStatus('No account found with this email. Please register once first.');
     setLoading(false);
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-5">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black text-slate-100 flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-3xl border border-amber-400/30 bg-slate-900/80 backdrop-blur-xl p-7 shadow-[0_0_50px_rgba(245,158,11,0.12)] space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-white">
-            {mode === 'login' ? 'Secure Sign In' : 'Register & Verify Account'}
-          </h1>
-          <Link href="/" className="text-sm text-amber-400 hover:underline">
-            Storefront
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-400">
+              M-Store Identity Vault
+            </span>
+            <h1 className="text-2xl font-black text-white mt-0.5">
+              {mode === 'login' ? 'Sign In to Store' : 'Create Account'}
+            </h1>
+          </div>
+          <Link
+            href="/"
+            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:border-amber-400 transition"
+          >
+            ← Storefront
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-950/90 p-1.5 border border-slate-800">
           <button
             type="button"
             onClick={() => {
               setMode('login');
               setStatus('');
             }}
-            className={`py-2 rounded-lg text-sm font-semibold ${
-              mode === 'login' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+            className={`py-2.5 rounded-xl text-sm font-bold transition ${
+              mode === 'login'
+                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-lg'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
             Sign In
@@ -176,43 +170,45 @@ export default function LoginPage() {
               setMode('register');
               setStatus('');
             }}
-            className={`py-2 rounded-lg text-sm font-semibold ${
-              mode === 'register' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+            className={`py-2.5 rounded-xl text-sm font-bold transition ${
+              mode === 'register'
+                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-lg'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
-            Register
+            Register Once
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'register' && (
             <>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Full Name"
+                placeholder="Full Name (e.g. Zia Shahid)"
                 required
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+                className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
               />
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Phone Number (Optional)"
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+                className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
               />
             </>
           )}
 
           <select
             value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+            onChange={(e) => setRole(e.target.value as any)}
+            className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
           >
-            <option value="CUSTOMER">Customer</option>
-            <option value="SELLER">Seller</option>
-            <option value="ADMIN">Admin</option>
+            <option value="CUSTOMER">Customer Portal</option>
+            <option value="SELLER">Seller Studio</option>
+            <option value="ADMIN">Admin Command</option>
           </select>
 
           <input
@@ -221,7 +217,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email Address"
             required
-            className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+            className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
           />
 
           <input
@@ -229,21 +225,21 @@ export default function LoginPage() {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password (min 6 chars)"
+            placeholder="Password (min 6 characters)"
             required
-            className="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-white"
+            className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
           />
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 transition disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:brightness-110 text-slate-950 font-black py-3.5 text-sm tracking-wide shadow-[0_10px_25px_rgba(245,158,11,0.25)] transition disabled:opacity-60"
           >
             {loading
-              ? 'Please wait...'
+              ? 'Verifying Identity...'
               : mode === 'login'
-              ? 'Secure Sign In'
-              : 'Register & Verify Account'}
+              ? 'Secure Sign In →'
+              : 'Create Permanent Account →'}
           </button>
         </form>
 

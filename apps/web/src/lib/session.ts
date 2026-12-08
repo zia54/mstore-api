@@ -9,10 +9,10 @@
   verifiedOtp?: boolean;
 }
 
-const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v3';
+const ACCOUNTS_DB_KEY = 'mstore_accounts_vault_v4';
 const ACTIVE_USER_KEY = 'mstore_user';
 const ACTIVE_TOKEN_KEY = 'mstore_token';
-const OTP_STORAGE_KEY = 'mstore_pending_otp_v3';
+const OTP_STORAGE_KEY = 'mstore_pending_otp_v4';
 
 export function sanitizeText(val: unknown, maxLen = 120): string {
   return String(val ?? '')
@@ -24,10 +24,10 @@ export function sanitizeText(val: unknown, maxLen = 120): string {
 export function generateSecurityOtp(target: string): { code: string; expiresAt: number } {
   const code = String(Math.floor(100000 + Math.random() * 900000));
   const expiresAt = Date.now() + 10 * 60 * 1000;
-  const normalizedTarget = sanitizeText(target, 140).toLowerCase();
+  const cleanTarget = sanitizeText(target, 140).toLowerCase();
   if (typeof window !== 'undefined') {
     try {
-      const payload = JSON.stringify({ target: normalizedTarget, code, expiresAt });
+      const payload = JSON.stringify({ target: cleanTarget, code, expiresAt });
       sessionStorage.setItem(OTP_STORAGE_KEY, payload);
       localStorage.setItem(OTP_STORAGE_KEY, payload);
     } catch {}
@@ -36,28 +36,30 @@ export function generateSecurityOtp(target: string): { code: string; expiresAt: 
 }
 
 export function verifySecurityOtp(target: string, codeInput: string): { valid: boolean; reason?: string } {
-  if (typeof window === 'undefined') return { valid: false, reason: 'Browser context required.' };
+  if (typeof window === 'undefined') return { valid: false, reason: 'Browser environment required.' };
   try {
     const raw = sessionStorage.getItem(OTP_STORAGE_KEY) || localStorage.getItem(OTP_STORAGE_KEY);
-    if (!raw) return { valid: false, reason: 'Please click Send OTP first to generate a 6-digit security code.' };
+    if (!raw) {
+      return { valid: false, reason: 'Please click Send OTP first to generate a 6-digit security code.' };
+    }
     const record = JSON.parse(raw);
     if (Date.now() > Number(record.expiresAt || 0)) {
       sessionStorage.removeItem(OTP_STORAGE_KEY);
       localStorage.removeItem(OTP_STORAGE_KEY);
-      return { valid: false, reason: 'OTP code expired. Please click Resend OTP.' };
+      return { valid: false, reason: 'OTP expired. Click Resend OTP to get a fresh 6-digit code.' };
     }
     const cleanCode = String(codeInput || '').replace(/\D/g, '').trim();
     if (cleanCode.length !== 6) {
-      return { valid: false, reason: 'Please enter all 6 digits of your OTP security code.' };
+      return { valid: false, reason: 'Please enter the 6-digit OTP code.' };
     }
     if (String(record.code).trim() !== cleanCode) {
-      return { valid: false, reason: 'OTP code does not match. Please enter the generated 6-digit code.' };
+      return { valid: false, reason: 'Incorrect 6-digit OTP code. Please check and try again.' };
     }
     sessionStorage.removeItem(OTP_STORAGE_KEY);
     localStorage.removeItem(OTP_STORAGE_KEY);
     return { valid: true };
   } catch {
-    return { valid: false, reason: 'Unable to verify OTP code.' };
+    return { valid: false, reason: 'OTP verification failed.' };
   }
 }
 

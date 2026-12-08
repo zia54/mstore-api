@@ -46,7 +46,7 @@ export default function LoginPage() {
     setOtpSent(true);
     setPreviewOtp(generated.code);
     setOtpInput(generated.code);
-    setStatus(`6-digit OTP code generated for ${target}. Enter or confirm the code below.`);
+    setStatus(`6-digit OTP code generated for ${target}. Verify below to complete registration.`);
   }
 
   async function postToEndpoints(urls: string[], payload: any) {
@@ -78,7 +78,7 @@ export default function LoginPage() {
         setOtpSent(true);
         setPreviewOtp(generated.code);
         setOtpInput(generated.code);
-        setStatus(`Security OTP code sent to ${target}. Click "Verify OTP & Register" to complete.`);
+        setStatus(`Security OTP generated for ${target}. Click "Verify OTP & Register" to continue.`);
         setLoading(false);
         return;
       }
@@ -163,7 +163,7 @@ export default function LoginPage() {
     if (vault[cleanEmail]) {
       setStatus('Incorrect password. Please check your password and try again.');
     } else {
-      setStatus('Account not found yet. Switch to Register and verify via OTP first.');
+      setStatus('No account found with this email. Switch to Register and verify via OTP first.');
     }
     setLoading(false);
   }

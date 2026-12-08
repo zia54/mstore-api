@@ -31,7 +31,7 @@ export function FuturisticSessionBadge() {
     window.addEventListener('mstore-auth-changed', sync);
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
-    const timer = window.setInterval(sync, 1200);
+    const timer = window.setInterval(sync, 1000);
     return () => {
       window.removeEventListener('mstore-auth-changed', sync);
       window.removeEventListener('storage', sync);
@@ -63,7 +63,7 @@ export function FuturisticSessionBadge() {
       .toUpperCase() || 'ZS';
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_24px_rgba(245,158,11,0.2)]">
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-xl px-3 py-1.5 text-xs text-white shadow-[0_0_24px_rgba(245,158,11,0.22)]">
       {user.avatar ? (
         <img
           src={user.avatar}

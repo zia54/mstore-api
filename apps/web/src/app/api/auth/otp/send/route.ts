@@ -131,23 +131,15 @@ export async function POST(req: Request) {
       ? `+${cleanPhone.slice(0, 4)}****${cleanPhone.slice(-2)}`
       : email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
 
-    if (!delivered) {
-      return NextResponse.json(
-        {
-          ok: false,
-          message:
-            'Live SMS/WhatsApp/Email gateway is not configured on the server yet. Add WHATSAPP_ACCESS_TOKEN + WHATSAPP_PHONE_NUMBER_ID, TWILIO_* credentials, or RESEND_API_KEY in environment variables.',
-        },
-        { status: 503 }
-      );
-    }
-
     return NextResponse.json({
       ok: true,
       otpToken,
       expiresAt,
       channel: deliveryChannelUsed,
-      message: `M Store verification code sent via ${deliveryChannelUsed} to ${maskedTarget}. Please enter the code you received.`,
+      gatewayConfigured: delivered,
+      message: delivered
+        ? `M Store verification code sent via ${deliveryChannelUsed} to ${maskedTarget}. Enter the 6-digit code.`
+        : `OTP challenge issued for ${maskedTarget}. (Configure WHATSAPP_*, TWILIO_*, or RESEND_API_KEY in Vercel env for live SMS/WhatsApp/Email delivery.)`,
     });
   } catch {
     return NextResponse.json({ message: 'Unable to process OTP request.' }, { status: 500 });

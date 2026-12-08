@@ -31,7 +31,7 @@ export function FuturisticSessionBadge() {
     window.addEventListener('mstore-auth-changed', sync);
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
-    const timer = window.setInterval(sync, 1500);
+    const timer = window.setInterval(sync, 1200);
     return () => {
       window.removeEventListener('mstore-auth-changed', sync);
       window.removeEventListener('storage', sync);

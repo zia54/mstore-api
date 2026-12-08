@@ -46,7 +46,7 @@ export default function LoginPage() {
     setOtpSent(true);
     setPreviewOtp(generated.code);
     setOtpInput(generated.code);
-    setStatus(`6-digit OTP generated for ${target}. Code is filled below for instant verification.`);
+    setStatus(`6-digit OTP code generated for ${target}. Enter or confirm the code below.`);
   }
 
   async function postToEndpoints(urls: string[], payload: any) {
@@ -78,7 +78,7 @@ export default function LoginPage() {
         setOtpSent(true);
         setPreviewOtp(generated.code);
         setOtpInput(generated.code);
-        setStatus(`Security code sent to ${target}. Click "Verify OTP & Register" to complete registration.`);
+        setStatus(`Security OTP code sent to ${target}. Click "Verify OTP & Register" to complete.`);
         setLoading(false);
         return;
       }
@@ -161,9 +161,9 @@ export default function LoginPage() {
 
     const vault = getSavedVault();
     if (vault[cleanEmail]) {
-      setStatus('Incorrect password. Please enter your registered password.');
+      setStatus('Incorrect password. Please check your password and try again.');
     } else {
-      setStatus('Account not found yet. Switch to Register + OTP to create your account.');
+      setStatus('Account not found yet. Switch to Register and verify via OTP first.');
     }
     setLoading(false);
   }
@@ -292,7 +292,7 @@ export default function LoginPage() {
               />
               {previewOtp && (
                 <p className="text-[11px] text-emerald-300">
-                  Generated Security OTP: <span className="font-mono font-black tracking-widest">{previewOtp}</span>
+                  Security Code: <span className="font-mono font-black tracking-widest">{previewOtp}</span>
                 </p>
               )}
             </div>

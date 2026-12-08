@@ -269,9 +269,9 @@ const INITIAL_PRODUCTS: Product[] = (() => {
 
 
 export default function MStoreEnterpriseMarketplace() {
-  const currentCategoryValue = typeof selectedCategory !== "undefined" ? selectedCategory : (typeof activeCategory !== "undefined" ? activeCategory : "all");
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
+  const currentCategoryValue = selectedCategory || "All Categories";
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState<{ product: Product; qty: number }[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -805,6 +805,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

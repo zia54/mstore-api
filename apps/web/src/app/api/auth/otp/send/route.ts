@@ -138,8 +138,8 @@ export async function POST(req: Request) {
       channel: deliveryChannelUsed,
       gatewayConfigured: delivered,
       message: delivered
-        ? `M Store verification code sent via ${deliveryChannelUsed} to ${maskedTarget}. Enter the 6-digit code.`
-        : `OTP challenge issued for ${maskedTarget}. (Configure WHATSAPP_*, TWILIO_*, or RESEND_API_KEY in Vercel env for live SMS/WhatsApp/Email delivery.)`,
+        ? `Verification code sent via ${deliveryChannelUsed} to ${maskedTarget}.`
+        : `No live SMS/WhatsApp/Email provider is connected on the server for ${maskedTarget}, so no external message was delivered. Add provider API keys in Vercel Environment Variables to receive real messages.`,
     });
   } catch {
     return NextResponse.json({ message: 'Unable to process OTP request.' }, { status: 500 });

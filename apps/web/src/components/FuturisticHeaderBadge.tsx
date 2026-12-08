@@ -7,14 +7,24 @@ import { clearActiveSession, getActiveSession, MStoreUser } from '@/lib/session'
 export function FuturisticBrandLogo() {
   return (
     <Link href="/" className="group inline-flex items-center gap-3 select-none">
-      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-600 font-black text-sm text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.35)] transition-transform duration-200 group-hover:scale-105">
-        M✦
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-slate-950 shadow-[0_0_24px_rgba(245,158,11,0.42)] ring-1 ring-amber-200/60 transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_32px_rgba(245,158,11,0.65)]">
+        <svg
+          viewBox="0 0 36 36"
+          className="h-6 w-6 fill-none stroke-slate-950"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 26V10l12 10L30 10v16" />
+          <circle cx="18" cy="8" r="2" className="fill-slate-950 stroke-none" />
+        </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-base font-black tracking-wider text-white">
-          M-STORE <span className="text-amber-400">NEXUS</span>
+        <span className="text-base font-black tracking-[0.08em] text-white">
+          M<span className="text-amber-400">✦</span>STORE
         </span>
-        <span className="text-[10px] font-semibold tracking-[0.2em] text-amber-300/80 uppercase mt-0.5">
+        <span className="text-[10px] font-bold tracking-[0.22em] text-amber-300/85 uppercase mt-1">
           Global Marketplace
         </span>
       </span>

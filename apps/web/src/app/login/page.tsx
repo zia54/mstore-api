@@ -14,14 +14,14 @@ export default function LoginPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [channel, setChannel] = useState<'WHATSAPP' | 'SMS' | 'EMAIL'>('WHATSAPP');
+  const [channel, setChannel] = useState<'SMS' | 'WHATSAPP' | 'EMAIL'>('SMS');
   const [role, setRole] = useState<'CUSTOMER' | 'SELLER' | 'ADMIN'>('CUSTOMER');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otpToken, setOtpToken] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState('');
-  const [whatsappLink, setWhatsappLink] = useState('');
+  const [cooldown, setCooldown] = useState(0);
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -34,11 +34,18 @@ export default function LoginPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = window.setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [cooldown]);
+
   async function handleSendOtp() {
+    if (cooldown > 0) return;
     const cleanPhone = phone.trim();
     const cleanEmail = email.trim().toLowerCase();
     if (cleanPhone.length < 7 && !cleanEmail.includes('@')) {
-      setStatus('Please enter your phone number (or email) first to send the M Store OTP.');
+      setStatus('Please enter your phone number or email address to receive the OTP.');
       return;
     }
 
@@ -59,13 +66,10 @@ export default function LoginPage() {
       setOtpToken(String(data.otpToken));
       setOtpSent(true);
       setOtpInput('');
-      setWhatsappLink(String(data.whatsappDirectUrl || ''));
-      setStatus(
-        data?.message ||
-          `M Store OTP sent via ${channel}. Enter the 6-digit code you received.`
-      );
+      setCooldown(60);
+      setStatus(data?.message || 'OTP sent. Check your messages and enter the 6-digit code.');
     } catch {
-      setStatus('Network error while dispatching OTP.');
+      setStatus('Network error while requesting OTP.');
     }
     setLoading(false);
   }
@@ -95,7 +99,7 @@ export default function LoginPage() {
 
     if (mode === 'register') {
       if (!otpSent || !otpToken) {
-        setStatus('Please click "Send OTP" first to receive your M Store verification code.');
+        setStatus('Click "Send OTP" first to receive the verification code on your phone/email.');
         setLoading(false);
         return;
       }
@@ -107,7 +111,7 @@ export default function LoginPage() {
       });
       const verifyData = await verifyRes.json().catch(() => ({}));
       if (!verifyRes.ok || !verifyData?.valid) {
-        setStatus(verifyData?.message || 'Invalid OTP code. Please enter the code sent to your number/email.');
+        setStatus(verifyData?.message || 'OTP verification failed. Enter the exact 6-digit code received.');
         setLoading(false);
         return;
       }
@@ -140,7 +144,7 @@ export default function LoginPage() {
 
       saveAccountToVault(userRecord, password);
       setActiveSession(userRecord, remote.data?.token || 'otp-verified-session');
-      setStatus('OTP verified! Account registered. Opening dashboard...');
+      setStatus('Account verified & created. Opening dashboard...');
       window.location.href = '/account';
       return;
     }
@@ -161,7 +165,7 @@ export default function LoginPage() {
       };
       saveAccountToVault(u, password);
       setActiveSession(u, remoteLogin.data.token || 'verified-session');
-      setStatus('Signed in! Opening dashboard...');
+      setStatus('Signed in. Opening dashboard...');
       window.location.href = '/account';
       return;
     }
@@ -176,16 +180,16 @@ export default function LoginPage() {
         role: vaultUser.role,
       });
       setActiveSession(vaultUser, 'verified-session');
-      setStatus('Signed in! Opening dashboard...');
+      setStatus('Signed in. Opening dashboard...');
       window.location.href = '/account';
       return;
     }
 
     const vault = getSavedVault();
     if (vault[cleanEmail]) {
-      setStatus('Incorrect password. Please check your password and try again.');
+      setStatus('Incorrect password. Please try again.');
     } else {
-      setStatus('Account not found yet. Switch to Register and verify via OTP first.');
+      setStatus('Account not found. Switch to Register + OTP to create an account.');
     }
     setLoading(false);
   }
@@ -257,7 +261,7 @@ export default function LoginPage() {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Phone (0300...)"
+                  placeholder="Mobile (0300...)"
                   required
                   className="col-span-2 rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
                 />
@@ -266,8 +270,8 @@ export default function LoginPage() {
                   onChange={(e) => setChannel(e.target.value as any)}
                   className="rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-2 py-3 text-xs font-bold text-amber-300"
                 >
-                  <option value="WHATSAPP">WhatsApp</option>
                   <option value="SMS">SMS</option>
+                  <option value="WHATSAPP">WhatsApp</option>
                   <option value="EMAIL">Email</option>
                 </select>
               </div>
@@ -306,14 +310,14 @@ export default function LoginPage() {
           {mode === 'register' && (
             <div className="rounded-2xl border border-amber-400/40 bg-slate-950/95 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-amber-300">M Store Verification Code</span>
+                <span className="text-xs font-extrabold text-amber-300">OTP Verification</span>
                 <button
                   type="button"
                   onClick={handleSendOtp}
-                  disabled={loading}
+                  disabled={loading || cooldown > 0}
                   className="rounded-lg border border-amber-400/60 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30 transition disabled:opacity-60"
                 >
-                  {otpSent ? 'Resend OTP' : 'Send OTP'}
+                  {cooldown > 0 ? `Resend in ${cooldown}s` : otpSent ? 'Resend OTP' : 'Send OTP'}
                 </button>
               </div>
               <input
@@ -323,19 +327,9 @@ export default function LoginPage() {
                 autoComplete="one-time-code"
                 value={otpInput}
                 onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
-                placeholder="Paste or enter 6-digit OTP code"
+                placeholder="Paste 6-digit OTP from message"
                 className="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none px-3.5 py-2.5 text-sm tracking-[0.25em] text-white"
               />
-              {whatsappLink && (
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 hover:underline"
-                >
-                  Open WhatsApp M Store Message →
-                </a>
-              )}
             </div>
           )}
 
@@ -345,10 +339,10 @@ export default function LoginPage() {
             className="w-full rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:brightness-110 text-slate-950 font-black py-3.5 text-sm shadow-[0_10px_25px_rgba(245,158,11,0.28)] transition disabled:opacity-60"
           >
             {loading
-              ? 'Processing...'
+              ? 'Verifying...'
               : mode === 'login'
               ? 'Secure Sign In →'
-              : 'Verify OTP & Complete Registration →'}
+              : 'Verify & Register →'}
           </button>
         </form>
 

@@ -2,7 +2,7 @@
 import crypto from 'crypto';
 
 function getSecret(): string {
-  return process.env.OTP_SIGNING_SECRET || process.env.AUTH_SECRET || 'mstore-otp-secret-key-2026';
+  return process.env.OTP_SIGNING_SECRET || process.env.AUTH_SECRET || 'mstore-marketplace-otp-secret-2026';
 }
 
 function normalizePhone(raw: string): string {
@@ -19,19 +19,26 @@ export async function POST(req: Request) {
     const email = String(body.email || '').trim().toLowerCase();
     const rawPhone = String(body.phone || '').trim();
     const cleanPhone = normalizePhone(rawPhone);
-    const channel = String(body.channel || (cleanPhone ? 'WHATSAPP' : 'EMAIL')).toUpperCase();
+    const channel = String(body.channel || (cleanPhone ? 'SMS' : 'EMAIL')).toUpperCase();
 
     if (!cleanPhone && (!email || !email.includes('@'))) {
       return NextResponse.json(
-        { message: 'Please provide a valid phone number or email address for OTP.' },
+        { message: 'Please enter a valid mobile number or email address.' },
         { status: 400 }
       );
     }
 
     const code = String(Math.floor(100000 + Math.random() * 900000));
-    const expiresAt = Date.now() + 10 * 60 * 1000;
-    const target = cleanPhone || email;
-    const payloadObj = { target, email, phone: cleanPhone, code, expiresAt };
+    const expiresAt = Date.now() + 5 * 60 * 1000;
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+
+    const payloadObj = {
+      target: cleanPhone || email,
+      codeHash,
+      expiresAt,
+      attempts: 0,
+    };
+
     const encodedPayload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
     const signature = crypto
       .createHmac('sha256', getSecret())
@@ -39,12 +46,11 @@ export async function POST(req: Request) {
       .digest('base64url');
     const otpToken = `${encodedPayload}.${signature}`;
 
-    const messageText = `M Store verification code: ${code}. Valid for 10 minutes. Do not share this code with anyone.`;
+    const messageText = `M Store: Your one-time verification code is ${code}. Valid for 5 minutes. Never share this code with anyone.`;
 
-    let deliveredViaProvider = false;
-    let providerNote = '';
+    let delivered = false;
+    let deliveryChannelUsed = channel;
 
-    // اگر WhatsApp Cloud API کنفیگر ہو تو براہِ راست WhatsApp میسج بھیجیں
     const waToken = process.env.WHATSAPP_ACCESS_TOKEN;
     const waPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
     if (waToken && waPhoneId && cleanPhone) {
@@ -63,17 +69,16 @@ export async function POST(req: Request) {
           }),
         });
         if (waRes.ok) {
-          deliveredViaProvider = true;
-          providerNote = `Sent via M Store WhatsApp to +${cleanPhone}.`;
+          delivered = true;
+          deliveryChannelUsed = 'WHATSAPP';
         }
       } catch {}
     }
 
-    // اگر Twilio SMS کنفیگر ہو تو SMS بھیجیں
     const twilioSid = process.env.TWILIO_ACCOUNT_SID;
     const twilioAuth = process.env.TWILIO_AUTH_TOKEN;
     const twilioFrom = process.env.TWILIO_FROM_NUMBER;
-    if (!deliveredViaProvider && twilioSid && twilioAuth && twilioFrom && cleanPhone) {
+    if (!delivered && twilioSid && twilioAuth && twilioFrom && cleanPhone) {
       try {
         const form = new URLSearchParams({
           To: `+${cleanPhone}`,
@@ -92,30 +97,59 @@ export async function POST(req: Request) {
           }
         );
         if (smsRes.ok) {
-          deliveredViaProvider = true;
-          providerNote = `Sent via M Store SMS to +${cleanPhone}.`;
+          delivered = true;
+          deliveryChannelUsed = 'SMS';
         }
       } catch {}
     }
 
-    const whatsappDirectUrl = cleanPhone
-      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText)}`
-      : '';
+    const resendKey = process.env.RESEND_API_KEY;
+    const resendFrom = process.env.RESEND_FROM_EMAIL || 'security@mstore.pk';
+    if (!delivered && resendKey && email && email.includes('@')) {
+      try {
+        const mailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: resendFrom,
+            to: [email],
+            subject: 'M Store Verification Code',
+            text: messageText,
+          }),
+        });
+        if (mailRes.ok) {
+          delivered = true;
+          deliveryChannelUsed = 'EMAIL';
+        }
+      } catch {}
+    }
+
+    const maskedTarget = cleanPhone
+      ? `+${cleanPhone.slice(0, 4)}****${cleanPhone.slice(-2)}`
+      : email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
+
+    if (!delivered) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message:
+            'Live SMS/WhatsApp/Email gateway is not configured on the server yet. Add WHATSAPP_ACCESS_TOKEN + WHATSAPP_PHONE_NUMBER_ID, TWILIO_* credentials, or RESEND_API_KEY in environment variables.',
+        },
+        { status: 503 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,
       otpToken,
       expiresAt,
-      channel,
-      deliveredViaProvider,
-      whatsappDirectUrl,
-      message: deliveredViaProvider
-        ? providerNote
-        : cleanPhone
-        ? `M Store OTP dispatched for +${cleanPhone}. Check your WhatsApp/SMS or open WhatsApp dispatch below.`
-        : `M Store OTP dispatched for ${email}. Check your inbox or spam folder.`,
+      channel: deliveryChannelUsed,
+      message: `M Store verification code sent via ${deliveryChannelUsed} to ${maskedTarget}. Please enter the code you received.`,
     });
   } catch {
-    return NextResponse.json({ message: 'Unable to dispatch OTP code right now.' }, { status: 500 });
+    return NextResponse.json({ message: 'Unable to process OTP request.' }, { status: 500 });
   }
 }

@@ -2,34 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { MStoreBrandLogo } from './MStoreBrandLogo';
 import { clearActiveSession, getActiveSession, MStoreUser } from '@/lib/session';
 
 export function FuturisticBrandLogo() {
-  return (
-    <Link href="/" className="group inline-flex items-center gap-3 select-none">
-      <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-slate-950 shadow-[0_0_24px_rgba(245,158,11,0.45)] ring-1 ring-amber-200/80 transition-transform duration-300 group-hover:scale-105">
-        <svg
-          viewBox="0 0 40 40"
-          className="h-6 w-6 fill-none stroke-slate-950"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M7 29V11l13 11L33 11v18" />
-          <polygon points="20,5 23,9 20,13 17,9" className="fill-slate-950 stroke-none" />
-        </svg>
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="text-base font-black tracking-[0.12em] text-white">
-          M<span className="text-amber-400 mx-0.5">✦</span>STORE
-        </span>
-        <span className="text-[9px] font-bold tracking-[0.24em] text-amber-300/90 uppercase mt-1">
-          Luxury Global Marketplace
-        </span>
-      </span>
-    </Link>
-  );
+  return <MStoreBrandLogo variant="horizontal" theme="dark" />;
 }
 
 export function FuturisticSessionBadge() {
@@ -127,3 +104,4 @@ export function FuturisticSessionBadge() {
     </div>
   );
 }
+

@@ -31,32 +31,82 @@ export function CategoryHeroBanner({ categoryName }: { categoryName?: string }) 
 
 export function LuxuryMarketplaceFooter() {
   return (
-    <footer className="mt-16 border-t border-slate-800 bg-slate-950 text-slate-300">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
-          <div>
-            <div className="text-base font-black tracking-wider text-white">M✦STORE</div>
-            <p className="mt-2 text-slate-400">
-              Owned &amp; Created by <span className="font-bold text-amber-300">Zia Shahid</span> • Locations: Jhang &amp; Lahore, Pakistan
+    <footer className="relative z-10 mt-16 border-t border-amber-400/25 bg-[#040711] text-slate-300">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 font-black text-slate-950 shadow">
+                M✦
+              </span>
+              <div>
+                <div className="text-base font-black tracking-[0.14em] text-white">
+                  M<span className="text-amber-400 mx-0.5">✦</span>STORE
+                </div>
+                <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-amber-300/80">
+                  Luxury Global Marketplace
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              International-standard multi-vendor luxury marketplace delivering verified fashion, watches, fragrances, electronics, and daily essentials across Pakistan and worldwide.
             </p>
           </div>
-          <div>
-            <div className="font-bold text-amber-400 uppercase tracking-wider">Contact</div>
-            <p className="mt-2 text-slate-300">+92 347 2310484 | +92 330 6393992</p>
-            <p className="mt-1 text-slate-300">ziashahid78654@gmail.com</p>
+
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-amber-400">
+              Founder &amp; Ownership
+            </h3>
+            <p className="text-sm font-bold text-white">Zia Shahid (ضیاء شاہد)</p>
+            <p className="text-xs text-slate-400">Founder, Creator &amp; Managing Owner — M✦STORE</p>
+            <p className="text-xs text-slate-400">Locations: Jhang &amp; Lahore, Pakistan</p>
           </div>
-          <div>
-            <div className="font-bold text-amber-400 uppercase tracking-wider">Portals</div>
-            <div className="mt-2 flex flex-wrap gap-3">
-              <Link href="/" className="hover:text-amber-300">Home</Link>
-              <Link href="/login" className="hover:text-amber-300">Login</Link>
-              <Link href="/account" className="hover:text-amber-300">Dashboard</Link>
-              <Link href="/seller" className="hover:text-amber-300">Seller</Link>
+
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-amber-400">
+              Direct Contact &amp; Support
+            </h3>
+            <p className="text-xs text-slate-300">
+              Phone / WhatsApp:{' '}
+              <a href="tel:+923472310484" className="font-bold text-amber-300 hover:underline">
+                +92 347 2310484
+              </a>
+            </p>
+            <p className="text-xs text-slate-300">
+              Secondary Line:{' '}
+              <a href="tel:+923306393992" className="font-bold text-amber-300 hover:underline">
+                +92 330 6393992
+              </a>
+            </p>
+            <p className="text-xs text-slate-300">
+              Official Email:{' '}
+              <a href="mailto:ziashahid78654@gmail.com" className="font-bold text-amber-300 hover:underline">
+                ziashahid78654@gmail.com
+              </a>
+            </p>
+          </div>
+
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-amber-400">
+              Marketplace Portals
+            </h3>
+            <div className="flex flex-col space-y-1.5 text-xs">
+              <Link href="/" className="hover:text-amber-300 transition">Storefront Home</Link>
+              <Link href="/login" className="hover:text-amber-300 transition">Customer Sign In / Register</Link>
+              <Link href="/account" className="hover:text-amber-300 transition">Member Dashboard</Link>
+              <Link href="/seller" className="hover:text-amber-300 transition">Seller Portal</Link>
             </div>
           </div>
         </div>
-        <div className="mt-8 pt-4 border-t border-slate-800/80 text-center text-[11px] text-slate-500">
-          © 2026 M✦STORE — Zia Shahid. All Rights Reserved.
+
+        <div className="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <p>
+            © 2026 <span className="font-bold text-white">M✦STORE</span> — Owned &amp; Created by{' '}
+            <span className="font-bold text-amber-300">Zia Shahid</span>. All Rights Reserved.
+          </p>
+          <p className="text-[11px] text-slate-500">
+            256-Bit SSL Encrypted • 100% Escrow Buyer Protection • Cash on Delivery
+          </p>
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { FuturisticBrandLogo, FuturisticSessionBadge } from '@/components/FuturisticHeaderBadge';
-import { CategoryHeroBanner } from '@/components/CategoryHeroShowcase';
+import { CategoryHeroBanner, LuxuryMarketplaceFooter } from '@/components/CategoryHeroShowcase';
 
 
 
@@ -802,9 +802,13 @@ export default function MStoreEnterpriseMarketplace() {
           </div>
         </div>
       )}
+    
+      <LuxuryMarketplaceFooter />
     </div>
   );
 }
+
+
 
 
 

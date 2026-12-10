@@ -10,6 +10,7 @@ import React, { useEffect, useState } from 'react';
 
 type Product = {
   id: string;
+  description?: string;
   title: string;
   category: string;
   price: number;
@@ -807,6 +808,7 @@ export default function MStoreEnterpriseMarketplace() {
     </div>
   );
 }
+
 
 
 

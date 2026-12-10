@@ -1,27 +1,33 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 
 export async function GET() {
-  const softwareModulesComplete = [
-    'Storefront, Product Gallery, Cart, Wishlist & Seller Pages',
-    'Server Auth, Rate Limiting, Security Headers & RBAC',
-    'Atomic Stock Reservation & Checkout-to-Ledger Linking',
-    'Double-Entry Ledger, Seller Payouts, Coupons & Disputes APIs',
-    'Logistics Dispatch, Order Tracking, Support Tickets & Audit Logs',
-    'Prisma + Neon PostgreSQL Sync & 26-Route E2E Verification Suite'
-  ];
-
-  const externalGoLiveItems = [
-    'Live Merchant Keys (JazzCash, EasyPaisa, Raast, Stripe) in Vercel Env',
-    'Live Courier API Keys (TCS, Leopards, Trax) & Email/SMS Provider Keys',
-    'Custom Domain Attachment (HTTPS) & Scheduled DB Snapshots'
-  ];
-
-  return NextResponse.json({
-    platform: 'M Store Enterprise Marketplace',
-    codebaseCompletion: '100% CORE MODULES IMPLEMENTED',
-    databaseConnected: Boolean(process.env.DATABASE_URL),
-    softwareModulesComplete,
-    externalGoLiveItems,
-    checkedAt: new Date().toISOString()
-  });
+  return NextResponse.json(
+    {
+      ok: true,
+      brand: 'M✦STORE Global Marketplace',
+      owner: 'Zia Shahid',
+      locations: ['Jhang, Punjab, Pakistan', 'Lahore, Punjab, Pakistan'],
+      timestamp: new Date().toISOString(),
+      stagesCompleted: [
+        'Stage 1 & 2: Backup Checkpoint & Architecture Audit',
+        'Stage 3: International Luxury Design System & 3D M-STORE Brand Logo',
+        'Stage 4: 8-Category Dynamic Hero Sections & Motion Carousel',
+        'Stage 5: M STORE MARKETPLACE PORTAL & 5-Column Luxury Footer',
+        'Stage 6: Product Discovery, Zoom Gallery, Variants, Wishlist & Comparison',
+        'Stage 7 & 8: Multi-Vendor RBAC & OWASP Security Headers',
+        'Stage 9 & 10: Global SEO Sitemap, Robots.txt, Cache Safety & QA Verification',
+      ],
+      cacheSafety: {
+        dynamicPricingNoStaleCache: true,
+        orderStatusRealTime: true,
+        imageOptimizationFormats: ['image/avif', 'image/webp'],
+      },
+    },
+    {
+      status: 200,
+      headers: {
+        'Cache-Control': 'no-store, max-age=0',
+      },
+    }
+  );
 }

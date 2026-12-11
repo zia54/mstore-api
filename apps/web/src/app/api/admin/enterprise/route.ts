@@ -398,6 +398,95 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, warehouses: db.warehouses, stockMovements: db.stockMovements });
     }
 
+    // --- SELLER & AFFILIATE DIRECT MANAGEMENT + BULK CSV IMPORT + FULL CMS ---
+    if (action === 'MANAGE_PARTNER') {
+      if (!['super_admin', 'seller_manager', 'affiliate_manager'].includes(role)) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied: Seller/Affiliate Manager or Super Admin required.' }, { status: 403 });
+      }
+      const partnerType = body?.partnerType === 'affiliate' ? 'affiliates' : 'sellers';
+      const list = Array.isArray((db as any)[partnerType]) ? (db as any)[partnerType] : [];
+      if (body?.subAction === 'ADD') {
+        list.unshift({
+          id: `${partnerType === 'sellers' ? 'SLR' : 'AFF'}-${Date.now()}`,
+          name: sanitizeInput(body?.name || 'Verified Partner', 80),
+          email: sanitizeInput(body?.email || 'partner@mstore.global', 100),
+          commissionPercent: Number(body?.commissionPercent ?? (partnerType === 'sellers' ? 5 : 10)),
+          status: 'approved',
+          totalVolumePKR: 0,
+        });
+      } else {
+        const idx = list.findIndex((x: any) => x.id === body?.partnerId);
+        if (idx !== -1) {
+          if (body?.status) list[idx].status = sanitizeInput(body.status, 30);
+          if (typeof body?.commissionPercent === 'number') list[idx].commissionPercent = body.commissionPercent;
+        }
+      }
+      (db as any)[partnerType] = list;
+      logAudit(partnerType === 'sellers' ? 'Seller Management' : 'Affiliate Management', `Updated ${partnerType} record`);
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, [partnerType]: list });
+    }
+
+    if (action === 'IMPORT_PRODUCTS_CSV') {
+      if (!canRolePerform(role, 'products')) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied.' }, { status: 403 });
+      }
+      const rows = Array.isArray(body?.rows) ? body.rows : [];
+      let importedCount = 0;
+      for (const r of rows) {
+        if (!r?.name || !r?.sku) continue;
+        db.products.unshift({
+          id: `prod-${Date.now()}-${importedCount}`,
+          sku: sanitizeInput(String(r.sku), 40),
+          barcode: sanitizeInput(String(r.barcode || ''), 40),
+          name: sanitizeInput(String(r.name), 140),
+          category: sanitizeInput(String(r.category || 'Electronics & Technology'), 80),
+          subcategory: sanitizeInput(String(r.subcategory || 'Imported'), 80),
+          brand: sanitizeInput(String(r.brand || 'M STORE'), 80),
+          description: sanitizeInput(String(r.description || r.name), 600),
+          specifications: sanitizeInput(String(r.specifications || 'Standard Enterprise Spec'), 400),
+          purchaseCost: Number(r.purchaseCost || 1000),
+          sellingPrice: Number(r.sellingPrice || 1500),
+          discountedPrice: Number(r.discountedPrice || r.sellingPrice || 1500),
+          taxPercent: Number(r.taxPercent ?? 2),
+          shippingFee: Number(r.shippingFee ?? 0),
+          stockQuantity: Number(r.stockQuantity ?? 10),
+          reorderLevel: Number(r.reorderLevel ?? 5),
+          minOrderQty: 1,
+          maxOrderQty: 10,
+          colors: ['Standard'],
+          sizes: ['Standard'],
+          images: [String(r.imageUrl || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85')],
+          videoUrl: '',
+          status: 'published',
+          placements: { homepage: true, featured: false, trending: false, bestSeller: false, newArrival: true, exclusive: false },
+          seoTitle: sanitizeInput(String(r.name), 140),
+          seoDescription: sanitizeInput(String(r.name), 220),
+          updatedAt: new Date().toISOString(),
+        });
+        importedCount++;
+      }
+      logAudit('Product Management', `Bulk CSV Imported ${importedCount} products`);
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, importedCount, products: db.products });
+    }
+
+    if (action === 'SAVE_FULL_CMS') {
+      if (!canRolePerform(role, 'cms') && role !== 'super_admin') {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied.' }, { status: 403 });
+      }
+      (db as any).fullCms = {
+        heroHeadline: sanitizeInput(body?.heroHeadline || 'Global Luxury & Enterprise Marketplace', 140),
+        heroScheduleDate: sanitizeInput(body?.heroScheduleDate || '2026-12-11', 30),
+        headerLinksText: sanitizeInput(body?.headerLinksText || 'All Categories, Featured, Trending, Best Sellers, Become a Seller', 240),
+        footerText: sanitizeInput(body?.footerText || 'M STORE Global Marketplace — Escrow Protected Worldwide Delivery', 240),
+        published: Boolean(body?.published ?? true),
+      };
+      logAudit('Homepage & CMS Management', 'Updated Header, Hero Schedule, and Footer CMS settings');
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, fullCms: (db as any).fullCms });
+    }
+
     // --- BRAND MANAGEMENT & SYSTEM CONFIGURATION ---
     if (action === 'ADD_BRAND') {
       if (!canRolePerform(role, 'products')) {

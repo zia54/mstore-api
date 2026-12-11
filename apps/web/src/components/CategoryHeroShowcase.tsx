@@ -467,6 +467,21 @@ export function LuxuryMarketplaceFooter() {
           </div>
         </div>
       </div>
-    </footer>
+    
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-6">
+          <div className="rounded-2xl border border-amber-400/25 bg-slate-950/80 px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="font-black text-[#F5D061] tracking-wide">
+              M STORE GLOBAL • Escrow Buyer Shield &amp; Verified Merchant Network
+            </div>
+            <div className="flex flex-wrap items-center gap-4 font-bold text-slate-300">
+              <a href="/register" className="hover:text-[#F5D061] transition">Create Account</a>
+              <a href="/seller" className="hover:text-[#F5D061] transition">Seller Portal</a>
+              <a href="/affiliate/register" className="hover:text-[#F5D061] transition">Affiliate Program</a>
+              <a href="/track" className="hover:text-[#F5D061] transition">Live Order Tracking</a>
+              <a href="/account" className="hover:text-[#F5D061] transition">Returns &amp; Escrow</a>
+            </div>
+          </div>
+        </div>
+      </footer>
   );
 }

@@ -48,13 +48,38 @@ export default function TransparentCheckoutPage() {
     }
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     const orderNum = `MST-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-    setConfirmedOrderId(orderNum);
     try {
+      await fetch('/api/orders-ledger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: orderNum,
+          fullName,
+          phone,
+          city,
+          address,
+          paymentMethod,
+          total: grandTotal,
+          items,
+        }),
+      });
+      const existingOrders = JSON.parse(window.localStorage.getItem('mstore_orders') || '[]');
+      existingOrders.unshift({
+        id: orderNum,
+        fullName,
+        city,
+        paymentMethod,
+        total: grandTotal,
+        status: 'Escrow Verified • Preparing Dispatch',
+        createdAt: new Date().toLocaleDateString(),
+      });
+      window.localStorage.setItem('mstore_orders', JSON.stringify(existingOrders));
       window.localStorage.removeItem('mstore_cart');
     } catch {}
+    setConfirmedOrderId(orderNum);
   };
 
   return (
@@ -240,3 +265,4 @@ export default function TransparentCheckoutPage() {
     </div>
   );
 }
+

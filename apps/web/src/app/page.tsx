@@ -1,5 +1,6 @@
-﻿'use client';
-
+'use client';
+import { LiveAdminCatalogSection } from '@/components/LiveAdminCatalogSection';
+﻿
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FuturisticHeader } from '@/components/FuturisticHeader';
@@ -812,6 +813,7 @@ export default function HomePage() {
       )}
 
       <ComparisonFloatingBar items={compareList} onClear={clearCompare} />
+      <LiveAdminCatalogSection />
       <LuxuryMarketplaceFooter />
     </div>
   );

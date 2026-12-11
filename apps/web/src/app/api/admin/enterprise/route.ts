@@ -352,6 +352,41 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, warehouses: db.warehouses, stockMovements: db.stockMovements });
     }
 
+    // --- BRAND MANAGEMENT & SYSTEM CONFIGURATION ---
+    if (action === 'ADD_BRAND') {
+      if (!canRolePerform(role, 'products')) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied: Product Manager or Super Admin required.' }, { status: 403 });
+      }
+      const brandName = sanitizeInput(body?.name || '', 80);
+      const origin = sanitizeInput(body?.origin || 'Global', 60);
+      if (!brandName) {
+        return NextResponse.json({ ok: false, error: 'Brand name is required.' }, { status: 400 });
+      }
+      db.brands.unshift({
+        id: `brd-${Date.now()}`,
+        name: brandName,
+        origin,
+        active: true,
+      });
+      logAudit('Brand Management', `Registered brand ${brandName} (${origin})`);
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, brands: db.brands });
+    }
+
+    if (action === 'UPDATE_SYSTEM_SETTINGS') {
+      if (role !== 'super_admin') {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied: Only Super Administrator can modify system configuration.' }, { status: 403 });
+      }
+      if (body?.siteName) db.cmsSettings.siteName = sanitizeInput(body.siteName, 80);
+      if (body?.announcementText) db.cmsSettings.announcementText = sanitizeInput(body.announcementText, 220);
+      if (typeof body?.taxRatePercent === 'number') db.cmsSettings.taxRatePercent = Math.max(0, Math.min(35, body.taxRatePercent));
+      if (typeof body?.makerCheckerThresholdPKR === 'number') db.cmsSettings.makerCheckerThresholdPKR = Math.max(1000, body.makerCheckerThresholdPKR);
+      if (typeof body?.maintenanceMode === 'boolean') db.cmsSettings.maintenanceMode = body.maintenanceMode;
+      logAudit('System Configuration', 'Updated global enterprise settings & Maker-Checker threshold');
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, cmsSettings: db.cmsSettings });
+    }
+
     // --- COUPONS & SUPPORT ---
     if (action === 'ADD_COUPON') {
       db.coupons.unshift({

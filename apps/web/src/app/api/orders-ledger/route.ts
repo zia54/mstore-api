@@ -13,18 +13,37 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: true, order: found || null });
   }
 
-  return NextResponse.json({ ok: true, orders: orders.slice(0, 50) });
+  return NextResponse.json({ ok: true, orders: orders.slice(0, 100) });
 }
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for') || 'local';
-  const rate = checkRateLimit(`orders-ledger:${ip}`, 30, 60_000);
+  const rate = checkRateLimit(`orders-ledger:${ip}`, 50, 60_000);
   if (!rate.allowed) {
-    return NextResponse.json({ ok: false, error: 'Too many order submissions.' }, { status: 429 });
+    return NextResponse.json({ ok: false, error: 'Too many requests.' }, { status: 429 });
   }
 
   try {
     const body = await req.json();
+    const action = sanitizeInput(body?.action || 'CREATE_ORDER', 40);
+    const db = readMarketplaceDB() as ReturnType<typeof readMarketplaceDB> & { orders?: Array<Record<string, unknown>> };
+    if (!Array.isArray(db.orders)) db.orders = [];
+
+    if (action === 'UPDATE_ORDER_STATUS') {
+      const orderId = sanitizeInput(body?.orderId || '', 60);
+      const idx = db.orders.findIndex((o) => String(o.id || '') === orderId);
+      if (idx === -1) {
+        return NextResponse.json({ ok: false, error: 'Order not found.' }, { status: 404 });
+      }
+      if (body?.status) db.orders[idx].status = sanitizeInput(body.status, 80);
+      if (body?.courierProvider !== undefined) db.orders[idx].courierProvider = sanitizeInput(body.courierProvider, 80);
+      if (body?.trackingNumber !== undefined) db.orders[idx].trackingNumber = sanitizeInput(body.trackingNumber, 80);
+      db.orders[idx].updatedAt = new Date().toISOString();
+
+      writeMarketplaceDB(db);
+      return NextResponse.json({ ok: true, order: db.orders[idx], orders: db.orders });
+    }
+
     const orderId = sanitizeInput(body?.id || `MST-${Date.now()}`, 60);
     const fullName = sanitizeInput(body?.fullName || 'Verified Customer', 80);
     const phone = sanitizeInput(body?.phone || '', 40);
@@ -33,9 +52,6 @@ export async function POST(req: NextRequest) {
     const paymentMethod = sanitizeInput(body?.paymentMethod || 'Escrow Protected', 80);
     const total = Number(body?.total || 0);
     const items = Array.isArray(body?.items) ? body.items : [];
-
-    const db = readMarketplaceDB() as ReturnType<typeof readMarketplaceDB> & { orders?: Array<Record<string, unknown>> };
-    if (!Array.isArray(db.orders)) db.orders = [];
 
     const record = {
       id: orderId,
@@ -46,7 +62,9 @@ export async function POST(req: NextRequest) {
       paymentMethod,
       total,
       items,
-      status: 'Escrow Verified • Preparing Dispatch',
+      courierProvider: 'M STORE Express Insured',
+      trackingNumber: `TRK-${Math.floor(10000000 + Math.random() * 90000000)}`,
+      status: 'Confirmed • Escrow Protected',
       createdAt: new Date().toISOString(),
     };
 

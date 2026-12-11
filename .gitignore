@@ -5,3 +5,7 @@ dist
 .env
 .env.local
 .vercel
+
+# Local persistent marketplace database
+.data/
+apps/web/.data/

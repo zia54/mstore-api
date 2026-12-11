@@ -1,277 +1,104 @@
 ﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  getActiveSession,
-  getSavedVault,
-  saveAccountToVault,
-  setActiveSession,
-  verifyAccountFromVault,
-} from '@/lib/session';
+import { useRouter } from 'next/navigation';
+import { FuturisticHeader } from '@/components/FuturisticHeader';
+import { LuxuryMarketplaceFooter } from '@/components/CategoryHeroShowcase';
 
-export default function LoginPage() {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [role, setRole] = useState<'CUSTOMER' | 'SELLER' | 'ADMIN'>('CUSTOMER');
+export default function UnifiedLoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzK.vercel.app').replace(/\/$/, '');
-
-  useEffect(() => {
-    const existing = getActiveSession();
-    if (existing?.email) {
-      setEmail(existing.email);
-    }
-  }, []);
-
-  async function postToEndpoints(urls: string[], payload: any) {
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) return { ok: true, data };
-      } catch {}
-    }
-    return { ok: false, data: null };
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setLoading(true);
-    setStatus('');
-
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanPhone = phone.trim();
-
-    if (mode === 'register') {
-      if (password.length < 6) {
-        setStatus('Password must be at least 6 characters.');
-        setLoading(false);
-        return;
-      }
-      if (password !== confirmPassword) {
-        setStatus('Passwords do not match! Please re-enter the exact same password in both fields.');
-        setLoading(false);
-        return;
-      }
-
-      const displayName = name.trim() || cleanEmail.split('@')[0];
-      const payload = {
-        email: cleanEmail,
-        password,
-        fullName: displayName,
-        name: displayName,
-        phone: cleanPhone,
-        role,
-      };
-
-      const remote = await postToEndpoints(
-        ['/api/auth/register', `${apiBase}/auth/register`, `${apiBase}/portals/auth/register`],
-        payload
-      );
-
-      const userRecord = {
-        id: remote.data?.user?.id || Date.now().toString(),
-        email: cleanEmail,
-        fullName: displayName,
-        name: displayName,
-        phone: cleanPhone,
-        role,
-      };
-
-      saveAccountToVault(userRecord, password);
-      setActiveSession(userRecord, remote.data?.token || 'mstore-persistent-session');
-      setStatus('Account created & signed in! Opening storefront...');
-      window.location.href = '/';
-      return;
-    }
-
-    const remoteLogin = await postToEndpoints(
-      ['/api/auth/login', `${apiBase}/auth/login`, `${apiBase}/portals/auth/login`],
-      { email: cleanEmail, password, role }
-    );
-
-    if (remoteLogin.ok && remoteLogin.data?.user) {
-      const u = {
-        id: remoteLogin.data.user.id || Date.now().toString(),
-        email: cleanEmail,
-        fullName: remoteLogin.data.user.fullName || remoteLogin.data.user.name || cleanEmail.split('@')[0],
-        name: remoteLogin.data.user.name || remoteLogin.data.user.fullName || cleanEmail.split('@')[0],
-        role: remoteLogin.data.user.role || role,
-      };
-      saveAccountToVault(u, password);
-      setActiveSession(u, remoteLogin.data.token || 'mstore-persistent-session');
-      setStatus('Signed in! Opening storefront...');
-      window.location.href = '/';
-      return;
-    }
-
-    const vaultUser = verifyAccountFromVault(cleanEmail, password);
-    if (vaultUser) {
-      postToEndpoints(['/api/auth/register'], {
-        email: vaultUser.email,
-        password,
-        fullName: vaultUser.fullName,
-        name: vaultUser.name,
-        role: vaultUser.role,
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', email, password }),
       });
-      setActiveSession(vaultUser, 'mstore-persistent-session');
-      setStatus('Signed in! Opening storefront...');
-      window.location.href = '/';
-      return;
+      const data = await res.json();
+      if (!data?.ok) {
+        setError(data?.error || 'Sign-in failed.');
+        setLoading(false);
+        return;
+      }
+      window.localStorage.setItem('mstore_session', JSON.stringify(data.user));
+      router.push(data.user.role === 'seller' ? '/seller' : '/account');
+    } catch {
+      setError('Unable to connect to authentication server.');
+      setLoading(false);
     }
-
-    const vault = getSavedVault();
-    if (vault[cleanEmail]) {
-      setStatus('Incorrect password. Please check your password and try again.');
-    } else {
-      setStatus('No account found with this email. Switch to Register to create a new account.');
-    }
-    setLoading(false);
-  }
+  };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(245,158,11,0.16),_rgba(2,6,23,1)_70%)] text-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-3xl border border-amber-400/35 bg-slate-900/85 backdrop-blur-2xl p-7 shadow-[0_24px_80px_rgba(0,0,0,0.75)] space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-amber-400">
-              M Store Account
+    <div className="min-h-screen m2027-ambient-grid text-slate-100 flex flex-col">
+      <FuturisticHeader />
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="m2027-glass w-full max-w-md rounded-3xl p-8 space-y-6">
+          <div className="space-y-1.5">
+            <span className="inline-block rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#F5D061]">
+              Customer &amp; Seller Sign In
             </span>
-            <h1 className="text-2xl font-black text-white mt-0.5">
-              {mode === 'login' ? 'Sign In' : 'Create Account'}
-            </h1>
+            <h1 className="text-2xl font-black text-white">Welcome Back to M STORE</h1>
+            <p className="text-xs text-slate-400">
+              Sign in to access your customer orders, wishlist, or verified merchant dashboard.
+            </p>
           </div>
-          <Link
-            href="/"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs font-bold text-amber-300 hover:border-amber-400 transition"
-          >
-            ← Storefront
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-950/90 p-1.5 border border-slate-800">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setStatus('');
-            }}
-            className={`py-2.5 rounded-xl text-sm font-bold transition ${
-              mode === 'login'
-                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-lg'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('register');
-              setStatus('');
-            }}
-            className={`py-2.5 rounded-xl text-sm font-bold transition ${
-              mode === 'register'
-                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-lg'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Register
-          </button>
-        </div>
+          {error && (
+            <div className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-xs font-bold text-rose-200">
+              {error}
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          {mode === 'register' && (
-            <>
+          <form onSubmit={handleLogin} className="space-y-4 text-xs">
+            <div>
+              <label className="block font-bold text-slate-300 mb-1.5">Email Address</label>
               <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Full Name"
+                type="email"
                 required
-                className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white focus:border-amber-400 focus:outline-none"
               />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-300 mb-1.5">Password</label>
               <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone Number (Optional)"
-                className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white focus:border-amber-400 focus:outline-none"
               />
-            </>
-          )}
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-2xl bg-gradient-to-r from-amber-300 via-[#F5D061] to-amber-500 py-3.5 text-sm font-black text-slate-950"
+            >
+              {loading ? 'Authenticating...' : 'Sign In →'}
+            </button>
+          </form>
 
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value as any)}
-            className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
-          >
-            <option value="CUSTOMER">Customer</option>
-            <option value="SELLER">Seller</option>
-            <option value="ADMIN">Admin</option>
-          </select>
-
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email Address"
-            required
-            className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
-          />
-
-          <input
-            type="password"
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password (min 6 chars)"
-            required
-            className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
-          />
-
-          {mode === 'register' && (
-            <input
-              type="password"
-              minLength={6}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm Password (Re-enter Password)"
-              required
-              className="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400 outline-none px-4 py-3 text-sm text-white"
-            />
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:brightness-110 text-slate-950 font-black py-3.5 text-sm shadow-[0_10px_25px_rgba(245,158,11,0.28)] transition disabled:opacity-60"
-          >
-            {loading
-              ? 'Please wait...'
-              : mode === 'login'
-              ? 'Sign In →'
-              : 'Create Account & Sign In →'}
-          </button>
-        </form>
-
-        {status && (
-          <p className="text-xs text-center text-amber-300 bg-slate-950 border border-amber-400/40 rounded-xl p-3">
-            {status}
-          </p>
-        )}
-      </div>
+          <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs">
+            <span className="text-slate-400">New to M STORE?</span>
+            <Link href="/register" className="font-bold text-[#F5D061] hover:underline">
+              Create Customer or Seller Account →
+            </Link>
+          </div>
+        </div>
+      </main>
+      <LuxuryMarketplaceFooter />
     </div>
   );
 }

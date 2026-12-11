@@ -1,3 +1,4 @@
+import { readVaultFromPostgres, syncVaultToPostgres, getPostgresHealthStatus } from '@/lib/postgres-sync';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, sanitizeInput } from '@/lib/security-guard';
 import {
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     ok: true,
+    postgresStatus,
     db,
     financialSummary: {
       totalRevenue,

@@ -78,6 +78,7 @@ export default function EnterpriseAdminControlCenter() {
   const [bannerMsg, setBannerMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [erpData, setErpData] = useState<any>(null);
+  const [pgStatus, setPgStatus] = useState<{ connected: boolean; mode: string }>({ connected: false, mode: 'Checking PostgreSQL...' });
   const [finSummary, setFinSummary] = useState<any>(null);
   const [ordersLedger, setOrdersLedger] = useState<any[]>([]);
   const [platformCfg, setPlatformCfg] = useState<any>({
@@ -203,6 +204,7 @@ export default function EnterpriseAdminControlCenter() {
         fetch('/api/admin/category-media').then((r) => r.json()),
         fetch('/api/orders-ledger').then((r) => r.json()),
       ]);
+      if (erpRes?.postgresStatus) setPgStatus(erpRes.postgresStatus);
       if (erpRes?.ok) {
         setErpData(erpRes.db);
         setFinSummary(erpRes.financialSummary);
@@ -516,6 +518,17 @@ export default function EnterpriseAdminControlCenter() {
                   <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 text-[10px] font-bold text-emerald-300">
                     Double-Entry Balanced: {finSummary?.trialBalanceBalanced ? 'VERIFIED' : 'CHECKING'}
                   </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const r = await fetch('/api/admin/postgres', { method: 'POST' }).then((x) => x.json());
+                      if (r?.postgres) setPgStatus(r.postgres);
+                      notify(r?.synced ? 'ok' : 'err', r?.postgres?.mode || 'PostgreSQL status checked');
+                    }}
+                    className={`rounded-full border px-3 py-0.5 text-[10px] font-bold ${pgStatus.connected ? 'border-sky-400/40 bg-sky-500/15 text-sky-200' : 'border-amber-400/40 bg-amber-400/10 text-amber-200'}`}
+                  >
+                    DB: {pgStatus.connected ? 'PostgreSQL Live' : 'Local Vault (Sync PG)'}
+                  </button>
                 </div>
                 <h1 className="mt-1.5 text-xl sm:text-2xl font-black text-white">
                   M STORE Central Executive &amp; ERP Control Center

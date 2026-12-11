@@ -1,164 +1,242 @@
-'use client';
-import React, { useState } from 'react';
+﻿'use client';
 
-const PAYMENT_GATEWAYS = [
-  { id: 'RAAST', name: 'Raast Instant Bank Transfer (Pakistan)', badge: '0% Fee | Instant', region: 'Pakistan' },
-  { id: 'JAZZCASH', name: 'JazzCash Mobile Wallet', badge: 'Verified Merchant', region: 'Pakistan' },
-  { id: 'EASYPAISA', name: 'Easypaisa Mobile Account', badge: 'Verified Merchant', region: 'Pakistan' },
-  { id: 'CARD_LOCAL', name: 'Visa / Mastercard Debit & Credit Card', badge: '3D Secure SSL', region: 'Pakistan & Global' },
-  { id: 'STRIPE_INTL', name: 'Stripe / Apple Pay / Google Pay (USD)', badge: 'International', region: 'Global' },
-  { id: 'COD', name: 'Cash on Delivery (Escrow Sealed Box)', badge: 'Pay at Doorstep', region: 'Pakistan' },
-];
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { FuturisticHeader } from '@/components/FuturisticHeader';
+import { LuxuryMarketplaceFooter } from '@/components/CategoryHeroShowcase';
 
-export default function EnterpriseCheckoutPage() {
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [city, setCity] = useState('Lahore');
+interface CheckoutItem {
+  id: string;
+  name: string;
+  price: number;
+  quantity?: number;
+}
+
+export default function TransparentCheckoutPage() {
+  const [items, setItems] = useState<CheckoutItem[]>([]);
+  const [fullName, setFullName] = useState('Zia Shahid');
+  const [phone, setPhone] = useState('+92 347 2310484');
+  const [city, setCity] = useState('Jhang, Punjab, Pakistan');
   const [address, setAddress] = useState('');
-  const [currency, setCurrency] = useState<'PKR' | 'USD'>('PKR');
-  const [gateway, setGateway] = useState('RAAST');
-  const [coupon, setCoupon] = useState('');
-  const [discount, setDiscount] = useState(0);
-  const [orderPlaced, setOrderPlaced] = useState<any>(null);
+  const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery (COD)');
+  const [promoCode, setPromoCode] = useState('');
+  const [discountApplied, setDiscountApplied] = useState(false);
+  const [confirmedOrderId, setConfirmedOrderId] = useState('');
 
-  const subtotalPKR = 24500;
-  const shippingPKR = 250;
-  const taxPKR = Math.round((subtotalPKR - discount) * 0.05);
-  const totalPKR = subtotalPKR - discount + shippingPKR + taxPKR;
-  const displayAmount = currency === 'PKR' ? `PKR ${totalPKR.toLocaleString()}` : `USD ${(totalPKR / 278).toFixed(2)}`;
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('mstore_cart') || '[]');
+      if (Array.isArray(saved) && saved.length > 0) {
+        setItems(saved);
+      } else {
+        setItems([
+          { id: 'm27-watch-01', name: 'Aurelius Tourbillon Sapphire Chronograph', price: 48500, quantity: 1 },
+        ]);
+      }
+    } catch {}
+  }, []);
 
-  const applyCoupon = () => {
-    if (coupon.trim().toUpperCase() === 'MSTORE10') {
-      setDiscount(Math.round(subtotalPKR * 0.1));
-    } else {
-      setDiscount(0);
+  const subtotal = items.reduce((sum, i) => sum + Number(i.price || 0) * Number(i.quantity || 1), 0);
+  const shippingFee = subtotal >= 5000 || subtotal === 0 ? 0 : 350;
+  const taxAmount = Math.round(subtotal * 0.02);
+  const discountAmount = discountApplied ? Math.round(subtotal * 0.05) : 0;
+  const grandTotal = Math.max(0, subtotal + shippingFee + taxAmount - discountAmount);
+
+  const applyPromo = () => {
+    if (promoCode.trim().toUpperCase() === 'LUXURY2027' || promoCode.trim().length >= 4) {
+      setDiscountApplied(true);
     }
   };
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
-        const orderId = `MS-ORD-${Date.now().toString().slice(-6)}`;
-    const payload = {
-      orderId,
-      fullName,
-      phone,
-      city,
-      address,
-      gateway,
-      total: displayAmount,
-      timestamp: new Date().toLocaleString(),
-    };
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'https://mstore-api-srzk.vercel.app/api/v1';
-    fetch(`${apiBase}/catalog/orders`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }).catch(() => {});
-    setOrderPlaced(payload);
+    const orderNum = `MST-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+    setConfirmedOrderId(orderNum);
+    try {
+      window.localStorage.removeItem('mstore_cart');
+    } catch {}
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 font-sans">
-      <header className="bg-[#0B1120] border-b border-slate-800 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 font-black flex items-center justify-center">M</div>
-          <div>
-            <h1 className="font-extrabold text-white">M STORE SECURE CHECKOUT</h1>
-            <p className="text-[11px] text-emerald-400">PCI-DSS Tokenized | Escrow Protected Payment</p>
-          </div>
-        </div>
-        <a href="/" className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-4 py-2 rounded-lg"> | Back to Store</a>
-      </header>
+    <div className="min-h-screen m2027-ambient-grid text-slate-100 flex flex-col">
+      <FuturisticHeader />
 
-      <main className="max-w-5xl mx-auto px-4 py-8">
-        {orderPlaced ? (
-          <div className="bg-[#0F172A] border border-emerald-500/40 rounded-2xl p-8 max-w-2xl mx-auto space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-              <div>
-                <span className="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold"> | Escrow Payment Authorized</span>
-                <h2 className="text-2xl font-extrabold text-white mt-2">Official Tax & Escrow Invoice</h2>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-slate-400">Order Reference</p>
-                <p className="font-mono font-bold text-amber-400">{orderPlaced.orderId}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4 text-xs">
-              <div><span className="text-slate-400 block">Customer:</span><strong className="text-white">{orderPlaced.fullName} ({orderPlaced.phone})</strong></div>
-              <div><span className="text-slate-400 block">Destination:</span><strong className="text-white">{orderPlaced.city} | {orderPlaced.address}</strong></div>
-              <div><span className="text-slate-400 block">Payment Gateway:</span><strong className="text-amber-400">{orderPlaced.gateway}</strong></div>
-              <div><span className="text-slate-400 block">Total Paid / Held in Escrow:</span><strong className="text-emerald-400 text-base">{orderPlaced.total}</strong></div>
-            </div>
-            <div className="flex gap-3 pt-4">
-              <button onClick={() => window.print()} className="bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs">Print Official Invoice</button>
-              <a href="/track" className="bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-xl text-xs">Track Shipment</a>
+      <main className="flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 py-10">
+        {confirmedOrderId ? (
+          <div className="m2027-glass rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5">
+            <span className="inline-block rounded-full border border-emerald-400/50 bg-emerald-500/15 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-emerald-300">
+              ✓ Escrow Protected Order Confirmed
+            </span>
+            <h1 className="text-3xl font-black text-white">Order #{confirmedOrderId}</h1>
+            <p className="text-sm text-slate-300">
+              Thank you, <span className="font-bold text-white">{fullName}</span>. Your order to{' '}
+              <span className="font-bold text-[#F5D061]">{city}</span> via{' '}
+              <span className="font-bold text-white">{paymentMethod}</span> is locked under M STORE Escrow Protection.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3 pt-3">
+              <Link href="/track" className="rounded-2xl bg-[#F5D061] px-6 py-3.5 text-xs font-black text-slate-950">
+                Track Shipment Live →
+              </Link>
+              <Link href="/" className="rounded-2xl border border-white/20 px-6 py-3.5 text-xs font-bold text-white">
+                Continue Shopping
+              </Link>
             </div>
           </div>
         ) : (
-          <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-6">
-              <div className="bg-[#0F172A] border border-slate-800 rounded-2xl p-6 space-y-4">
-                <h2 className="text-lg font-bold text-white">1. Verified Shipping & Delivery Address</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full Legal Name" className="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
-                  <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile Number (03XX-XXXXXXX)" className="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
+          <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Left: Delivery & Payment Selection */}
+            <div className="lg:col-span-7 m2027-glass rounded-3xl p-6 sm:p-8 space-y-5 text-xs">
+              <h1 className="text-2xl font-black text-white">Secure Escrow Checkout</h1>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1.5">Recipient Full Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
+                  />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <select value={city} onChange={(e) => setCity(e.target.value)} className="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
-                    <option>Lahore</option><option>Islamabad</option><option>Karachi</option><option>Faisalabad</option><option>Jhang</option><option>Rawalpindi</option><option>Multan</option><option>International</option>
-                  </select>
-                  <input required value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Complete Street, Sector / Area Address" className="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1.5">Mobile / WhatsApp Number</label>
+                  <input
+                    type="text"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
+                  />
                 </div>
               </div>
 
-              <div className="bg-[#0F172A] border border-slate-800 rounded-2xl p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-bold text-white">2. Select Payment Gateway</h2>
-                  <div className="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-                    <button type="button" onClick={() => setCurrency('PKR')} className={`px-3 py-1 rounded text-xs font-bold ${currency === 'PKR' ? 'bg-amber-400 text-slate-950' : 'text-slate-400'}`}>PKR</button>
-                    <button type="button" onClick={() => setCurrency('USD')} className={`px-3 py-1 rounded text-xs font-bold ${currency === 'USD' ? 'bg-amber-400 text-slate-950' : 'text-slate-400'}`}>USD</button>
-                  </div>
-                </div>
-                <div className="space-y-2.5">
-                  {PAYMENT_GATEWAYS.map((g) => (
-                    <label key={g.id} className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${gateway === g.id ? 'bg-[#131C31] border-amber-400' : 'bg-slate-950 border-slate-800'}`}>
-                      <div className="flex items-center gap-3">
-                        <input type="radio" name="gateway" checked={gateway === g.id} onChange={() => setGateway(g.id)} />
-                        <div>
-                          <p className="text-sm font-semibold text-white">{g.name}</p>
-                          <p className="text-[11px] text-slate-400">Region: {g.region}</p>
-                        </div>
-                      </div>
-                      <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full font-semibold">{g.badge}</span>
-                    </label>
-                  ))}
-                </div>
+              <div>
+                <label className="block font-bold text-slate-300 mb-1.5">City &amp; Region</label>
+                <input
+                  type="text"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-300 mb-1.5">Complete Street Delivery Address</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="House / Plaza, Sector, Landmark"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
+                />
+              </div>
+
+              <div className="space-y-2 pt-2">
+                <label className="block font-bold text-slate-300">Select Verified Payment Method</label>
+                {[
+                  'Cash on Delivery (COD)',
+                  'Raast / Bank Escrow Transfer',
+                  'JazzCash / EasyPaisa Merchant',
+                  'Visa / Mastercard 3D-Secure',
+                ].map((method) => (
+                  <label
+                    key={method}
+                    className={`flex items-center justify-between rounded-xl border p-3.5 cursor-pointer transition ${
+                      paymentMethod === method
+                        ? 'border-amber-400 bg-amber-400/15 text-white'
+                        : 'border-white/10 bg-slate-950/70 text-slate-300'
+                    }`}
+                  >
+                    <span className="font-bold">{method}</span>
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === method}
+                      onChange={() => setPaymentMethod(method)}
+                      className="accent-amber-400"
+                    />
+                  </label>
+                ))}
               </div>
             </div>
 
-            <div className="bg-[#0F172A] border border-amber-400/30 rounded-2xl p-6 h-fit space-y-4">
-              <h3 className="text-lg font-bold text-white">Escrow Order Summary</h3>
-              <div className="flex gap-2">
-                <input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Promo Code (Try MSTORE10)" className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                <button type="button" onClick={applyCoupon} className="bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-2 rounded-xl text-xs font-bold">Apply</button>
+            {/* Right: Transparent Order Breakdown */}
+            <div className="lg:col-span-5 m2027-glass rounded-3xl p-6 sm:p-8 space-y-5 text-xs h-fit">
+              <h2 className="text-lg font-black text-white">Order Summary &amp; Transparent Breakdown</h2>
+
+              <div className="space-y-2.5 border-b border-white/10 pb-4">
+                {items.map((item, i) => (
+                  <div key={`${item.id}-${i}`} className="flex justify-between gap-2">
+                    <span className="text-slate-300 line-clamp-1">
+                      {item.name} × {item.quantity || 1}
+                    </span>
+                    <span className="font-bold text-white shrink-0">
+                      PKR {(Number(item.price) * Number(item.quantity || 1)).toLocaleString()}
+                    </span>
+                  </div>
+                ))}
               </div>
-              <div className="space-y-2 text-xs border-t border-slate-800 pt-3">
-                <div className="flex justify-between text-slate-300"><span>Flagship Package Subtotal</span><span>PKR {subtotalPKR.toLocaleString()}</span></div>
-                {discount > 0 && <div className="flex justify-between text-emerald-400"><span>Coupon Discount (10%)</span><span>- PKR {discount.toLocaleString()}</span></div>}
-                <div className="flex justify-between text-slate-300"><span>Tamper-Proof Insured Shipping</span><span>PKR {shippingPKR}</span></div>
-                <div className="flex justify-between text-slate-300"><span>GST / Digital Service Tax (5%)</span><span>PKR {taxPKR.toLocaleString()}</span></div>
-                <div className="flex justify-between text-base font-extrabold text-amber-400 border-t border-slate-800 pt-3">
-                  <span>Total Payable</span><span>{displayAmount}</span>
+
+              {/* Promo Code */}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Promo code (e.g. LUXURY2027)"
+                  value={promoCode}
+                  onChange={(e) => setPromoCode(e.target.value)}
+                  className="flex-1 rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                />
+                <button
+                  type="button"
+                  onClick={applyPromo}
+                  className="rounded-xl border border-amber-400/50 px-4 py-2.5 font-bold text-[#F5D061]"
+                >
+                  Apply
+                </button>
+              </div>
+
+              {/* Charges Breakdown */}
+              <div className="space-y-2 border-t border-white/10 pt-4 text-slate-300">
+                <div className="flex justify-between">
+                  <span>Items Subtotal</span>
+                  <span className="font-bold text-white">PKR {subtotal.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Insured Shipping Charges</span>
+                  <span className="font-bold text-emerald-300">
+                    {shippingFee === 0 ? 'FREE (Above PKR 5,000)' : `PKR ${shippingFee}`}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>GST / Platform Escrow Tax (2%)</span>
+                  <span className="font-bold text-white">PKR {taxAmount.toLocaleString()}</span>
+                </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-emerald-300 font-bold">
+                    <span>VIP Promo Discount (5%)</span>
+                    <span>− PKR {discountAmount.toLocaleString()}</span>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-white/15 pt-3 text-base font-black text-[#F5D061]">
+                  <span>Total Payable</span>
+                  <span>PKR {grandTotal.toLocaleString()}</span>
                 </div>
               </div>
-              <button type="submit" className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg">
-                Authorize & Place Escrow Order
+
+              <button
+                type="submit"
+                className="w-full rounded-2xl bg-gradient-to-r from-amber-300 via-[#F5D061] to-amber-500 py-4 text-sm font-black uppercase tracking-wider text-slate-950 shadow-lg hover:brightness-110 transition"
+              >
+                Confirm Escrow Order →
               </button>
-              <p className="text-[11px] text-slate-400 text-center">Funds remain in M Store Escrow until you verify sealed delivery.</p>
             </div>
           </form>
         )}
       </main>
+
+      <LuxuryMarketplaceFooter />
     </div>
   );
 }

@@ -193,6 +193,48 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, journalEntries: db.journalEntries });
     }
 
+    if (action === 'PERMANENT_DELETE_PRODUCT') {
+      if (!canRolePerform(role, 'products')) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied: Product Manager or Super Admin required.' }, { status: 403 });
+      }
+      const targetId = sanitizeInput(body?.productId || '', 80);
+      const beforeCount = db.products.length;
+      db.products = db.products.filter((item) => item.id !== targetId);
+      if (db.products.length === beforeCount) {
+        return NextResponse.json({ ok: false, error: 'Product not found.' }, { status: 404 });
+      }
+      logAudit('Product Management', `Permanently deleted product ${targetId}`);
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, products: db.products });
+    }
+
+    if (action === 'BULK_PERMANENT_DELETE') {
+      if (!canRolePerform(role, 'products')) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied: Product Manager or Super Admin required.' }, { status: 403 });
+      }
+      const ids = Array.isArray(body?.productIds) ? body.productIds : [];
+      db.products = db.products.filter((item) => !ids.includes(item.id));
+      logAudit('Product Management', `Permanently deleted ${ids.length} selected product(s)`);
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, products: db.products });
+    }
+
+    if (action === 'PURGE_DUMMY_PRODUCTS') {
+      if (!canRolePerform(role, 'products')) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied: Product Manager or Super Admin required.' }, { status: 403 });
+      }
+      const before = db.products.length;
+      db.products = db.products.filter(
+        (item) => !String(item.id || '').startsWith('prod-seed-') && !String(item.sku || '').startsWith('MST-SEED-')
+      );
+      if (db.products.length === before) {
+        db.products = [];
+      }
+      logAudit('Product Management', 'Purged all dummy/demo catalog products');
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, products: db.products });
+    }
+
     if (action === 'SOFT_DELETE_PRODUCT' || action === 'RESTORE_PRODUCT') {
       if (!canRolePerform(role, 'products')) {
         return NextResponse.json({ ok: false, error: 'RBAC Denied: Product Manager or Super Admin required.' }, { status: 403 });

@@ -835,16 +835,59 @@ export default function EnterpriseAdminControlCenter() {
                           onChange={(e) => setProductSearch(e.target.value)}
                           className="rounded-xl border border-white/15 bg-slate-950 px-4 py-2 text-white w-full sm:w-72"
                         />
-                        {selectedProductIds.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            <button type="button" onClick={() => postErpAction({ action: 'BULK_UPDATE_PRODUCTS', productIds: selectedProductIds, priceDeltaPercent: 5 }, 'Applied +5% bulk price update.')} className="rounded-xl bg-amber-400/20 px-3 py-1.5 font-bold text-[#F5D061]">
-                              Bulk +5% Price ({selectedProductIds.length})
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (selectedProductIds.length === filteredProducts.length) {
+                                setSelectedProductIds([]);
+                              } else {
+                                setSelectedProductIds(filteredProducts.map((x) => x.id));
+                              }
+                            }}
+                            className="rounded-xl border border-white/15 bg-slate-900 px-3 py-1.5 font-bold text-slate-200 hover:border-amber-400"
+                          >
+                            {selectedProductIds.length === filteredProducts.length && filteredProducts.length > 0 ? 'Unselect All' : 'Select All'}
+                          </button>
+
+                          {filteredProducts.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm('Are you sure you want to permanently remove all dummy/demo products?')) {
+                                  postErpAction({ action: 'PURGE_DUMMY_PRODUCTS' }, 'All dummy products permanently deleted.');
+                                  setSelectedProductIds([]);
+                                }
+                              }}
+                              className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-1.5 font-bold text-rose-200 hover:bg-rose-500/25"
+                            >
+                              Purge All Dummy Products
                             </button>
-                            <button type="button" onClick={() => postErpAction({ action: 'BULK_UPDATE_PRODUCTS', productIds: selectedProductIds, stockDelta: 10 }, 'Added +10 stock units.')} className="rounded-xl bg-emerald-500/20 px-3 py-1.5 font-bold text-emerald-300">
-                              Bulk +10 Stock
-                            </button>
-                          </div>
-                        )}
+                          )}
+
+                          {selectedProductIds.length > 0 && (
+                            <>
+                              <button type="button" onClick={() => postErpAction({ action: 'BULK_UPDATE_PRODUCTS', productIds: selectedProductIds, priceDeltaPercent: 5 }, 'Applied +5% bulk price update.')} className="rounded-xl bg-amber-400/20 px-3 py-1.5 font-bold text-[#F5D061]">
+                                Bulk +5% Price ({selectedProductIds.length})
+                              </button>
+                              <button type="button" onClick={() => postErpAction({ action: 'BULK_UPDATE_PRODUCTS', productIds: selectedProductIds, stockDelta: 10 }, 'Added +10 stock units.')} className="rounded-xl bg-emerald-500/20 px-3 py-1.5 font-bold text-emerald-300">
+                                Bulk +10 Stock
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm(`Permanently delete ${selectedProductIds.length} selected product(s)?`)) {
+                                    postErpAction({ action: 'BULK_PERMANENT_DELETE', productIds: selectedProductIds }, 'Selected products permanently deleted.');
+                                    setSelectedProductIds([]);
+                                  }
+                                }}
+                                className="rounded-xl bg-rose-600 px-3 py-1.5 font-black text-white"
+                              >
+                                Permanent Delete ({selectedProductIds.length})
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
 
                       <div className="overflow-x-auto">
@@ -884,6 +927,7 @@ export default function EnterpriseAdminControlCenter() {
                                     type="button"
                                     onClick={() => {
                                       setEditingProductId(p.id);
+                                      window.scrollTo({ top: 160, behavior: 'smooth' });
                                       setProdImagesList(Array.isArray(p.images) && p.images.length > 0 ? p.images : ['']);
                                       setProdForm({
                                         sku: p.sku,
@@ -916,9 +960,9 @@ export default function EnterpriseAdminControlCenter() {
                                         exclusive: Boolean(p.placements?.exclusive),
                                       });
                                     }}
-                                    className="rounded-lg bg-white/10 px-2 py-1 font-bold text-white"
+                                    className="rounded-lg bg-[#F5D061] px-2.5 py-1 font-black text-slate-950"
                                   >
-                                    Edit
+                                    Customize
                                   </button>
                                   <button type="button" onClick={() => postErpAction({ action: 'DUPLICATE_PRODUCT', productId: p.id }, `Duplicated ${p.sku}.`)} className="rounded-lg bg-sky-500/20 px-2 py-1 font-bold text-sky-300">
                                     Duplicate

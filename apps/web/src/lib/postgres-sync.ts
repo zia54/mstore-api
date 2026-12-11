@@ -113,6 +113,12 @@ export async function syncVaultToPostgres(vaultKey: string, payload: unknown): P
     const data = payload as Record<string, unknown>;
     if (vaultKey === 'enterprise_erp' && data) {
       const products = Array.isArray(data.products) ? data.products : [];
+      const activeIds = products.map((x: any) => String(x.id)).filter(Boolean);
+      if (activeIds.length === 0) {
+        await pool.query('DELETE FROM mstore_products');
+      } else {
+        await pool.query('DELETE FROM mstore_products WHERE NOT (id = ANY($1::text[]))', [activeIds]);
+      }
       for (const p of products as Array<Record<string, unknown>>) {
         if (!p?.id || !p?.sku) continue;
         await pool.query(

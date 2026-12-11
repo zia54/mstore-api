@@ -145,6 +145,52 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, products: db.products });
     }
 
+    if (action === 'DUPLICATE_PRODUCT') {
+      if (!canRolePerform(role, 'products')) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied.' }, { status: 403 });
+      }
+      const orig = db.products.find((item) => item.id === body?.productId);
+      if (!orig) return NextResponse.json({ ok: false, error: 'Product not found.' }, { status: 404 });
+      const copy = {
+        ...orig,
+        id: `prod-${Date.now()}`,
+        sku: `${orig.sku}-COPY`,
+        name: `${orig.name} (Copy)`,
+        status: 'draft',
+        updatedAt: new Date().toISOString(),
+      };
+      db.products.unshift(copy);
+      logAudit('Product Management', `Duplicated product ${orig.sku} -> ${copy.sku}`);
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, products: db.products });
+    }
+
+    if (action === 'REVERSE_JOURNAL_ENTRY') {
+      if (!canRolePerform(role, 'finance')) {
+        return NextResponse.json({ ok: false, error: 'RBAC Denied: Finance Admin or Super Admin required.' }, { status: 403 });
+      }
+      const orig = db.journalEntries.find((j) => j.id === body?.journalId);
+      if (!orig || orig.status === 'reversed') {
+        return NextResponse.json({ ok: false, error: 'Entry not found or already reversed.' }, { status: 400 });
+      }
+      orig.status = 'reversed';
+      db.journalEntries.unshift({
+        id: `JRN-REV-${Date.now()}`,
+        date: new Date().toISOString().slice(0, 10),
+        reference: `REV-${orig.reference}`,
+        description: `Reversal of ${orig.id}: ${orig.description}`,
+        debitAccount: orig.creditAccount,
+        creditAccount: orig.debitAccount,
+        amount: orig.amount,
+        status: 'posted',
+        createdBy: actor,
+        approvedBy: actor,
+      });
+      logAudit('Accounting & General Ledger', `Reversed journal entry ${orig.id}`);
+      writeEnterpriseDB(db);
+      return NextResponse.json({ ok: true, journalEntries: db.journalEntries });
+    }
+
     if (action === 'SOFT_DELETE_PRODUCT' || action === 'RESTORE_PRODUCT') {
       if (!canRolePerform(role, 'products')) {
         return NextResponse.json({ ok: false, error: 'RBAC Denied: Product Manager or Super Admin required.' }, { status: 403 });

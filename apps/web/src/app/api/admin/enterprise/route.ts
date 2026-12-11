@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { readVaultFromPostgres, syncVaultToPostgres, getPostgresHealthStatus } from '@/lib/postgres-sync';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, sanitizeInput } from '@/lib/security-guard';
@@ -144,6 +145,7 @@ export async function POST(req: NextRequest) {
         logAudit('Product Management', `Updated product ${db.products[idx].sku} — ${db.products[idx].name}`);
       }
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, products: db.products });
     }
 
@@ -164,6 +166,7 @@ export async function POST(req: NextRequest) {
       db.products.unshift(copy);
       logAudit('Product Management', `Duplicated product ${orig.sku} -> ${copy.sku}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, products: db.products });
     }
 
@@ -190,6 +193,7 @@ export async function POST(req: NextRequest) {
       });
       logAudit('Accounting & General Ledger', `Reversed journal entry ${orig.id}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, journalEntries: db.journalEntries });
     }
 
@@ -205,6 +209,7 @@ export async function POST(req: NextRequest) {
       }
       logAudit('Product Management', `Permanently deleted product ${targetId}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, products: db.products });
     }
 
@@ -216,6 +221,7 @@ export async function POST(req: NextRequest) {
       db.products = db.products.filter((item) => !ids.includes(item.id));
       logAudit('Product Management', `Permanently deleted ${ids.length} selected product(s)`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, products: db.products });
     }
 
@@ -232,6 +238,7 @@ export async function POST(req: NextRequest) {
       }
       logAudit('Product Management', 'Purged all dummy/demo catalog products');
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, products: db.products });
     }
 
@@ -247,6 +254,7 @@ export async function POST(req: NextRequest) {
       db.products[idx].updatedAt = new Date().toISOString();
       logAudit('Product Management', `${action === 'SOFT_DELETE_PRODUCT' ? 'Soft-deleted' : 'Restored'} product ${db.products[idx].sku}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, products: db.products });
     }
 
@@ -271,6 +279,7 @@ export async function POST(req: NextRequest) {
       });
       logAudit('Product Management', `Bulk updated ${ids.length} products`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, products: db.products });
     }
 
@@ -299,6 +308,7 @@ export async function POST(req: NextRequest) {
       db.journalEntries.unshift({ ...entry });
       logAudit('Accounting & General Ledger', `Recorded journal ${entry.id} (PKR ${amount}) [${entry.status}]`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, journalEntries: db.journalEntries });
     }
 
@@ -315,6 +325,7 @@ export async function POST(req: NextRequest) {
       db.journalEntries[idx].approvedBy = actor;
       logAudit('Accounting & General Ledger', `Checker approved journal ${db.journalEntries[idx].id}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, journalEntries: db.journalEntries });
     }
 
@@ -336,6 +347,7 @@ export async function POST(req: NextRequest) {
       });
       logAudit('Supplier Management', `Added verified supplier ${body?.name}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, suppliers: db.suppliers });
     }
 
@@ -404,6 +416,7 @@ export async function POST(req: NextRequest) {
         }
       }
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({
         ok: true,
         purchaseOrders: db.purchaseOrders,
@@ -439,6 +452,7 @@ export async function POST(req: NextRequest) {
       });
       logAudit('Warehouse Management', `Transferred ${qty} units: ${fromWh.id} -> ${toWh.id}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, warehouses: db.warehouses, stockMovements: db.stockMovements });
     }
 
@@ -468,6 +482,7 @@ export async function POST(req: NextRequest) {
       (db as any)[partnerType] = list;
       logAudit(partnerType === 'sellers' ? 'Seller Management' : 'Affiliate Management', `Updated ${partnerType} record`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, [partnerType]: list });
     }
 
@@ -512,6 +527,7 @@ export async function POST(req: NextRequest) {
       }
       logAudit('Product Management', `Bulk CSV Imported ${importedCount} products`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, importedCount, products: db.products });
     }
 
@@ -528,6 +544,7 @@ export async function POST(req: NextRequest) {
       };
       logAudit('Homepage & CMS Management', 'Updated Header, Hero Schedule, and Footer CMS settings');
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, fullCms: (db as any).fullCms });
     }
 
@@ -549,6 +566,7 @@ export async function POST(req: NextRequest) {
       });
       logAudit('Brand Management', `Registered brand ${brandName} (${origin})`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, brands: db.brands });
     }
 
@@ -563,6 +581,7 @@ export async function POST(req: NextRequest) {
       if (typeof body?.maintenanceMode === 'boolean') db.cmsSettings.maintenanceMode = body.maintenanceMode;
       logAudit('System Configuration', 'Updated global enterprise settings & Maker-Checker threshold');
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, cmsSettings: db.cmsSettings });
     }
 
@@ -578,6 +597,7 @@ export async function POST(req: NextRequest) {
       });
       logAudit('Marketing & Coupons', `Created coupon ${body?.code}`);
       writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       return NextResponse.json({ ok: true, coupons: db.coupons });
     }
 
@@ -587,6 +607,7 @@ export async function POST(req: NextRequest) {
         db.supportTickets[tIdx].status = 'resolved';
         logAudit('Customer Support', `Resolved ticket ${db.supportTickets[tIdx].id}`);
         writeEnterpriseDB(db);
+      try { revalidatePath('/'); revalidatePath('/store'); } catch {}
       }
       return NextResponse.json({ ok: true, supportTickets: db.supportTickets });
     }

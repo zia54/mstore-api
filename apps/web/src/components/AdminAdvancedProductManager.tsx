@@ -43,6 +43,40 @@ const ALL_STATUSES = [
   'archived',
 ] as const;
 
+
+const GENERATED_168_STOREFRONT_CATALOG = ALL_12_CATEGORIES.flatMap((cat, cIdx) =>
+  Array.from({ length: 14 }, (_, idx) => {
+    const num = cIdx * 14 + idx + 1;
+    const basePrice = 4500 + ((num * 1350) % 42000);
+    return {
+      id: `prod-seed-${cat.id}-${idx + 1}`,
+      sku: `MST-SEED-${String(num).padStart(3, '0')}`,
+      barcode: `896400${String(100000 + num)}`,
+      name: `${cat.name.split('&')[0].trim()} Signature Edition #${idx + 1}`,
+      category: cat.name,
+      subcategory: 'Flagship Collection',
+      brand: ['Aurelius Geneva', 'Vortex Acoustics', 'Valenti Milano', 'Maison Al-Noor', 'Casa Lumiere'][num % 5],
+      ownerType: 'admin',
+      sellerName: 'M STORE Official',
+      isDemo: true,
+      description: `Premium ${cat.name} catalog item #${idx + 1} with official M STORE verification.`,
+      sellingPrice: basePrice,
+      discountedPrice: Math.round(basePrice * 0.86),
+      purchaseCost: Math.round(basePrice * 0.58),
+      taxPercent: 2,
+      shippingFee: 0,
+      stockQuantity: 10 + (num % 35),
+      reorderLevel: 5,
+      colors: ['Obsidian Black', 'Champagne Gold'],
+      sizes: ['Standard'],
+      images: [cat.heroImage || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85'],
+      status: 'published',
+      placements: { homepage: idx < 2, featured: idx < 4, trending: idx % 2 === 0, bestSeller: idx % 3 === 0, newArrival: idx < 3, exclusive: idx === 0 },
+      updatedAt: '2026-12-11T12:00:00.000Z',
+    };
+  })
+);
+
 export function AdminAdvancedProductManager({
   products,
   ordersLedger,
@@ -386,13 +420,56 @@ export function AdminAdvancedProductManager({
   };
 
   // Filtered & Sorted Products
+  const mergedAllProducts = useMemo(() => {
+    const dbMap = new Map<string, any>();
+    for (const item of products) {
+      dbMap.set(String(item.id), item);
+      if (item.sku) dbMap.set(String(item.sku), item);
+    }
+    const staticRaw: any[] = Array.isArray([]) && [].length > 0 ? [] : GENERATED_168_STOREFRONT_CATALOG;
+    const combined: any[] = [...products];
+    for (const raw of staticRaw) {
+      const rid = String(raw.id || raw.sku || '');
+      const rsku = String(raw.sku || raw.id || '');
+      if (!dbMap.has(rid) && !dbMap.has(rsku)) {
+        combined.push({
+          id: rid || `prod-seed-${combined.length + 1}`,
+          sku: rsku || `MST-SEED-${combined.length + 1}`,
+          barcode: raw.barcode || '',
+          name: raw.name || raw.title || 'Storefront Product',
+          category: raw.category || ALL_12_CATEGORIES[0].name,
+          subcategory: raw.subcategory || 'General',
+          brand: raw.brand || 'M STORE',
+          ownerType: raw.ownerType || 'admin',
+          sellerName: raw.sellerName || 'M STORE Official',
+          isDemo: true,
+          description: raw.description || '',
+          sellingPrice: Number(raw.sellingPrice ?? raw.price ?? 9900),
+          discountedPrice: Number(raw.discountedPrice ?? raw.salePrice ?? 0),
+          purchaseCost: Number(raw.purchaseCost ?? 5000),
+          taxPercent: Number(raw.taxPercent ?? 2),
+          shippingFee: Number(raw.shippingFee ?? 0),
+          stockQuantity: Number(raw.stockQuantity ?? raw.stock ?? 15),
+          reorderLevel: Number(raw.reorderLevel ?? 5),
+          colors: Array.isArray(raw.colors) ? raw.colors : ['Standard'],
+          sizes: Array.isArray(raw.sizes) ? raw.sizes : ['Standard'],
+          images: Array.isArray(raw.images) && raw.images.length > 0 ? raw.images : [raw.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85'],
+          status: raw.status || 'published',
+          placements: raw.placements || { homepage: true, featured: true },
+          updatedAt: raw.updatedAt || '2026-12-11T12:00:00.000Z',
+        });
+      }
+    }
+    return combined;
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
-    let list = [...products];
+    let list = [...mergedAllProducts];
 
     if (viewTab === 'trash') {
       list = list.filter((p) => p.status === 'deleted');
     } else {
-      list = list.filter((p) => p.status !== 'deleted');
+      list = list.filter((p) => p.status !== 'deleted' && p.status !== 'archived');
       if (viewTab === 'demo') list = list.filter((p) => isDemoProduct(p));
       if (viewTab === 'seller') list = list.filter((p) => p.ownerType === 'seller');
     }
@@ -433,15 +510,15 @@ export function AdminAdvancedProductManager({
     });
 
     return list;
-  }, [products, viewTab, searchQuery, categoryFilter, ownerFilter, stockFilter, statusFilter, sortBy]);
+  }, [mergedAllProducts, viewTab, searchQuery, categoryFilter, ownerFilter, stockFilter, statusFilter, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
   const paginatedProducts = filteredProducts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const trashCount = products.filter((p) => p.status === 'deleted').length;
-  const demoCount = products.filter((p) => p.status !== 'deleted' && isDemoProduct(p)).length;
-  const sellerCount = products.filter((p) => p.status !== 'deleted' && p.ownerType === 'seller').length;
-  const activeCount = products.filter((p) => p.status !== 'deleted').length;
+  const trashCount = mergedAllProducts.filter((p) => p.status === 'deleted').length;
+  const demoCount = mergedAllProducts.filter((p) => p.status !== 'deleted' && isDemoProduct(p)).length;
+  const sellerCount = mergedAllProducts.filter((p) => p.status !== 'deleted' && p.ownerType === 'seller').length;
+  const activeCount = mergedAllProducts.filter((p) => p.status !== 'deleted' && p.status !== 'archived').length;
 
   const isProductLinkedToOrders = (p: any) =>
     ordersLedger.some((o: any) =>
@@ -1166,7 +1243,7 @@ export function AdminAdvancedProductManager({
                               )}
                               <button
                                 type="button"
-                                onClick={() => postErpAction({ action: 'SOFT_DELETE_PRODUCT', productId: p.id }, `Moved "${p.name}" to Trash.`)}
+                                onClick={() => postErpAction({ action: 'SOFT_DELETE_PRODUCT', productId: p.id, productSnapshot: p }, `Moved "${p.name}" to Trash.`)}
                                 className="rounded-lg bg-amber-500/20 px-2.5 py-1 font-bold text-amber-200"
                               >
                                 Move to Trash

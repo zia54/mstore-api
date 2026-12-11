@@ -248,7 +248,12 @@ export async function POST(req: NextRequest) {
       }
       const idx = db.products.findIndex((item) => item.id === body?.productId);
       if (idx === -1) {
-        return NextResponse.json({ ok: false, error: 'Product not found.' }, { status: 404 });
+        // UPSERT_ON_MODIFY: persist storefront demo item into DB on first edit/customize
+        const created = { ...p, id: p.id || `prod-${Date.now()}`, updatedAt: new Date().toISOString(), history: [{ action: 'Customized & Saved to Live DB', actor, timestamp: new Date().toISOString(), details: 'Persisted from storefront catalog' }] };
+        db.products.unshift(created);
+        writeEnterpriseDB(db);
+        try { revalidatePath('/'); revalidatePath('/store'); } catch {}
+        return NextResponse.json({ ok: true, product: created, products: db.products });
       }
       db.products[idx].status = action === 'SOFT_DELETE_PRODUCT' ? 'deleted' : 'published';
       db.products[idx].updatedAt = new Date().toISOString();

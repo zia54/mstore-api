@@ -1,14 +1,14 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" width="320" height="72" fill="none">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 76" width="340" height="76" fill="none">
   <defs>
-    <linearGradient id="goldGradLight" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+    <linearGradient id="champagneLight" x1="6" y1="6" x2="68" y2="68" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#D97706"/>
-      <stop offset="55%" stop-color="#B45309"/>
+      <stop offset="60%" stop-color="#B45309"/>
       <stop offset="100%" stop-color="#78350F"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="64" height="64" rx="18" fill="#090D16" stroke="url(#goldGradLight)" stroke-width="2.5"/>
-  <path d="M18 50V22L36 39L54 22V50" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M36 13L39.2 19.5L46 21L39.2 22.5L36 29L32.8 22.5L26 21L32.8 19.5L36 13Z" fill="#FEF3C7"/>
-  <text x="82" y="39" fill="#090D16" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="900" font-size="26" letter-spacing="4">M<tspan fill="#B45309">✦</tspan>STORE</text>
-  <text x="84" y="56" fill="#78350F" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="800" font-size="9.5" letter-spacing="3.2">LUXURY GLOBAL MARKETPLACE</text>
+  <polygon points="38,4 68,21 68,55 38,72 8,55 8,21" fill="#070B19" stroke="url(#champagneLight)" stroke-width="2.4"/>
+  <path d="M21 51V26L38 41L55 26V51" stroke="#F5D061" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 15L40.4 20.5L46 22L40.4 23.5L38 29L35.6 23.5L30 22L35.6 20.5L38 15Z" fill="#FEF3C7"/>
+  <text x="84" y="41" fill="#070B19" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="900" font-size="27" letter-spacing="4.5">M<tspan fill="#B45309">✦</tspan>STORE</text>
+  <text x="86" y="58" fill="#475569" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="800" font-size="9" letter-spacing="3.6">GLOBAL LUXURY MARKETPLACE</text>
 </svg>

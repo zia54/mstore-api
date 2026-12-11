@@ -1,49 +1,51 @@
 ﻿:root {
-  --mstore-navy-deep: #050914;
-  --mstore-obsidian: #0a0f1f;
-  --mstore-gold-metallic: #d4af37;
-  --mstore-gold-champagne: #f5d061;
-  --mstore-soft-white: #f8fafc;
-  --mstore-electric-blue: #38bdf8;
+  --m2027-midnight: #050914;
+  --m2027-obsidian: #090e1d;
+  --m2027-royal: #0f1d3d;
+  --m2027-champagne: #f5d061;
+  --m2027-platinum: #cbd5e1;
+  --m2027-gold: #d4af37;
+  --m2027-pearl: #f8fafc;
 }
 
-.mstore-glass-panel {
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.86), rgba(5, 9, 20, 0.94));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+@keyframes m2027FloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.m2027-ambient-grid {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(245, 208, 97, 0.08), transparent 36%),
+    radial-gradient(circle at 84% 18%, rgba(30, 58, 138, 0.22), transparent 42%),
+    linear-gradient(180deg, #050914 0%, #080e20 50%, #050914 100%);
+}
+
+.m2027-glass {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.84), rgba(5, 9, 20, 0.94));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(245, 208, 97, 0.22);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
 }
 
-.mstore-luxury-card {
-  background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(6, 10, 22, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+.m2027-card {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.9), rgba(7, 11, 24, 0.97));
+  border: 1px solid rgba(203, 213, 225, 0.12);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.mstore-luxury-card:hover {
+.m2027-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(245, 208, 97, 0.45);
-  box-shadow: 0 20px 44px rgba(212, 175, 55, 0.14);
+  border-color: rgba(245, 208, 97, 0.48);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), 0 0 24px rgba(245, 208, 97, 0.12);
 }
 
-.mstore-gold-btn {
-  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 52%, #d97706 100%);
-  color: #050914;
-  font-weight: 900;
-  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28);
-  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
-}
-
-.mstore-gold-btn:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 32px rgba(245, 158, 11, 0.4);
+.m2027-float {
+  animation: m2027FloatSlow 6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mstore-luxury-card,
-  .mstore-gold-btn {
+  .m2027-card, .m2027-float {
+    animation: none !important;
     transition: none !important;
     transform: none !important;
   }

@@ -1,12 +1,12 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" width="76" height="76" fill="none">
   <defs>
-    <linearGradient id="iconGold" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FEF3C7"/>
-      <stop offset="50%" stop-color="#F59E0B"/>
+    <linearGradient id="hexGold" x1="8" y1="4" x2="68" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="45%" stop-color="#F5D061"/>
       <stop offset="100%" stop-color="#92400E"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#060A16" stroke="url(#iconGold)" stroke-width="3"/>
-  <path d="M15 46V19L32 35L49 19V46" stroke="url(#iconGold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M32 10L34.8 15.8L41 17L34.8 18.2L32 24L29.2 18.2L23 17L29.2 15.8L32 10Z" fill="#FDE68A"/>
+  <polygon points="38,4 68,21 68,55 38,72 8,55 8,21" fill="#050914" stroke="url(#hexGold)" stroke-width="3"/>
+  <path d="M21 51V26L38 41L55 26V51" stroke="url(#hexGold)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 15L40.4 20.5L46 22L40.4 23.5L38 29L35.6 23.5L30 22L35.6 20.5L38 15Z" fill="#FEF3C7"/>
 </svg>

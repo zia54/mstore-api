@@ -1,107 +1,21 @@
 ﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { MStoreBrandLogo } from './MStoreBrandLogo';
-import { clearActiveSession, getActiveSession, MStoreUser } from '@/lib/session';
 
 export function FuturisticBrandLogo() {
   return <MStoreBrandLogo variant="horizontal" theme="dark" />;
 }
 
 export function FuturisticSessionBadge() {
-  const [user, setUser] = useState<MStoreUser | null>(null);
-
-  useEffect(() => {
-    const sync = () => setUser(getActiveSession());
-    sync();
-    window.addEventListener('mstore-auth-changed', sync);
-    window.addEventListener('storage', sync);
-    window.addEventListener('focus', sync);
-    return () => {
-      window.removeEventListener('mstore-auth-changed', sync);
-      window.removeEventListener('storage', sync);
-      window.removeEventListener('focus', sync);
-    };
-  }, []);
-
-  if (!user?.email) {
-    return (
-      <Link
-        href="/login"
-        className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/70 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 px-4 py-2 text-xs font-black text-amber-300 hover:bg-amber-400 hover:text-slate-950 transition"
-      >
-        <span className="h-2 w-2 rounded-full bg-amber-400" />
-        Login / Register
-      </Link>
-    );
-  }
-
-  const displayName = user.fullName || user.name || user.email.split('@')[0] || 'Member';
-  const initials =
-    displayName
-      .trim()
-      .split(/\s+/)
-      .map((part) => part[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase() || 'ZS';
-
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/60 bg-slate-950/95 backdrop-blur-md px-3 py-1.5 text-xs text-white shadow-[0_0_20px_rgba(245,158,11,0.2)]">
-      {user.avatar ? (
-        <img
-          src={user.avatar}
-          alt={displayName}
-          loading="lazy"
-          decoding="async"
-          className="h-8 w-8 rounded-full object-cover ring-2 ring-amber-400"
-        />
-      ) : (
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 font-black text-xs text-slate-950 ring-2 ring-amber-300/60">
-          {initials}
-        </span>
-      )}
-      <div className="flex flex-col leading-tight text-left">
-        <span className="font-extrabold text-amber-300 capitalize">{displayName}</span>
-        <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Signed In • {user.role || 'CUSTOMER'}
-        </span>
-      </div>
-      <Link
-        href="/account"
-        className="rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-1.5 font-black text-slate-950 hover:brightness-110 transition"
-      >
-        Dashboard
-      </Link>
-      {(user.role === 'SELLER' || user.role === 'ADMIN') && (
-        <Link
-          href="/seller"
-          className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
-        >
-          Seller
-        </Link>
-      )}
-      {user.role === 'ADMIN' && (
-        <Link
-          href="/admin-governance"
-          className="rounded-xl border border-purple-400/40 bg-purple-500/10 px-2.5 py-1.5 text-[11px] font-bold text-purple-300 hover:bg-purple-500/20 transition"
-        >
-          Admin
-        </Link>
-      )}
-      <button
-        type="button"
-        onClick={() => {
-          clearActiveSession();
-          setUser(null);
-        }}
-        className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/20 transition"
-      >
-        Sign Out
-      </button>
-    </div>
+    <Link
+      href="/account"
+      className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-slate-900/90 px-3 py-1.5 text-xs font-bold text-[#F5D061] hover:border-amber-400 transition"
+    >
+      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+      <span>Member Portal</span>
+    </Link>
   );
 }
-

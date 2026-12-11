@@ -1,18 +1,25 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" width="320" height="72" fill="none">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 76" width="340" height="76" fill="none">
   <defs>
-    <linearGradient id="goldGradDark" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF3B0"/>
-      <stop offset="45%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#B45309"/>
+    <linearGradient id="champagne2027" x1="6" y1="6" x2="68" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="35%" stop-color="#F5D061"/>
+      <stop offset="75%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#92400E"/>
     </linearGradient>
-    <linearGradient id="navyBevel" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+    <linearGradient id="platinum2027" x1="16" y1="16" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="50%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="navy2027" x1="0" y1="0" x2="0" y2="72" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#020617"/>
+      <stop offset="100%" stop-color="#030712"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="64" height="64" rx="18" fill="url(#navyBevel)" stroke="url(#goldGradDark)" stroke-width="2.5"/>
-  <path d="M18 50V22L36 39L54 22V50" stroke="url(#goldGradDark)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M36 13L39.2 19.5L46 21L39.2 22.5L36 29L32.8 22.5L26 21L32.8 19.5L36 13Z" fill="#FDE68A"/>
-  <text x="82" y="39" fill="#F8FAFC" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="900" font-size="26" letter-spacing="4">M<tspan fill="#F59E0B">✦</tspan>STORE</text>
-  <text x="84" y="56" fill="#FCD34D" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="700" font-size="9.5" letter-spacing="3.2">LUXURY GLOBAL MARKETPLACE</text>
+  <polygon points="38,4 68,21 68,55 38,72 8,55 8,21" fill="url(#navy2027)" stroke="url(#champagne2027)" stroke-width="2.4"/>
+  <polygon points="38,10 62,24 62,52 38,66 14,52 14,24" fill="none" stroke="url(#platinum2027)" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M21 51V26L38 41L55 26V51" stroke="url(#champagne2027)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 15L40.4 20.5L46 22L40.4 23.5L38 29L35.6 23.5L30 22L35.6 20.5L38 15Z" fill="#FEF3C7"/>
+  <text x="84" y="41" fill="#F8FAFC" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="900" font-size="27" letter-spacing="4.5">M<tspan fill="#F5D061">✦</tspan>STORE</text>
+  <text x="86" y="58" fill="#CBD5E1" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-weight="700" font-size="9" letter-spacing="3.6">GLOBAL LUXURY MARKETPLACE</text>
 </svg>

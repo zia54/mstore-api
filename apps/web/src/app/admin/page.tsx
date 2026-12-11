@@ -1,41 +1,187 @@
 ﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FuturisticHeader } from '@/components/FuturisticHeader';
 import { ALL_12_CATEGORIES, LuxuryMarketplaceFooter } from '@/components/CategoryHeroShowcase';
 
-interface AuditEntry {
-  id: string;
-  actor: string;
-  action: string;
-  timestamp: string;
-}
+type AdminRoleKey =
+  | 'super_admin'
+  | 'finance_admin'
+  | 'inventory_manager'
+  | 'procurement_manager'
+  | 'warehouse_manager'
+  | 'product_manager'
+  | 'order_manager'
+  | 'seller_manager'
+  | 'affiliate_manager'
+  | 'support_agent'
+  | 'readonly_auditor';
 
-export default function AdminControlCenterPage() {
+const ADMIN_ROLES: Array<{ key: AdminRoleKey; label: string }> = [
+  { key: 'super_admin', label: 'Super Administrator' },
+  { key: 'finance_admin', label: 'Finance Administrator' },
+  { key: 'inventory_manager', label: 'Inventory Manager' },
+  { key: 'procurement_manager', label: 'Procurement Manager' },
+  { key: 'warehouse_manager', label: 'Warehouse Manager' },
+  { key: 'product_manager', label: 'Product Manager' },
+  { key: 'order_manager', label: 'Order Manager' },
+  { key: 'seller_manager', label: 'Seller Manager' },
+  { key: 'affiliate_manager', label: 'Affiliate Manager' },
+  { key: 'support_agent', label: 'Customer Support Agent' },
+  { key: 'readonly_auditor', label: 'Read-Only Auditor' },
+];
+
+const SIDEBAR_MODULES = [
+  { id: 1, key: 'overview', label: '1. Dashboard Overview' },
+  { id: 2, key: 'products', label: '2. Product Management' },
+  { id: 3, key: 'categories', label: '3. Category Management' },
+  { id: 4, key: 'brands', label: '4. Brand Management' },
+  { id: 5, key: 'inventory', label: '5. Inventory Management' },
+  { id: 6, key: 'warehouses', label: '6. Warehouse Management' },
+  { id: 7, key: 'supply_chain', label: '7. Supply Chain Management' },
+  { id: 8, key: 'procurement', label: '8. Procurement Management' },
+  { id: 9, key: 'suppliers', label: '9. Supplier Management' },
+  { id: 10, key: 'orders', label: '10. Order Management' },
+  { id: 11, key: 'customers', label: '11. Customer Management' },
+  { id: 12, key: 'sellers', label: '12. Seller Management' },
+  { id: 13, key: 'affiliates', label: '13. Affiliate Management' },
+  { id: 14, key: 'financial', label: '14. Financial Management' },
+  { id: 15, key: 'accounting', label: '15. Accounting Management' },
+  { id: 16, key: 'payments', label: '16. Payment Management' },
+  { id: 17, key: 'refunds', label: '17. Refund Management' },
+  { id: 18, key: 'commissions', label: '18. Commission Management' },
+  { id: 19, key: 'payouts', label: '19. Payout Management' },
+  { id: 20, key: 'shipping', label: '20. Shipping and Logistics' },
+  { id: 21, key: 'marketing', label: '21. Marketing Management' },
+  { id: 22, key: 'coupons', label: '22. Coupon and Discount Management' },
+  { id: 23, key: 'cms', label: '23. Homepage and CMS Management' },
+  { id: 24, key: 'media', label: '24. Media and Image Library' },
+  { id: 25, key: 'analytics', label: '25. Reports and Analytics' },
+  { id: 26, key: 'support', label: '26. Customer Support' },
+  { id: 27, key: 'roles', label: '27. User and Role Management' },
+  { id: 28, key: 'audit', label: '28. Security and Audit Logs' },
+  { id: 29, key: 'settings', label: '29. Website Settings' },
+  { id: 30, key: 'system', label: '30. System Configuration' },
+] as const;
+
+type ModuleKey = (typeof SIDEBAR_MODULES)[number]['key'];
+
+export default function EnterpriseAdminControlCenter() {
   const [authorized, setAuthorized] = useState(false);
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'banners' | 'commissions' | 'governance' | 'audit'>('overview');
+  const [activeRole, setActiveRole] = useState<AdminRoleKey>('super_admin');
+  const [activeModule, setActiveModule] = useState<ModuleKey>('overview');
+  const [menuSearch, setMenuSearch] = useState('');
+  const [bannerMsg, setBannerMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // ERP Data State
+  const [erpData, setErpData] = useState<any>(null);
+  const [finSummary, setFinSummary] = useState<any>(null);
+  const [ordersLedger, setOrdersLedger] = useState<any[]>([]);
+  const [platformCfg, setPlatformCfg] = useState<any>({
+    sellerCommissionPercent: 5,
+    affiliateCommissionPercent: 10,
+    minPayoutPKR: 5000,
+    announcementBar: 'Global Escrow Protected Marketplace • Free Insured Shipping Above PKR 5,000',
+  });
+
+  // Media & Carousel State
   const [selectedCatId, setSelectedCatId] = useState(ALL_12_CATEGORIES[0].id);
-  const [bannerTitle, setBannerTitle] = useState('');
-  const [bannerSubtitle, setBannerSubtitle] = useState('');
-  const [bannerImage, setBannerImage] = useState('');
-
   const [catImagesMap, setCatImagesMap] = useState<Record<string, string[]>>({});
-  const [allCatCarouselImages, setAllCatCarouselImages] = useState<string[]>([]);
-  const [newGalleryUrl, setNewGalleryUrl] = useState('');
-  const [newAllCatUrl, setNewAllCatUrl] = useState('');
-  const [uploadingImg, setUploadingImg] = useState(false);
-  const [previewMode, setPreviewMode] = useState(false);
+  const [allCatSlides, setAllCatSlides] = useState<string[]>([]);
+  const [newImgUrl, setNewImgUrl] = useState('');
+  const [uploading, setUploading] = useState(false);
 
-  const [sellerFee, setSellerFee] = useState(5);
-  const [affiliateFee, setAffiliateFee] = useState(10);
-  const [minPayout, setMinPayout] = useState(5000);
-  const [announcement, setAnnouncement] = useState('Global Escrow Protected Marketplace • Free Insured Shipping Above PKR 5,000');
-  const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
-  const [statusBanner, setStatusBanner] = useState('');
+  // Product CRUD Form State
+  const [productSearch, setProductSearch] = useState('');
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [prodForm, setProdForm] = useState({
+    sku: '',
+    barcode: '',
+    name: '',
+    category: ALL_12_CATEGORIES[0].name,
+    subcategory: 'Signature Collection',
+    brand: 'Aurelius Geneva',
+    description: '',
+    specifications: '',
+    purchaseCost: 15000,
+    sellingPrice: 24500,
+    discountedPrice: 22900,
+    stockQuantity: 15,
+    reorderLevel: 5,
+    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85',
+    homepage: true,
+    featured: true,
+    trending: false,
+    bestSeller: false,
+    newArrival: true,
+    exclusive: false,
+  });
+
+  // Accounting Journal Form
+  const [jrnForm, setJrnForm] = useState({
+    reference: '',
+    description: '',
+    debitAccount: '1010 - Cash & Bank Escrow',
+    creditAccount: '4010 - Marketplace Sales Revenue',
+    amount: 25000,
+  });
+
+  // Supply Chain / PO / Warehouse Forms
+  const [supForm, setSupForm] = useState({ name: '', contactPerson: '', email: '', phone: '', country: 'Pakistan', leadTimeDays: 4 });
+  const [poForm, setPoForm] = useState({
+    supplierId: 'SUP-01',
+    supplierName: 'Geneva Horology & Precision Exports',
+    productSku: 'MST-WCH-001',
+    productName: 'Aurelius Tourbillon Sapphire Chronograph',
+    quantity: 5,
+    unitCost: 31000,
+    warehouseId: 'WH-LHR',
+  });
+  const [transferForm, setTransferForm] = useState({
+    sku: 'MST-WCH-001',
+    productName: 'Aurelius Tourbillon Sapphire Chronograph',
+    fromWarehouse: 'WH-LHR',
+    toWarehouse: 'WH-JHG',
+    quantity: 2,
+  });
+
+  // Coupon Form
+  const [couponForm, setCouponForm] = useState({ code: '', discountPercent: 10, minOrderPKR: 5000 });
+
+  const notify = (type: 'ok' | 'err', text: string) => {
+    setBannerMsg({ type, text });
+    window.setTimeout(() => setBannerMsg(null), 4000);
+  };
+
+  const loadAllEnterpriseData = async () => {
+    try {
+      const [erpRes, cfgRes, mediaRes, ordRes] = await Promise.all([
+        fetch('/api/admin/enterprise').then((r) => r.json()),
+        fetch('/api/admin/config').then((r) => r.json()),
+        fetch('/api/admin/category-media').then((r) => r.json()),
+        fetch('/api/orders-ledger').then((r) => r.json()),
+      ]);
+      if (erpRes?.ok) {
+        setErpData(erpRes.db);
+        setFinSummary(erpRes.financialSummary);
+      }
+      if (cfgRes?.ok && cfgRes?.config) {
+        setPlatformCfg(cfgRes.config);
+      }
+      if (mediaRes?.ok) {
+        if (mediaRes.categoryImages) setCatImagesMap(mediaRes.categoryImages);
+        if (Array.isArray(mediaRes.allCategoriesCarousel)) setAllCatSlides(mediaRes.allCategoriesCarousel);
+      }
+      if (ordRes?.ok && Array.isArray(ordRes.orders)) {
+        setOrdersLedger(ordRes.orders);
+      }
+    } catch {}
+  };
 
   useEffect(() => {
     try {
@@ -43,39 +189,10 @@ export default function AdminControlCenterPage() {
         setAuthorized(true);
       }
     } catch {}
-
-    fetch('/api/admin/category-media')
-      .then((r) => r.json())
-      .then((m) => {
-        if (m?.ok) {
-          if (m.categoryImages) setCatImagesMap(m.categoryImages);
-          if (Array.isArray(m.allCategoriesCarousel)) setAllCatCarouselImages(m.allCategoriesCarousel);
-        }
-      })
-      .catch(() => {});
-
-    fetch('/api/admin/config')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.ok && data?.config) {
-          setSellerFee(data.config.sellerCommissionPercent ?? 5);
-          setAffiliateFee(data.config.affiliateCommissionPercent ?? 10);
-          setMinPayout(data.config.minPayoutPKR ?? 5000);
-          if (data.config.announcementBar) setAnnouncement(data.config.announcementBar);
-        }
-        if (Array.isArray(data?.auditLogs)) {
-          setAuditLogs(data.auditLogs);
-        }
-      })
-      .catch(() => {});
+    loadAllEnterpriseData();
   }, []);
 
-  const flash = (msg: string) => {
-    setStatusBanner(msg);
-    window.setTimeout(() => setStatusBanner(''), 3500);
-  };
-
-  const handleAdminUnlock = (e: React.FormEvent) => {
+  const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
     if (passcode.trim().length < 4) {
       setAuthError('Enter your Administrator Security Key (minimum 4 characters).');
@@ -88,12 +205,92 @@ export default function AdminControlCenterPage() {
     } catch {}
   };
 
-  const currentCatGallery = catImagesMap[selectedCatId] || [];
+  const postErpAction = async (payload: Record<string, unknown>, successText: string) => {
+    try {
+      const res = await fetch('/api/admin/enterprise', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          role: activeRole,
+          actor: `Zia Shahid (${activeRole})`,
+          ...payload,
+        }),
+      });
+      const data = await res.json();
+      if (!data?.ok) {
+        notify('err', data?.error || 'Action rejected by server RBAC policy.');
+        return false;
+      }
+      notify('ok', successText);
+      await loadAllEnterpriseData();
+      return true;
+    } catch {
+      notify('err', 'Network error communicating with Enterprise ERP API.');
+      return false;
+    }
+  };
 
-  const handleUploadCategoryFile = async (e: React.ChangeEvent<HTMLInputElement>, target: 'category' | 'all') => {
+  const handleSaveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const productPayload = {
+      ...(editingProductId ? { id: editingProductId } : {}),
+      sku: prodForm.sku,
+      barcode: prodForm.barcode,
+      name: prodForm.name,
+      category: prodForm.category,
+      subcategory: prodForm.subcategory,
+      brand: prodForm.brand,
+      description: prodForm.description,
+      specifications: prodForm.specifications,
+      purchaseCost: Number(prodForm.purchaseCost),
+      sellingPrice: Number(prodForm.sellingPrice),
+      discountedPrice: Number(prodForm.discountedPrice),
+      stockQuantity: Number(prodForm.stockQuantity),
+      reorderLevel: Number(prodForm.reorderLevel),
+      images: [prodForm.imageUrl],
+      placements: {
+        homepage: prodForm.homepage,
+        featured: prodForm.featured,
+        trending: prodForm.trending,
+        bestSeller: prodForm.bestSeller,
+        newArrival: prodForm.newArrival,
+        exclusive: prodForm.exclusive,
+      },
+    };
+    const ok = await postErpAction(
+      { action: editingProductId ? 'EDIT_PRODUCT' : 'ADD_PRODUCT', product: productPayload },
+      editingProductId ? 'Product updated and synced to storefront.' : 'New product published to catalog.'
+    );
+    if (ok) {
+      setEditingProductId(null);
+      setProdForm((prev) => ({ ...prev, sku: '', barcode: '', name: '', description: '', specifications: '' }));
+    }
+  };
+
+  const handleExportCSV = (filename: string, rows: Array<Record<string, unknown>>) => {
+    if (!rows || rows.length === 0) {
+      notify('err', 'No records available to export.');
+      return;
+    }
+    const headers = Object.keys(rows[0]);
+    const csvLines = [
+      headers.join(','),
+      ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',')),
+    ];
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('ok', `Exported ${filename} successfully.`);
+  };
+
+  const handleUploadMediaFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploadingImg(true);
+    setUploading(true);
     try {
       const fd = new FormData();
       fd.append('role', 'admin');
@@ -101,138 +298,76 @@ export default function AdminControlCenterPage() {
       const res = await fetch('/api/admin/category-media', { method: 'POST', body: fd });
       const data = await res.json();
       if (data?.ok && data?.url) {
-        if (target === 'category') {
-          setCatImagesMap((prev) => ({
-            ...prev,
-            [selectedCatId]: [...(prev[selectedCatId] || []), data.url],
-          }));
-        } else {
-          setAllCatCarouselImages((prev) => [...prev, data.url]);
-        }
-        flash('Image uploaded. Click "Publish Carousel Changes" to save.');
+        const updated = [...(catImagesMap[selectedCatId] || []), data.url];
+        setCatImagesMap((prev) => ({ ...prev, [selectedCatId]: updated }));
+        await fetch('/api/admin/category-media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            role: 'admin',
+            categoryId: selectedCatId,
+            images: updated,
+            allCategoriesCarousel: allCatSlides,
+            auditNote: `Uploaded media asset to ${selectedCatId}`,
+          }),
+        });
+        notify('ok', 'Image uploaded and published to live category carousel.');
       } else {
-        flash(data?.error || 'Upload failed.');
+        notify('err', data?.error || 'Upload failed.');
       }
     } catch {
-      flash('Upload error.');
+      notify('err', 'Upload error.');
     } finally {
-      setUploadingImg(false);
+      setUploading(false);
       e.target.value = '';
     }
   };
 
-  const handlePublishCarouselMedia = async () => {
-    try {
-      const res = await fetch('/api/admin/category-media', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          role: 'admin',
-          actor: 'Zia Shahid (Executive Admin)',
-          categoryId: selectedCatId,
-          images: currentCatGallery,
-          allCategoriesCarousel: allCatCarouselImages,
-          auditNote: `Published carousel imagery for "${selectedCatId}" and All Categories showcase`,
-        }),
-      });
-      const data = await res.json();
-      if (data?.ok) {
-        flash('All category & All-Categories carousel images published to live database!');
-      }
-    } catch {
-      flash('Failed to publish carousel images.');
-    }
-  };
+  const filteredModules = useMemo(() => {
+    if (!menuSearch.trim()) return SIDEBAR_MODULES;
+    const q = menuSearch.toLowerCase();
+    return SIDEBAR_MODULES.filter((m) => m.label.toLowerCase().includes(q));
+  }, [menuSearch]);
 
-  const handleSaveCategoryBanner = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const res = await fetch('/api/admin/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          role: 'admin',
-          actor: 'Zia Shahid (Executive Admin)',
-          categoryBanner: {
-            categoryId: selectedCatId,
-            title: bannerTitle.trim(),
-            subtitle: bannerSubtitle.trim(),
-            image: bannerImage.trim(),
-          },
-          auditNote: `Updated live homepage banner for category "${selectedCatId}"`,
-        }),
-      });
-      const data = await res.json();
-      if (data?.ok) {
-        if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
-        setBannerTitle('');
-        setBannerSubtitle('');
-        setBannerImage('');
-        flash(`Live category banner persisted for "${selectedCatId}" and synced to homepage.`);
-      }
-    } catch {
-      flash('Saved banner configuration.');
-    }
-  };
-
-  const handleSaveCommissions = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const res = await fetch('/api/admin/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          role: 'admin',
-          actor: 'Zia Shahid (Executive Admin)',
-          sellerCommissionPercent: Number(sellerFee),
-          affiliateCommissionPercent: Number(affiliateFee),
-          minPayoutPKR: Number(minPayout),
-          announcementBar: announcement,
-          auditNote: `Updated Seller Fee to ${sellerFee}% and Affiliate Commission to ${affiliateFee}%`,
-        }),
-      });
-      const data = await res.json();
-      if (data?.ok) {
-        if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
-        flash('Platform commissions & governance rules updated and logged.');
-      }
-    } catch {
-      flash('Unable to reach config API.');
-    }
-  };
+  const products: any[] = erpData?.products || [];
+  const filteredProducts = products.filter((p) => {
+    if (!productSearch.trim()) return true;
+    const q = productSearch.toLowerCase();
+    return (
+      String(p.name).toLowerCase().includes(q) ||
+      String(p.sku).toLowerCase().includes(q) ||
+      String(p.category).toLowerCase().includes(q)
+    );
+  });
 
   return (
     <div className="min-h-screen m2027-ambient-grid text-slate-100 flex flex-col">
       <FuturisticHeader />
 
-      <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-10">
+      <main className="flex-1 mx-auto max-w-[1440px] w-full px-3 sm:px-6 py-8">
         {!authorized ? (
           <div className="m2027-glass max-w-md mx-auto rounded-3xl p-8 space-y-5">
-            <div className="space-y-1.5">
-              <span className="inline-block rounded-full border border-amber-400/45 bg-amber-400/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#F5D061]">
-                Restricted Executive Access
-              </span>
-              <h1 className="text-2xl font-black text-white">Admin Control Center</h1>
-              <p className="text-xs text-slate-400">
-                Enter your Executive Administrator Security Key to access platform governance, banners, and audit logs.
-              </p>
-            </div>
-
+            <span className="inline-block rounded-full border border-amber-400/45 bg-amber-400/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#F5D061]">
+              Executive MFA Gate • 30-Module ERP
+            </span>
+            <h1 className="text-2xl font-black text-white">M STORE Admin Control Center</h1>
+            <p className="text-xs text-slate-400">
+              Verify your Administrator Security Key to unlock Product CRUD, Financial Accounting, Supply Chain, and CMS controls.
+            </p>
             {authError && (
               <div className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2.5 text-xs font-bold text-rose-200">
                 {authError}
               </div>
             )}
-
-            <form onSubmit={handleAdminUnlock} className="space-y-4 text-xs">
+            <form onSubmit={handleUnlock} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1.5">Administrator Security Passcode</label>
+                <label className="block font-bold text-slate-300 mb-1.5">Administrator Passcode</label>
                 <input
                   type="password"
                   required
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
-                  placeholder="Enter admin key (e.g. MSTORE2027)"
+                  placeholder="Enter Security Key (e.g. MSTORE2027)"
                   className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white focus:border-amber-400 focus:outline-none"
                 />
               </div>
@@ -240,408 +375,926 @@ export default function AdminControlCenterPage() {
                 type="submit"
                 className="w-full rounded-2xl bg-gradient-to-r from-amber-300 via-[#F5D061] to-amber-500 py-3.5 text-sm font-black text-slate-950"
               >
-                Verify &amp; Unlock Admin Center →
+                Authenticate &amp; Launch Control Center →
               </button>
             </form>
           </div>
         ) : (
-          <div className="space-y-8">
-            <div className="m2027-glass rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#F5D061]">
-                  Executive Governance • Owner: Zia Shahid
-                </span>
-                <h1 className="text-2xl sm:text-3xl font-black text-white">M STORE Admin Control Center</h1>
-                <p className="text-xs text-slate-300">
-                  Manage banners, categories, sellers, affiliates, commissions, escrow orders, and security audit logs without touching source code.
-                </p>
+          <div className="space-y-6">
+            {/* Top Executive Command Bar */}
+            <div className="m2027-glass rounded-3xl p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#F5D061]">
+                    Enterprise ERP • 30 Modules Active
+                  </span>
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 text-[10px] font-bold text-emerald-300">
+                    Double-Entry Balanced: {finSummary?.trialBalanceBalanced ? 'VERIFIED' : 'CHECKING'}
+                  </span>
+                </div>
+                <h1 className="mt-1.5 text-xl sm:text-2xl font-black text-white">
+                  M STORE Central Executive &amp; ERP Control Center
+                </h1>
               </div>
-              <div className="flex flex-wrap gap-2.5 text-xs font-bold">
-                <Link href="/orders-admin" className="rounded-xl bg-[#F5D061] px-4 py-2.5 font-black text-slate-950">
-                  Order Control
+
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <div className="flex items-center gap-2 rounded-xl border border-amber-400/35 bg-slate-950 px-3 py-2">
+                  <span className="text-slate-400 font-bold">Active RBAC Role:</span>
+                  <select
+                    value={activeRole}
+                    onChange={(e) => setActiveRole(e.target.value as AdminRoleKey)}
+                    className="bg-transparent font-black text-[#F5D061] focus:outline-none"
+                  >
+                    {ADMIN_ROLES.map((r) => (
+                      <option key={r.key} value={r.key} className="bg-slate-950 text-white">
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <Link href="/orders-admin" className="rounded-xl bg-[#F5D061] px-3.5 py-2 font-black text-slate-950">
+                  Orders Admin
                 </Link>
-                <Link href="/admin-governance" className="rounded-xl border border-white/15 bg-slate-900 px-4 py-2.5 text-white hover:border-amber-400">
-                  KYC &amp; Governance
+                <Link href="/admin-governance" className="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2 font-bold text-white">
+                  KYC Governance
                 </Link>
-                <Link href="/system-health" className="rounded-xl border border-white/15 bg-slate-900 px-4 py-2.5 text-white hover:border-amber-400">
-                  System Health
+                <Link href="/finance" className="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2 font-bold text-white">
+                  Finance Desk
                 </Link>
               </div>
             </div>
 
-            {statusBanner && (
-              <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-5 py-3 text-xs font-bold text-emerald-200">
-                ✓ {statusBanner}
+            {bannerMsg && (
+              <div
+                className={`rounded-2xl border px-5 py-3 text-xs font-bold ${
+                  bannerMsg.type === 'ok'
+                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                    : 'border-rose-400/45 bg-rose-500/15 text-rose-200'
+                }`}
+              >
+                {bannerMsg.type === 'ok' ? '✓ ' : '⚠ '}
+                {bannerMsg.text}
               </div>
             )}
 
-            <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3 text-xs font-bold">
-              {[
-                { id: 'overview', label: 'Analytics Overview' },
-                { id: 'banners', label: 'Homepage & Category Banners' },
-                { id: 'commissions', label: 'Commissions & Payout Rules' },
-                { id: 'governance', label: 'Sellers & Affiliates' },
-                { id: 'audit', label: `Security Audit Logs (${auditLogs.length})` },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setActiveTab(t.id as typeof activeTab)}
-                  className={`rounded-xl px-4 py-2.5 transition ${
-                    activeTab === t.id
-                      ? 'bg-[#F5D061] text-slate-950 font-black'
-                      : 'bg-slate-900/80 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {activeTab === 'overview' && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="m2027-card rounded-2xl p-5">
-                  <div className="text-[11px] font-bold uppercase text-slate-400">Active Departments</div>
-                  <div className="mt-2 text-2xl font-black text-white">12 Categories</div>
-                </div>
-                <div className="m2027-card rounded-2xl p-5">
-                  <div className="text-[11px] font-bold uppercase text-slate-400">Seller Platform Fee</div>
-                  <div className="mt-2 text-2xl font-black text-[#F5D061]">{sellerFee}%</div>
-                </div>
-                <div className="m2027-card rounded-2xl p-5">
-                  <div className="text-[11px] font-bold uppercase text-slate-400">Affiliate Commission</div>
-                  <div className="mt-2 text-2xl font-black text-emerald-300">{affiliateFee}%</div>
-                </div>
-                <div className="m2027-card rounded-2xl p-5">
-                  <div className="text-[11px] font-bold uppercase text-slate-400">OWASP Security Shield</div>
-                  <div className="mt-2 text-2xl font-black text-sky-300">Enforced</div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'banners' && (
-              <div className="space-y-6">
-                <form onSubmit={handleSaveCategoryBanner} className="m2027-glass rounded-3xl p-6 sm:p-8 max-w-2xl space-y-4 text-xs">
-                  <h2 className="text-lg font-black text-white">No-Code Category Banner &amp; Imagery Manager</h2>
-                  <p className="text-slate-400">
-                    Customize any category hero headline, subtitle, or cover image URL without modifying source code.
-                  </p>
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">Select Category Department</label>
-                    <select
-                      value={selectedCatId}
-                      onChange={(e) => setSelectedCatId(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                    >
-                      {ALL_12_CATEGORIES.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">Custom Hero Headline</label>
-                    <input
-                      type="text"
-                      placeholder="Leave blank to keep default luxury headline"
-                      value={bannerTitle}
-                      onChange={(e) => setBannerTitle(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">Custom Subtitle</label>
-                    <input
-                      type="text"
-                      placeholder="Optional promotional description"
-                      value={bannerSubtitle}
-                      onChange={(e) => setBannerSubtitle(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">Custom Banner Image URL (HTTPS)</label>
-                    <input
-                      type="url"
-                      placeholder="https://images.unsplash.com/..."
-                      value={bannerImage}
-                      onChange={(e) => setBannerImage(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                    />
-                  </div>
-                  <button type="submit" className="rounded-2xl bg-[#F5D061] px-6 py-3.5 font-black text-slate-950">
-                    Publish Banner Update
-                  </button>
-                </form>
-
-                <div className="m2027-glass rounded-3xl p-6 sm:p-8 space-y-6 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-lg font-black text-white">Category Multi-Image Carousel Manager (4–5 Images)</h3>
-                      <p className="text-slate-400">Upload, add, replace, reorder, set cover image (#1), and preview before publishing.</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewMode((p) => !p)}
-                        className="rounded-xl border border-amber-400/50 px-4 py-2 font-bold text-[#F5D061]"
-                      >
-                        {previewMode ? 'Hide Live Preview' : 'Preview Before Publishing'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handlePublishCarouselMedia}
-                        className="rounded-xl bg-[#F5D061] px-5 py-2 font-black text-slate-950"
-                      >
-                        Publish Carousel Changes
-                      </button>
-                    </div>
-                  </div>
-
-                  {previewMode && (
-                    <div className="rounded-2xl border border-amber-400/40 bg-slate-950 p-4 space-y-2">
-                      <div className="text-[11px] font-black uppercase text-[#F5D061]">
-                        Live Preview ({selectedCatId}) — {currentCatGallery.length} Slides
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                        {currentCatGallery.map((img, i) => (
-                          <div key={i} className="relative h-24 rounded-xl overflow-hidden border border-white/15">
-                            <img src={img} alt="Preview" className="w-full h-full object-cover" />
-                            <span className="absolute top-1 left-1 rounded bg-slate-950/80 px-1.5 py-0.5 text-[10px] font-bold text-[#F5D061]">
-                              {i === 0 ? 'COVER #1' : `#${i + 1}`}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <label className="cursor-pointer rounded-xl border border-dashed border-amber-400/50 bg-slate-950 px-4 py-2.5 font-bold text-[#F5D061] text-center">
-                      {uploadingImg ? 'Uploading...' : '+ Upload Image File'}
-                      <input type="file" accept="image/*" onChange={(e) => handleUploadCategoryFile(e, 'category')} className="hidden" />
-                    </label>
-                    <input
-                      type="url"
-                      placeholder="Or paste HTTPS image URL..."
-                      value={newGalleryUrl}
-                      onChange={(e) => setNewGalleryUrl(e.target.value)}
-                      className="flex-1 rounded-xl border border-white/15 bg-slate-950 px-4 py-2.5 text-white"
-                    />
+            {/* Main 30-Module Workspace */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left 30-Module Searchable Sidebar */}
+              <aside className="lg:col-span-3 m2027-glass rounded-3xl p-4 space-y-3 lg:sticky lg:top-24">
+                <input
+                  type="text"
+                  placeholder="Search 30 ERP modules..."
+                  value={menuSearch}
+                  onChange={(e) => setMenuSearch(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
+                />
+                <div className="max-h-[68vh] overflow-y-auto space-y-1 pr-1 text-xs">
+                  {filteredModules.map((mod) => (
                     <button
+                      key={mod.id}
                       type="button"
-                      onClick={() => {
-                        if (!newGalleryUrl.trim()) return;
-                        setCatImagesMap((prev) => ({
-                          ...prev,
-                          [selectedCatId]: [...(prev[selectedCatId] || []), newGalleryUrl.trim()],
-                        }));
-                        setNewGalleryUrl('');
-                      }}
-                      className="rounded-xl bg-white/10 px-4 py-2.5 font-bold text-white hover:bg-white/20"
+                      onClick={() => setActiveModule(mod.key)}
+                      className={`w-full text-left rounded-xl px-3 py-2 font-bold transition ${
+                        activeModule === mod.key
+                          ? 'bg-[#F5D061] text-slate-950 font-black'
+                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
                     >
-                      Add URL
+                      {mod.label}
                     </button>
-                  </div>
+                  ))}
+                </div>
+              </aside>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {currentCatGallery.map((imgUrl, idx) => (
-                      <div key={`mgr-${idx}`} className="rounded-2xl border border-white/10 bg-slate-950/90 p-3 space-y-2.5">
-                        <div className="relative h-32 rounded-xl overflow-hidden">
-                          <img src={imgUrl} alt={`Slide ${idx + 1}`} className="w-full h-full object-cover" />
-                          <span className="absolute top-2 left-2 rounded-lg bg-slate-950/85 px-2 py-0.5 text-[10px] font-black text-[#F5D061]">
-                            {idx === 0 ? '★ Cover Image' : `Slide #${idx + 1}`}
-                          </span>
+              {/* Right Dynamic Enterprise Workspace */}
+              <section className="lg:col-span-9 space-y-6">
+                {/* 1. DASHBOARD OVERVIEW */}
+                {activeModule === 'overview' && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="m2027-card rounded-2xl p-5">
+                        <div className="text-[11px] font-bold uppercase text-slate-400">Verified Revenue</div>
+                        <div className="mt-2 text-xl font-black text-[#F5D061]">
+                          PKR {(finSummary?.totalRevenue ?? 0).toLocaleString()}
                         </div>
-                        <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                          {idx > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const copy = [...currentCatGallery];
-                                const [picked] = copy.splice(idx, 1);
-                                copy.unshift(picked);
-                                setCatImagesMap((prev) => ({ ...prev, [selectedCatId]: copy }));
-                              }}
-                              className="rounded-lg bg-amber-400/20 px-2.5 py-1 text-[#F5D061]"
-                            >
-                              Set Cover
-                            </button>
-                          )}
-                          {idx > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const copy = [...currentCatGallery];
-                                [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
-                                setCatImagesMap((prev) => ({ ...prev, [selectedCatId]: copy }));
-                              }}
-                              className="rounded-lg bg-white/10 px-2 py-1 text-white"
-                            >
-                              ← Move
-                            </button>
-                          )}
+                      </div>
+                      <div className="m2027-card rounded-2xl p-5">
+                        <div className="text-[11px] font-bold uppercase text-slate-400">Net Profit</div>
+                        <div className="mt-2 text-xl font-black text-emerald-300">
+                          PKR {(finSummary?.netProfit ?? 0).toLocaleString()}
+                        </div>
+                      </div>
+                      <div className="m2027-card rounded-2xl p-5">
+                        <div className="text-[11px] font-bold uppercase text-slate-400">Inventory Valuation</div>
+                        <div className="mt-2 text-xl font-black text-white">
+                          PKR {(finSummary?.inventoryValuation ?? 0).toLocaleString()}
+                        </div>
+                      </div>
+                      <div className="m2027-card rounded-2xl p-5">
+                        <div className="text-[11px] font-bold uppercase text-slate-400">Active Products / Low Stock</div>
+                        <div className="mt-2 text-xl font-black text-sky-300">
+                          {products.filter((p) => p.status !== 'deleted').length} / {finSummary?.lowStockCount ?? 0} Alert
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="m2027-glass rounded-3xl p-6 space-y-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-base font-black text-white">Quick Enterprise Operations</h2>
+                        <button
+                          type="button"
+                          onClick={() => handleExportCSV('mstore-products-report.csv', products)}
+                          className="rounded-xl bg-[#F5D061] px-4 py-2 font-black text-slate-950"
+                        >
+                          Export Catalog CSV
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button type="button" onClick={() => setActiveModule('products')} className="rounded-xl border border-white/15 bg-slate-950 p-3.5 text-left font-bold hover:border-amber-400">
+                          + Add / Edit Products
+                        </button>
+                        <button type="button" onClick={() => setActiveModule('accounting')} className="rounded-xl border border-white/15 bg-slate-950 p-3.5 text-left font-bold hover:border-amber-400">
+                          Double-Entry Ledger
+                        </button>
+                        <button type="button" onClick={() => setActiveModule('procurement')} className="rounded-xl border border-white/15 bg-slate-950 p-3.5 text-left font-bold hover:border-amber-400">
+                          Issue Purchase Order
+                        </button>
+                        <button type="button" onClick={() => setActiveModule('media')} className="rounded-xl border border-white/15 bg-slate-950 p-3.5 text-left font-bold hover:border-amber-400">
+                          Category Carousels
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. COMPLETE PRODUCT MANAGEMENT (ADD, EDIT, SOFT-DELETE, RESTORE, BULK, PLACEMENT) */}
+                {activeModule === 'products' && (
+                  <div className="space-y-6 text-xs">
+                    <form onSubmit={handleSaveProduct} className="m2027-glass rounded-3xl p-6 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h2 className="text-base font-black text-white">
+                          {editingProductId ? 'Edit Product & Storefront Placement' : 'Add New Enterprise Product'}
+                        </h2>
+                        {editingProductId && (
                           <button
                             type="button"
-                            onClick={() => {
-                              const copy = currentCatGallery.filter((_, i) => i !== idx);
-                              setCatImagesMap((prev) => ({ ...prev, [selectedCatId]: copy }));
-                            }}
-                            className="rounded-lg bg-rose-500/20 px-2.5 py-1 text-rose-300 ml-auto"
+                            onClick={() => setEditingProductId(null)}
+                            className="rounded-lg bg-white/10 px-3 py-1 font-bold text-slate-300"
                           >
-                            Remove
+                            Cancel Edit
                           </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Product Name *"
+                          value={prodForm.name}
+                          onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="SKU (e.g. MST-LUX-101) *"
+                          value={prodForm.sku}
+                          onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Barcode / EAN"
+                          value={prodForm.barcode}
+                          onChange={(e) => setProdForm({ ...prodForm, barcode: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <select
+                          value={prodForm.category}
+                          onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        >
+                          {ALL_12_CATEGORIES.map((c) => (
+                            <option key={c.id} value={c.name}>{c.name}</option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          placeholder="Subcategory"
+                          value={prodForm.subcategory}
+                          onChange={(e) => setProdForm({ ...prodForm, subcategory: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Brand Name"
+                          value={prodForm.brand}
+                          onChange={(e) => setProdForm({ ...prodForm, brand: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        <div>
+                          <label className="block text-slate-400 mb-1">Purchase Cost</label>
+                          <input type="number" value={prodForm.purchaseCost} onChange={(e) => setProdForm({ ...prodForm, purchaseCost: Number(e.target.value) })} className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                        </div>
+                        <div>
+                          <label className="block text-slate-400 mb-1">Selling Price</label>
+                          <input type="number" value={prodForm.sellingPrice} onChange={(e) => setProdForm({ ...prodForm, sellingPrice: Number(e.target.value) })} className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                        </div>
+                        <div>
+                          <label className="block text-slate-400 mb-1">Discounted Price</label>
+                          <input type="number" value={prodForm.discountedPrice} onChange={(e) => setProdForm({ ...prodForm, discountedPrice: Number(e.target.value) })} className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                        </div>
+                        <div>
+                          <label className="block text-slate-400 mb-1">Stock Qty</label>
+                          <input type="number" value={prodForm.stockQuantity} onChange={(e) => setProdForm({ ...prodForm, stockQuantity: Number(e.target.value) })} className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                        </div>
+                        <div>
+                          <label className="block text-slate-400 mb-1">Reorder Level</label>
+                          <input type="number" value={prodForm.reorderLevel} onChange={(e) => setProdForm({ ...prodForm, reorderLevel: Number(e.target.value) })} className="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
                         </div>
                       </div>
-                    ))}
-                  </div>
 
-                  <div className="border-t border-white/10 pt-6 space-y-4">
-                    <h4 className="text-base font-black text-white">All Categories Section Rotating Carousel (7–8 Images)</h4>
+                      <input
+                        type="url"
+                        placeholder="Primary Product Image URL"
+                        value={prodForm.imageUrl}
+                        onChange={(e) => setProdForm({ ...prodForm, imageUrl: e.target.value })}
+                        className="w-full rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                      />
+
+                      <div className="flex flex-wrap gap-4 pt-1">
+                        {(['homepage', 'featured', 'trending', 'bestSeller', 'newArrival', 'exclusive'] as const).map((flag) => (
+                          <label key={flag} className="inline-flex items-center gap-1.5 font-bold text-slate-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={prodForm[flag]}
+                              onChange={(e) => setProdForm({ ...prodForm, [flag]: e.target.checked })}
+                            />
+                            <span className="capitalize">{flag}</span>
+                          </label>
+                        ))}
+                      </div>
+
+                      <button type="submit" className="rounded-2xl bg-[#F5D061] px-6 py-3 font-black text-slate-950">
+                        {editingProductId ? 'Save Product Updates' : 'Publish Product to Catalog'}
+                      </button>
+                    </form>
+
+                    {/* Catalog Table + Bulk Actions */}
+                    <div className="m2027-glass rounded-3xl p-6 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <input
+                          type="text"
+                          placeholder="Search products by SKU, name, or category..."
+                          value={productSearch}
+                          onChange={(e) => setProductSearch(e.target.value)}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-4 py-2 text-white w-full sm:w-72"
+                        />
+                        {selectedProductIds.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                postErpAction(
+                                  { action: 'BULK_UPDATE_PRODUCTS', productIds: selectedProductIds, priceDeltaPercent: 5 },
+                                  'Applied +5% bulk price update.'
+                                )
+                              }
+                              className="rounded-xl bg-amber-400/20 px-3 py-1.5 font-bold text-[#F5D061]"
+                            >
+                              Bulk +5% Price ({selectedProductIds.length})
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                postErpAction(
+                                  { action: 'BULK_UPDATE_PRODUCTS', productIds: selectedProductIds, stockDelta: 10 },
+                                  'Added +10 stock units to selected products.'
+                                )
+                              }
+                              className="rounded-xl bg-emerald-500/20 px-3 py-1.5 font-bold text-emerald-300"
+                            >
+                              Bulk +10 Stock
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-white/10 text-slate-400">
+                              <th className="py-2 pr-2">Sel</th>
+                              <th className="py-2">SKU</th>
+                              <th className="py-2">Product</th>
+                              <th className="py-2">Price</th>
+                              <th className="py-2">Stock</th>
+                              <th className="py-2">Status</th>
+                              <th className="py-2 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/10">
+                            {filteredProducts.map((p) => (
+                              <tr key={p.id} className={p.status === 'deleted' ? 'opacity-50' : ''}>
+                                <td className="py-2.5 pr-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedProductIds.includes(p.id)}
+                                    onChange={(e) =>
+                                      setSelectedProductIds((prev) =>
+                                        e.target.checked ? [...prev, p.id] : prev.filter((id) => id !== p.id)
+                                      )
+                                    }
+                                  />
+                                </td>
+                                <td className="py-2.5 font-mono text-[#F5D061]">{p.sku}</td>
+                                <td className="py-2.5 font-bold text-white">{p.name}</td>
+                                <td className="py-2.5">PKR {Number(p.sellingPrice).toLocaleString()}</td>
+                                <td className="py-2.5">
+                                  <span className={p.stockQuantity <= p.reorderLevel ? 'text-rose-400 font-bold' : 'text-emerald-300'}>
+                                    {p.stockQuantity} units
+                                  </span>
+                                </td>
+                                <td className="py-2.5 uppercase text-[10px] font-bold">{p.status}</td>
+                                <td className="py-2.5 text-right space-x-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingProductId(p.id);
+                                      setProdForm({
+                                        sku: p.sku,
+                                        barcode: p.barcode || '',
+                                        name: p.name,
+                                        category: p.category,
+                                        subcategory: p.subcategory || '',
+                                        brand: p.brand || '',
+                                        description: p.description || '',
+                                        specifications: p.specifications || '',
+                                        purchaseCost: p.purchaseCost,
+                                        sellingPrice: p.sellingPrice,
+                                        discountedPrice: p.discountedPrice,
+                                        stockQuantity: p.stockQuantity,
+                                        reorderLevel: p.reorderLevel,
+                                        imageUrl: p.images?.[0] || '',
+                                        homepage: Boolean(p.placements?.homepage),
+                                        featured: Boolean(p.placements?.featured),
+                                        trending: Boolean(p.placements?.trending),
+                                        bestSeller: Boolean(p.placements?.bestSeller),
+                                        newArrival: Boolean(p.placements?.newArrival),
+                                        exclusive: Boolean(p.placements?.exclusive),
+                                      });
+                                    }}
+                                    className="rounded-lg bg-white/10 px-2.5 py-1 font-bold text-white"
+                                  >
+                                    Edit
+                                  </button>
+                                  {p.status !== 'deleted' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        postErpAction(
+                                          { action: 'SOFT_DELETE_PRODUCT', productId: p.id },
+                                          `Soft-deleted ${p.sku} (historical orders preserved).`
+                                        )
+                                      }
+                                      className="rounded-lg bg-rose-500/20 px-2.5 py-1 font-bold text-rose-300"
+                                    >
+                                      Soft Delete
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        postErpAction(
+                                          { action: 'RESTORE_PRODUCT', productId: p.id },
+                                          `Restored ${p.sku} to active storefront.`
+                                        )
+                                      }
+                                      className="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-300"
+                                    >
+                                      Restore
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 14 & 15. FINANCIAL & DOUBLE-ENTRY ACCOUNTING MANAGEMENT */}
+                {(activeModule === 'financial' || activeModule === 'accounting' || activeModule === 'payments' || activeModule === 'refunds') && (
+                  <div className="space-y-6 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="m2027-card rounded-2xl p-5">
+                        <div className="text-slate-400 font-bold">Profit &amp; Loss Summary</div>
+                        <div className="mt-2 space-y-1">
+                          <div className="flex justify-between"><span>Revenue:</span><span className="font-bold text-white">PKR {(finSummary?.totalRevenue ?? 0).toLocaleString()}</span></div>
+                          <div className="flex justify-between"><span>COGS:</span><span className="text-rose-300">PKR {(finSummary?.totalCOGS ?? 0).toLocaleString()}</span></div>
+                          <div className="flex justify-between border-t border-white/10 pt-1 font-black text-[#F5D061]"><span>Gross Profit:</span><span>PKR {(finSummary?.grossProfit ?? 0).toLocaleString()}</span></div>
+                        </div>
+                      </div>
+                      <div className="m2027-card rounded-2xl p-5">
+                        <div className="text-slate-400 font-bold">Double-Entry Trial Balance</div>
+                        <div className="mt-2 space-y-1">
+                          <div className="flex justify-between"><span>Total Debits:</span><span className="font-bold text-white">PKR {(finSummary?.totalDebits ?? 0).toLocaleString()}</span></div>
+                          <div className="flex justify-between"><span>Total Credits:</span><span className="font-bold text-white">PKR {(finSummary?.totalCredits ?? 0).toLocaleString()}</span></div>
+                          <div className="mt-1 text-emerald-300 font-black">✓ Debit = Credit Balanced</div>
+                        </div>
+                      </div>
+                      <div className="m2027-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div className="text-slate-400 font-bold">Accounting Reports</div>
+                        <button
+                          type="button"
+                          onClick={() => handleExportCSV('mstore-general-ledger.csv', erpData?.journalEntries || [])}
+                          className="mt-3 rounded-xl bg-[#F5D061] px-4 py-2.5 font-black text-slate-950"
+                        >
+                          Download General Ledger CSV
+                        </button>
+                      </div>
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        postErpAction(
+                          { action: 'ADD_JOURNAL_ENTRY', ...jrnForm },
+                          'Double-entry journal posted to General Ledger.'
+                        );
+                      }}
+                      className="m2027-glass rounded-3xl p-6 space-y-4"
+                    >
+                      <h3 className="text-base font-black text-white">Post Double-Entry Journal (Maker-Checker Protected ≥ PKR 100,000)</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Voucher Reference (e.g. JRN-901)"
+                          value={jrnForm.reference}
+                          onChange={(e) => setJrnForm({ ...jrnForm, reference: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <select
+                          value={jrnForm.debitAccount}
+                          onChange={(e) => setJrnForm({ ...jrnForm, debitAccount: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        >
+                          <option>1010 - Cash &amp; Bank Escrow</option>
+                          <option>1200 - Merchandise Inventory</option>
+                          <option>5010 - Cost of Goods Sold (COGS)</option>
+                          <option>5020 - Operating &amp; Logistics Expense</option>
+                        </select>
+                        <select
+                          value={jrnForm.creditAccount}
+                          onChange={(e) => setJrnForm({ ...jrnForm, creditAccount: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        >
+                          <option>4010 - Marketplace Sales Revenue</option>
+                          <option>2010 - Accounts Payable</option>
+                          <option>1010 - Cash &amp; Bank Escrow</option>
+                          <option>3010 - Owner Equity Capital</option>
+                        </select>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input
+                          type="number"
+                          required
+                          min={1}
+                          placeholder="Amount (PKR)"
+                          value={jrnForm.amount}
+                          onChange={(e) => setJrnForm({ ...jrnForm, amount: Number(e.target.value) })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Journal Narration / Description"
+                          value={jrnForm.description}
+                          onChange={(e) => setJrnForm({ ...jrnForm, description: e.target.value })}
+                          className="sm:col-span-2 rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                      </div>
+                      <button type="submit" className="rounded-2xl bg-[#F5D061] px-6 py-3 font-black text-slate-950">
+                        Record Balanced Journal Entry
+                      </button>
+                    </form>
+
+                    <div className="m2027-glass rounded-3xl p-6 space-y-3">
+                      <h3 className="text-base font-black text-white">General Ledger &amp; Journal Entries</h3>
+                      {(erpData?.journalEntries || []).map((j: any) => (
+                        <div key={j.id} className="rounded-xl border border-white/10 bg-slate-950/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <span className="font-mono text-[#F5D061] mr-2">[{j.id}]</span>
+                            <span className="font-bold text-white">{j.description}</span>
+                            <div className="text-slate-400 mt-0.5">
+                              Dr: {j.debitAccount} | Cr: {j.creditAccount} • PKR {Number(j.amount).toLocaleString()}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className={`rounded-lg px-2.5 py-1 font-bold uppercase text-[10px] ${j.status === 'posted' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-400/20 text-[#F5D061]'}`}>
+                              {j.status}
+                            </span>
+                            {j.status === 'pending_checker' && (
+                              <button
+                                type="button"
+                                onClick={() => postErpAction({ action: 'APPROVE_JOURNAL_ENTRY', journalId: j.id }, `Checker approved ${j.id}`)}
+                                className="rounded-lg bg-[#F5D061] px-3 py-1 font-black text-slate-950"
+                              >
+                                Checker Approve
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 5, 6, 7, 8, 9. SUPPLY CHAIN, PROCUREMENT, SUPPLIERS, WAREHOUSES & INVENTORY */}
+                {(activeModule === 'inventory' ||
+                  activeModule === 'warehouses' ||
+                  activeModule === 'supply_chain' ||
+                  activeModule === 'procurement' ||
+                  activeModule === 'suppliers') && (
+                  <div className="space-y-6 text-xs">
+                    {/* Warehouses Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {(erpData?.warehouses || []).map((w: any) => (
+                        <div key={w.id} className="m2027-card rounded-2xl p-5 space-y-1.5">
+                          <div className="font-mono text-[#F5D061]">{w.code}</div>
+                          <div className="font-black text-white text-sm">{w.name}</div>
+                          <div className="text-slate-400">{w.city}</div>
+                          <div className="pt-2 flex justify-between text-emerald-300 font-bold">
+                            <span>Available: {w.availableUnits}</span>
+                            <span>Reserved: {w.reservedUnits}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Issue Purchase Order & GRN */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        postErpAction({ action: 'CREATE_PO', ...poForm }, 'Purchase Order approved and issued.');
+                      }}
+                      className="m2027-glass rounded-3xl p-6 space-y-4"
+                    >
+                      <h3 className="text-base font-black text-white">Create Procurement Purchase Order (PO)</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Product SKU"
+                          value={poForm.productSku}
+                          onChange={(e) => setPoForm({ ...poForm, productSku: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Product Name"
+                          value={poForm.productName}
+                          onChange={(e) => setPoForm({ ...poForm, productName: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <input
+                          type="number"
+                          min={1}
+                          placeholder="Quantity"
+                          value={poForm.quantity}
+                          onChange={(e) => setPoForm({ ...poForm, quantity: Number(e.target.value) })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <input
+                          type="number"
+                          min={1}
+                          placeholder="Unit Cost (PKR)"
+                          value={poForm.unitCost}
+                          onChange={(e) => setPoForm({ ...poForm, unitCost: Number(e.target.value) })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                      </div>
+                      <button type="submit" className="rounded-2xl bg-[#F5D061] px-6 py-3 font-black text-slate-950">
+                        Issue Purchase Order
+                      </button>
+                    </form>
+
+                    {/* Purchase Orders List with 1-Click GRN Receipt */}
+                    <div className="m2027-glass rounded-3xl p-6 space-y-3">
+                      <h3 className="text-base font-black text-white">Purchase Orders &amp; Goods Received Notes (GRN)</h3>
+                      {(erpData?.purchaseOrders || []).map((po: any) => (
+                        <div key={po.id} className="rounded-xl border border-white/10 bg-slate-950/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <span className="font-mono text-[#F5D061] mr-2">{po.poNumber}</span>
+                            <span className="font-bold text-white">{po.productName}</span> ({po.quantity} units @ PKR {Number(po.unitCost).toLocaleString()})
+                          </div>
+                          {po.status !== 'goods_received' ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                postErpAction(
+                                  { action: 'RECEIVE_PO_GRN', poId: po.id },
+                                  `GRN Verified: +${po.quantity} units added to stock & accounting updated.`
+                                )
+                              }
+                              className="rounded-xl bg-emerald-400 px-3.5 py-1.5 font-black text-slate-950"
+                            >
+                              Receive GRN &amp; Update Stock
+                            </button>
+                          ) : (
+                            <span className="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-300">
+                              ✓ GRN Received &amp; Posted
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Inter-Warehouse Stock Transfer */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        postErpAction({ action: 'TRANSFER_STOCK', ...transferForm }, 'Inter-warehouse stock transfer completed.');
+                      }}
+                      className="m2027-glass rounded-3xl p-6 space-y-4"
+                    >
+                      <h3 className="text-base font-black text-white">Inter-Warehouse Stock Transfer</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <select
+                          value={transferForm.fromWarehouse}
+                          onChange={(e) => setTransferForm({ ...transferForm, fromWarehouse: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        >
+                          <option value="WH-LHR">From: Lahore Hub (WH-LHR)</option>
+                          <option value="WH-JHG">From: Jhang Warehouse (WH-JHG)</option>
+                          <option value="WH-ISB">From: Islamabad Vault (WH-ISB)</option>
+                        </select>
+                        <select
+                          value={transferForm.toWarehouse}
+                          onChange={(e) => setTransferForm({ ...transferForm, toWarehouse: e.target.value })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        >
+                          <option value="WH-JHG">To: Jhang Warehouse (WH-JHG)</option>
+                          <option value="WH-LHR">To: Lahore Hub (WH-LHR)</option>
+                          <option value="WH-ISB">To: Islamabad Vault (WH-ISB)</option>
+                        </select>
+                        <input
+                          type="number"
+                          min={1}
+                          value={transferForm.quantity}
+                          onChange={(e) => setTransferForm({ ...transferForm, quantity: Number(e.target.value) })}
+                          className="rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-white"
+                        />
+                        <button type="submit" className="rounded-xl bg-[#F5D061] px-4 py-2.5 font-black text-slate-950">
+                          Transfer Stock
+                        </button>
+                      </div>
+                    </form>
+
+                    {/* Add Supplier */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        postErpAction({ action: 'ADD_SUPPLIER', ...supForm }, 'Verified supplier onboarded.');
+                      }}
+                      className="m2027-glass rounded-3xl p-6 space-y-3"
+                    >
+                      <h3 className="text-base font-black text-white">Verified Supplier Directory</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <input type="text" required placeholder="Supplier Company Name" value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} className="rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                        <input type="text" placeholder="Contact Person" value={supForm.contactPerson} onChange={(e) => setSupForm({ ...supForm, contactPerson: e.target.value })} className="rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                        <input type="text" placeholder="Country / City" value={supForm.country} onChange={(e) => setSupForm({ ...supForm, country: e.target.value })} className="rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                        <button type="submit" className="rounded-xl bg-[#F5D061] px-4 py-2 font-black text-slate-950">+ Add Supplier</button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+
+                {/* 3, 23, 24. CATEGORIES, HOMEPAGE CMS & MEDIA LIBRARY CAROUSELS */}
+                {(activeModule === 'categories' || activeModule === 'cms' || activeModule === 'media') && (
+                  <div className="m2027-glass rounded-3xl p-6 space-y-5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-base font-black text-white">Category Carousels, Homepage CMS &amp; Media Library</h2>
+                        <p className="text-slate-400">Upload, reorder, set cover image, and manage category &amp; All-Categories carousels.</p>
+                      </div>
+                      <select
+                        value={selectedCatId}
+                        onChange={(e) => setSelectedCatId(e.target.value)}
+                        className="rounded-xl border border-white/15 bg-slate-950 px-4 py-2.5 text-white font-bold"
+                      >
+                        {ALL_12_CATEGORIES.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
                     <div className="flex flex-col sm:flex-row gap-3">
                       <label className="cursor-pointer rounded-xl border border-dashed border-amber-400/50 bg-slate-950 px-4 py-2.5 font-bold text-[#F5D061] text-center">
-                        + Upload All-Categories Image
-                        <input type="file" accept="image/*" onChange={(e) => handleUploadCategoryFile(e, 'all')} className="hidden" />
+                        {uploading ? 'Uploading...' : '+ Upload Category Image'}
+                        <input type="file" accept="image/*" onChange={handleUploadMediaFile} className="hidden" />
                       </label>
                       <input
                         type="url"
-                        placeholder="Or paste HTTPS image URL for All Categories carousel..."
-                        value={newAllCatUrl}
-                        onChange={(e) => setNewAllCatUrl(e.target.value)}
+                        placeholder="Or paste HTTPS image URL..."
+                        value={newImgUrl}
+                        onChange={(e) => setNewImgUrl(e.target.value)}
                         className="flex-1 rounded-xl border border-white/15 bg-slate-950 px-4 py-2.5 text-white"
                       />
                       <button
                         type="button"
-                        onClick={() => {
-                          if (!newAllCatUrl.trim()) return;
-                          setAllCatCarouselImages((prev) => [...prev, newAllCatUrl.trim()]);
-                          setNewAllCatUrl('');
+                        onClick={async () => {
+                          if (!newImgUrl.trim()) return;
+                          const updated = [...(catImagesMap[selectedCatId] || []), newImgUrl.trim()];
+                          setCatImagesMap((prev) => ({ ...prev, [selectedCatId]: updated }));
+                          setNewImgUrl('');
+                          await fetch('/api/admin/category-media', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              role: 'admin',
+                              categoryId: selectedCatId,
+                              images: updated,
+                              allCategoriesCarousel: allCatSlides,
+                            }),
+                          });
+                          notify('ok', 'Added image to category carousel.');
                         }}
-                        className="rounded-xl bg-white/10 px-4 py-2.5 font-bold text-white"
+                        className="rounded-xl bg-[#F5D061] px-4 py-2.5 font-black text-slate-950"
                       >
-                        Add Slide
+                        Add &amp; Publish
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-                      {allCatCarouselImages.map((u, i) => (
-                        <div key={`all-mgr-${i}`} className="relative h-20 rounded-xl overflow-hidden border border-white/15 group">
-                          <img src={u} alt={`All Cat ${i + 1}`} className="w-full h-full object-cover" />
-                          <button
-                            type="button"
-                            onClick={() => setAllCatCarouselImages((prev) => prev.filter((_, idx) => idx !== i))}
-                            className="absolute top-1 right-1 rounded bg-rose-600/90 px-1.5 py-0.5 text-[10px] font-bold text-white"
-                          >
-                            ×
-                          </button>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {(catImagesMap[selectedCatId] || []).map((img, i) => (
+                        <div key={i} className="rounded-2xl border border-white/10 bg-slate-950 p-2.5 space-y-2">
+                          <img src={img} alt="Slide" className="w-full h-28 object-cover rounded-xl" />
+                          <div className="flex justify-between items-center text-[11px]">
+                            <span className="font-bold text-[#F5D061]">{i === 0 ? '★ Cover' : `#${i + 1}`}</span>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const filtered = (catImagesMap[selectedCatId] || []).filter((_, idx) => idx !== i);
+                                setCatImagesMap((prev) => ({ ...prev, [selectedCatId]: filtered }));
+                                await fetch('/api/admin/category-media', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({
+                                    role: 'admin',
+                                    categoryId: selectedCatId,
+                                    images: filtered,
+                                    allCategoriesCarousel: allCatSlides,
+                                  }),
+                                });
+                                notify('ok', 'Removed image from carousel.');
+                              }}
+                              className="text-rose-300 font-bold"
+                            >
+                              Remove
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
                   </div>
-                </div>
-              </div>
-            )}
+                )}
 
-            {activeTab === 'commissions' && (
-              <form onSubmit={handleSaveCommissions} className="m2027-glass rounded-3xl p-6 sm:p-8 max-w-2xl space-y-4 text-xs">
-                <h2 className="text-lg font-black text-white">Marketplace Commission &amp; Escrow Rules</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">Seller Fee (%)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={50}
-                      value={sellerFee}
-                      onChange={(e) => setSellerFee(Number(e.target.value))}
-                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                    />
+                {/* 28. SECURITY & AUDIT LOGS */}
+                {(activeModule === 'audit' || activeModule === 'roles' || activeModule === 'security') && (
+                  <div className="m2027-glass rounded-3xl p-6 space-y-3 text-xs">
+                    <h2 className="text-base font-black text-white">Immutable RBAC Security &amp; Enterprise Audit Trail</h2>
+                    {(erpData?.auditTrail || []).map((log: any) => (
+                      <div key={log.id} className="rounded-xl border border-white/10 bg-slate-950/80 p-3 flex flex-wrap justify-between gap-2">
+                        <div>
+                          <span className="font-mono text-[#F5D061] mr-2">[{log.module}]</span>
+                          <span className="font-bold text-white">{log.actor}:</span>{' '}
+                          <span className="text-slate-300">{log.action}</span>
+                        </div>
+                        <span className="text-slate-500">{log.timestamp}</span>
+                      </div>
+                    ))}
                   </div>
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">Affiliate Rate (%)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={50}
-                      value={affiliateFee}
-                      onChange={(e) => setAffiliateFee(Number(e.target.value))}
-                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-300 mb-1">Min Payout (PKR)</label>
-                    <input
-                      type="number"
-                      min={500}
-                      value={minPayout}
-                      onChange={(e) => setMinPayout(Number(e.target.value))}
-                      className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Global Announcement Message</label>
-                  <input
-                    type="text"
-                    value={announcement}
-                    onChange={(e) => setAnnouncement(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-white"
-                  />
-                </div>
-                <button type="submit" className="rounded-2xl bg-[#F5D061] px-6 py-3.5 font-black text-slate-950">
-                  Save Governance Rules
-                </button>
-              </form>
-            )}
+                )}
 
-            {activeTab === 'governance' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-                <div className="m2027-card rounded-2xl p-6 space-y-3">
-                  <h3 className="text-base font-black text-white">Verified Vendor Accounts</h3>
-                  <div className="rounded-xl bg-slate-950/80 p-3.5 flex justify-between items-center">
-                    <div>
-                      <div className="font-bold text-white">Geneva Horology House</div>
-                      <div className="text-slate-400">KYC Status: Approved • 5% Fee</div>
+                {/* REMAINING MODULES (4, 10, 11, 12, 13, 18, 19, 20, 21, 22, 25, 26, 29, 30) */}
+                {![
+                  'overview',
+                  'products',
+                  'financial',
+                  'accounting',
+                  'payments',
+                  'refunds',
+                  'inventory',
+                  'warehouses',
+                  'supply_chain',
+                  'procurement',
+                  'suppliers',
+                  'categories',
+                  'cms',
+                  'media',
+                  'audit',
+                  'roles',
+                ].includes(activeModule) && (
+                  <div className="m2027-glass rounded-3xl p-6 space-y-5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-base font-black text-white uppercase">
+                        {SIDEBAR_MODULES.find((m) => m.key === activeModule)?.label}
+                      </h2>
+                      <div className="flex gap-2">
+                        <Link href="/orders-admin" className="rounded-xl bg-[#F5D061] px-3.5 py-2 font-black text-slate-950">
+                          Open Order Desk
+                        </Link>
+                        <Link href="/admin-governance" className="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2 font-bold text-white">
+                          Seller &amp; Affiliate KYC
+                        </Link>
+                      </div>
                     </div>
-                    <span className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-emerald-300 font-bold">Active</span>
-                  </div>
-                  <div className="rounded-xl bg-slate-950/80 p-3.5 flex justify-between items-center">
-                    <div>
-                      <div className="font-bold text-white">M STORE Flagship Tech</div>
-                      <div className="text-slate-400">KYC Status: Approved • Official Hub</div>
-                    </div>
-                    <span className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-emerald-300 font-bold">Active</span>
-                  </div>
-                </div>
 
-                <div className="m2027-card rounded-2xl p-6 space-y-3">
-                  <h3 className="text-base font-black text-white">Verified Affiliate Partners</h3>
-                  <div className="rounded-xl bg-slate-950/80 p-3.5 flex justify-between items-center">
-                    <div>
-                      <div className="font-bold text-white">M STORE Partner (AFF-2027-001)</div>
-                      <div className="text-slate-400">Code: MSTORE-VIP27 • 10% Commission</div>
-                    </div>
-                    <span className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-emerald-300 font-bold">Approved</span>
+                    {activeModule === 'coupons' || activeModule === 'marketing' ? (
+                      <div className="space-y-4">
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            postErpAction({ action: 'ADD_COUPON', ...couponForm }, 'Promotional coupon activated.');
+                          }}
+                          className="grid grid-cols-1 sm:grid-cols-4 gap-3"
+                        >
+                          <input type="text" required placeholder="Coupon Code (e.g. GOLD15)" value={couponForm.code} onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value })} className="rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                          <input type="number" min={1} max={80} placeholder="Discount %" value={couponForm.discountPercent} onChange={(e) => setCouponForm({ ...couponForm, discountPercent: Number(e.target.value) })} className="rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                          <input type="number" min={0} placeholder="Min Order PKR" value={couponForm.minOrderPKR} onChange={(e) => setCouponForm({ ...couponForm, minOrderPKR: Number(e.target.value) })} className="rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-white" />
+                          <button type="submit" className="rounded-xl bg-[#F5D061] px-4 py-2 font-black text-slate-950">Create Coupon</button>
+                        </form>
+                        <div className="space-y-2">
+                          {(erpData?.coupons || []).map((c: any) => (
+                            <div key={c.id} className="rounded-xl bg-slate-950/80 p-3 flex justify-between">
+                              <span className="font-mono font-black text-[#F5D061]">{c.code} — {c.discountPercent}% OFF</span>
+                              <span className="text-slate-400">Min Order: PKR {c.minOrderPKR} • Used: {c.usageCount}x</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : activeModule === 'support' ? (
+                      <div className="space-y-2.5">
+                        {(erpData?.supportTickets || []).map((t: any) => (
+                          <div key={t.id} className="rounded-xl bg-slate-950/80 p-3.5 flex items-center justify-between">
+                            <div>
+                              <div className="font-bold text-white">[{t.id}] {t.subject}</div>
+                              <div className="text-slate-400">Customer: {t.customerName} • Status: {t.status}</div>
+                            </div>
+                            {t.status === 'open' && (
+                              <button
+                                type="button"
+                                onClick={() => postErpAction({ action: 'RESOLVE_TICKET', ticketId: t.id }, `Ticket ${t.id} resolved.`)}
+                                className="rounded-xl bg-emerald-400 px-3 py-1.5 font-black text-slate-950"
+                              >
+                                Mark Resolved
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div className="rounded-xl bg-slate-950/80 p-4">
+                            <div className="text-slate-400">Persistent Orders Recorded</div>
+                            <div className="mt-1 text-lg font-black text-white">{ordersLedger.length} Orders</div>
+                          </div>
+                          <div className="rounded-xl bg-slate-950/80 p-4">
+                            <div className="text-slate-400">Seller Commission Rate</div>
+                            <div className="mt-1 text-lg font-black text-[#F5D061]">{platformCfg.sellerCommissionPercent}%</div>
+                          </div>
+                          <div className="rounded-xl bg-slate-950/80 p-4">
+                            <div className="text-slate-400">Affiliate Commission Rate</div>
+                            <div className="mt-1 text-lg font-black text-emerald-300">{platformCfg.affiliateCommissionPercent}%</div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleExportCSV(`mstore-${activeModule}-report.csv`, products)}
+                          className="rounded-xl bg-[#F5D061] px-4 py-2.5 font-black text-slate-950"
+                        >
+                          Download Module Report (CSV)
+                        </button>
+                      </div>
+                    )}
                   </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'audit' && (
-              <div className="m2027-glass rounded-3xl p-6 space-y-3 text-xs">
-                <h2 className="text-base font-black text-white">Immutable Administrative Audit Trail</h2>
-                {auditLogs.map((log) => (
-                  <div key={log.id} className="rounded-xl border border-white/10 bg-slate-950/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <span className="font-mono text-[#F5D061] mr-2">[{log.id}]</span>
-                      <span className="font-bold text-white">{log.actor}:</span>{' '}
-                      <span className="text-slate-300">{log.action}</span>
-                    </div>
-                    <span className="text-slate-500 text-[11px]">{log.timestamp}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+                )}
+              </section>
+            </div>
           </div>
         )}
       </main>

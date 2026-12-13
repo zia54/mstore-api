@@ -1,4 +1,5 @@
 'use client';
+import { OwnerSecurityAndBackupWrapper } from '@/components/OwnerSecurityAndBackupWrapper';
 
 import { AdminAdvancedProductManager } from '@/components/AdminAdvancedProductManager';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -470,6 +471,7 @@ export default function EnterpriseAdminControlCenter() {
   ];
 
   return (
+    <OwnerSecurityAndBackupWrapper>
     <div className="min-h-screen m2027-ambient-grid text-slate-100 flex flex-col">
       <FuturisticHeader />
 
@@ -1336,5 +1338,6 @@ export default function EnterpriseAdminControlCenter() {
 
       <LuxuryMarketplaceFooter />
     </div>
+    </OwnerSecurityAndBackupWrapper>
   );
 }

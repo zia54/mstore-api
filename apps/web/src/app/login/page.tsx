@@ -15,6 +15,23 @@ async function syncServerRbacSession(email: string, role?: string) {
   return res.json();
 }
 
+
+// SELLER_LOGIN_RBAC_FIXED
+async function authenticateWithServerRbac(email: string, roleHint?: string, redirectOverride?: string) {
+  const res = await fetch('/api/auth/rbac-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, role: roleHint }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data?.ok) {
+    throw new Error(data?.error || 'Sign-in verification failed.');
+  }
+  const dest = redirectOverride && redirectOverride.startsWith('/') ? redirectOverride : data.redirectTo;
+  window.location.href = dest;
+  return data;
+}
+
 export default function UnifiedLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');

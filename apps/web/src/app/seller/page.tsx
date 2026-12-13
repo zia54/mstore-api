@@ -14,6 +14,42 @@ interface SellerProduct {
 }
 
 export default function SellerPortalPage() {
+
+  // SELLER_SESSION_LOCK_GUARD: Verify active authenticated Seller session before rendering portal
+  const [sellerAuthChecking, setSellerAuthChecking] = React.useState(true);
+  const [sellerVerified, setSellerVerified] = React.useState(false);
+
+  React.useEffect(() => {
+    let active = true;
+    fetch('/api/auth/rbac-session', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return;
+        const role = data?.user?.role;
+        const status = data?.user?.status;
+        if (data?.ok && ((role === 'SELLER' && status === 'active') || role === 'OWNER_ADMIN' || role === 'ADMIN')) {
+          setSellerVerified(true);
+        } else {
+          window.location.replace('/login?role=SELLER&redirect=/seller&auth_required=1');
+        }
+      })
+      .catch(() => {
+        if (active) window.location.replace('/login?role=SELLER&redirect=/seller&auth_required=1');
+      })
+      .finally(() => {
+        if (active) setSellerAuthChecking(false);
+      });
+    if (sellerAuthChecking || !sellerVerified) {
+    return (
+      <div className="min-h-screen bg-[#070B14] flex items-center justify-center text-slate-200 text-sm font-bold">
+        Verifying Seller Account Credentials...
+      </div>
+    );
+  }
+
+  return () => { active = false; };
+  }, []);
+
   const [storeName, setStoreName] = useState('M STORE Premier Vendor');
   const [kycVerified, setKycVerified] = useState(true);
   const [products, setProducts] = useState<SellerProduct[]>([

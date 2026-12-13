@@ -1,0 +1,11 @@
+{
+  "version": "backup-20261213-185610",
+  "createdAt": "2026-12-13T13:56:17.565Z",
+  "verifiedReadable": true,
+  "secretsExcluded": true,
+  "counts": {
+    "products": 0,
+    "orders": 0
+  },
+  "rollbackCommand": "git checkout backup-20261213-185610 -- apps/web/src"
+}

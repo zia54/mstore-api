@@ -7,6 +7,11 @@ import {
   MarketplaceRole,
   AccountStatus,
 } from '@/lib/rbac-security';
+import {
+  checkRateLimit,
+  recordFailedAttempt,
+  clearFailedAttempts,
+} from '@/lib/security-hardening';
 import { readEnterpriseDB } from '@/lib/enterprise-erp-store';
 
 export const dynamic = 'force-dynamic';
@@ -34,14 +39,25 @@ export async function POST(req: Request) {
     if (action === 'LOGOUT') {
       const res = NextResponse.json({ ok: true, redirectTo: '/login' });
       res.cookies.delete('mstore_rbac_session');
+      res.cookies.delete('mstore_owner_verified');
       return res;
     }
 
     const email = String(body?.email || '').trim().toLowerCase();
+    const rateKey = `login:${email || 'unknown'}`;
+    const rateCheck = checkRateLimit(rateKey, 5, 15 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { ok: false, error: `Too many login attempts. Please try again in ${rateCheck.retryAfterSec} seconds.` },
+        { status: 429 }
+      );
+    }
+
     const requestedRole = String(body?.role || '').toUpperCase() as MarketplaceRole;
     const name = String(body?.name || email.split('@')[0] || 'M STORE Member').trim();
 
     if (!email || !email.includes('@')) {
+      recordFailedAttempt(rateKey);
       return NextResponse.json({ ok: false, error: 'Valid email address is required.' }, { status: 400 });
     }
 
@@ -51,7 +67,6 @@ export async function POST(req: Request) {
     let sellerId: string | undefined;
     let affiliateCode: string | undefined;
 
-    // Resolve role strictly from server-side records & explicit account type (never blind privilege escalation)
     const matchedSeller = (db.sellers || []).find((s: any) => String(s.email || '').toLowerCase() === email);
     const matchedAffiliate = (db.affiliates || []).find((a: any) => String(a.email || '').toLowerCase() === email);
 
@@ -71,14 +86,16 @@ export async function POST(req: Request) {
       resolvedRole = 'CUSTOMER';
     }
 
-    // Enforce Seller Account Status Verification before Dashboard Redirect
     if (resolvedRole === 'SELLER' && status !== 'active') {
+      recordFailedAttempt(rateKey);
       const msg =
         status === 'pending'
           ? 'Your Seller application is currently Pending Admin Approval. You will be redirected to the Seller Dashboard once approved.'
           : 'Your Seller account is currently Suspended or Blocked. Contact M STORE Compliance Support.';
       return NextResponse.json({ ok: false, error: msg, status, role: resolvedRole }, { status: 403 });
     }
+
+    clearFailedAttempts(rateKey);
 
     const sessionUser = {
       id: `usr-${Buffer.from(email).toString('hex').slice(0, 10)}`,

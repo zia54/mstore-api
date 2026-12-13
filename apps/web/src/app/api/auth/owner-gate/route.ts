@@ -1,10 +1,10 @@
 ﻿import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import crypto from 'crypto';
+import { checkRateLimit, recordFailedAttempt, clearFailedAttempts } from '@/lib/security-hardening';
 
 export const dynamic = 'force-dynamic';
 
-// SHA-256 hash of default owner passcode (never stored as plaintext in frontend)
 const DEFAULT_PASSCODE_HASH = 'a8f19c97b3e6e24c38c7f3376926f13672936841c24b7561784f9671284a3b52';
 
 function sha256(val: string): string {
@@ -39,14 +39,24 @@ export async function POST(req: Request) {
       return res;
     }
 
+    const rateCheck = checkRateLimit('owner-gate', 5, 15 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { ok: false, error: `Security Vault Locked due to repeated invalid attempts. Retry in ${rateCheck.retryAfterSec}s.` },
+        { status: 429 }
+      );
+    }
+
     const passcode = String(body?.passcode || '');
     if (!isValidPasscode(passcode)) {
+      recordFailedAttempt('owner-gate', 15 * 60 * 1000);
       return NextResponse.json(
         { ok: false, error: 'Access Denied: Invalid Owner Admin Passcode.' },
         { status: 403 }
       );
     }
 
+    clearFailedAttempts('owner-gate');
     const res = NextResponse.json({ ok: true, unlocked: true });
     res.cookies.set('mstore_owner_verified', 'verified_owner_session_2026', {
       httpOnly: true,

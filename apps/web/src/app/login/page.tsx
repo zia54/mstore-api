@@ -6,6 +6,15 @@ import { useRouter } from 'next/navigation';
 import { FuturisticHeader } from '@/components/FuturisticHeader';
 import { LuxuryMarketplaceFooter } from '@/components/CategoryHeroShowcase';
 
+async function syncServerRbacSession(email: string, role?: string) {
+  const res = await fetch('/api/auth/rbac-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, role }),
+  });
+  return res.json();
+}
+
 export default function UnifiedLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');

@@ -192,3 +192,47 @@ main a[href*="/store/product/"]:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 28px -8px rgba(212, 175, 55, 0.55);
 }
+
+/* MSTORE_ULTRA_SMOKE_3D */
+@keyframes smokeLayer1 {
+  0% { transform: translate3d(-6%, 2%, 0) scale(1) rotate(0deg); opacity: 0.45; }
+  50% { transform: translate3d(5%, -4%, 0) scale(1.18) rotate(8deg); opacity: 0.72; }
+  100% { transform: translate3d(-6%, 2%, 0) scale(1) rotate(0deg); opacity: 0.45; }
+}
+@keyframes smokeLayer2 {
+  0% { transform: translate3d(6%, -2%, 0) scale(1.1) rotate(0deg); opacity: 0.35; }
+  50% { transform: translate3d(-5%, 4%, 0) scale(1.25) rotate(-10deg); opacity: 0.6; }
+  100% { transform: translate3d(6%, -2%, 0) scale(1.1) rotate(0deg); opacity: 0.35; }
+}
+@keyframes goldParticleFloat {
+  0% { transform: translateY(0px) translateX(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.7; }
+  100% { transform: translateY(-90px) translateX(20px); opacity: 0; }
+}
+@keyframes bottleHero3D {
+  0%, 100% { transform: perspective(1200px) rotateY(-8deg) rotateX(2deg) translateY(0px); }
+  50% { transform: perspective(1200px) rotateY(8deg) rotateX(-2deg) translateY(-18px); }
+}
+
+.mstore-smoke-a {
+  background: radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.42), rgba(160, 115, 30, 0.14) 45%, transparent 72%);
+  filter: blur(55px);
+  animation: smokeLayer1 8s ease-in-out infinite;
+}
+.mstore-smoke-b {
+  background: radial-gradient(circle at 40% 60%, rgba(245, 208, 97, 0.30), rgba(120, 82, 20, 0.12) 48%, transparent 75%);
+  filter: blur(65px);
+  animation: smokeLayer2 10.5s ease-in-out infinite;
+}
+.mstore-bottle-3d {
+  animation: bottleHero3D 6s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+.mstore-gold-particle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #FFF1B8 0%, #D4AF37 70%, transparent 100%);
+  animation: goldParticleFloat 6s ease-in-out infinite;
+  pointer-events: none;
+}

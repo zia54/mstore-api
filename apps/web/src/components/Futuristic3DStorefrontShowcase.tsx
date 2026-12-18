@@ -141,13 +141,26 @@ export function Futuristic3DStorefrontShowcase() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex justify-center relative">
-            <div className="mstore-hero-float relative rounded-3xl border border-[#D4AF37]/25 bg-gradient-to-b from-[#1C1812]/80 to-[#0B0A08]/90 p-5 shadow-[0_30px_90px_-20px_rgba(212,175,55,0.35)] max-w-md w-full">
-              <img
-                src={heroFeatured.images?.[0]}
-                alt={heroFeatured.name}
-                className="h-80 sm:h-96 w-full rounded-2xl object-cover"
-              />
+          <div className="lg:col-span-6 flex justify-center relative min-h-[380px] items-center">
+            {/* Multi-layer Animated Golden Smoke Behind Bottle */}
+            <div className="mstore-smoke-a pointer-events-none absolute h-80 w-80 rounded-full" />
+            <div className="mstore-smoke-b pointer-events-none absolute h-96 w-96 rounded-full" />
+
+            {/* Floating Gold Particles */}
+            <span className="mstore-gold-particle h-2 w-2 bottom-10 left-16" style={{ animationDelay: '0s' }} />
+            <span className="mstore-gold-particle h-1.5 w-1.5 bottom-16 right-20" style={{ animationDelay: '1.5s' }} />
+            <span className="mstore-gold-particle h-2.5 w-2.5 bottom-24 left-1/3" style={{ animationDelay: '3s' }} />
+            <span className="mstore-gold-particle h-1.5 w-1.5 bottom-12 right-1/3" style={{ animationDelay: '4.2s' }} />
+
+            <div className="mstore-bottle-3d relative rounded-3xl border border-[#D4AF37]/40 bg-gradient-to-b from-[#17130C]/90 via-[#0F0C08]/95 to-[#090806] p-4 shadow-[0_35px_100px_-20px_rgba(212,175,55,0.45)] max-w-md w-full">
+              <div className="relative overflow-hidden rounded-2xl bg-[#090806]">
+                <img
+                  src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"
+                  alt={heroFeatured.name}
+                  className="h-80 sm:h-96 w-full rounded-2xl object-cover brightness-95 contrast-110"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090806] via-transparent to-[#D4AF37]/10" />
+              </div>
               <div className="mt-4 flex items-center justify-between">
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">{heroFeatured.category}</div>
@@ -155,7 +168,7 @@ export function Futuristic3DStorefrontShowcase() {
                 </div>
                 <Link
                   href={`/store/product/${encodeURIComponent(heroFeatured.id)}`}
-                  className="rounded-full border border-[#D4AF37]/50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F3DC96] hover:bg-[#D4AF37] hover:text-black transition"
+                  className="rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/15 px-5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F3DC96] hover:bg-[#D4AF37] hover:text-black transition"
                 >
                   View
                 </Link>

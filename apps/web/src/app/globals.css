@@ -378,3 +378,17 @@ header div[class*="absolute"] button:hover {
   box-shadow: 0 0 18px rgba(212, 175, 55, 0.28) !important;
   outline: none !important;
 }
+
+/* MSTORE_ULTRA_FAST_SCROLL */
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+#the-collection img {
+  will-change: transform;
+  transform: translateZ(0);
+}
+#the-collection > div.grid > div {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
+}

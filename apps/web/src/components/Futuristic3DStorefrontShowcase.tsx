@@ -17,6 +17,7 @@ export function MStore3DLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
 export function Futuristic3DStorefrontShowcase() {
   const [liveProducts, setLiveProducts] = useState<any[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
+  const [visibleCount, setVisibleCount] = useState<number>(8);
   const [quickViewProduct, setQuickViewProduct] = useState<any | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<string>('');
   const [cartNotice, setCartNotice] = useState<string>('');
@@ -63,13 +64,35 @@ export function Futuristic3DStorefrontShowcase() {
   }, [liveProducts]);
 
   const filteredProducts = useMemo(() => {
-    if (selectedSlug === 'all') return allProducts.slice(0, 12);
+    if (selectedSlug === 'all') {
+      const buckets: Record<string, any[]> = {};
+      for (const c of MSTORE_6_CATEGORIES) buckets[c.slug] = [];
+      for (const p of allProducts) {
+        const key = MSTORE_6_CATEGORIES.some((c) => c.slug === p.categorySlug)
+          ? p.categorySlug
+          : MSTORE_6_CATEGORIES[0].slug;
+        buckets[key].push(p);
+      }
+      const mixed: any[] = [];
+      const maxLen = Math.max(0, ...Object.values(buckets).map((b) => b.length));
+      for (let i = 0; i < maxLen; i++) {
+        for (const c of MSTORE_6_CATEGORIES) {
+          if (buckets[c.slug][i]) mixed.push(buckets[c.slug][i]);
+        }
+      }
+      return mixed;
+    }
     return allProducts.filter(
       (p) =>
         String(p.categorySlug || '').toLowerCase() === selectedSlug ||
         String(p.category || '').toLowerCase().includes(selectedSlug.replace('-makeup', '').replace('-', ' '))
     );
   }, [allProducts, selectedSlug]);
+
+  const displayedProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  );
 
   const heroFeatured = allProducts[0] || MSTORE_108_NEW_PRODUCTS[0];
   const activeHeroCat = MSTORE_6_CATEGORIES[heroCatIdx] || MSTORE_6_CATEGORIES[0];
@@ -252,7 +275,7 @@ export function Futuristic3DStorefrontShowcase() {
         <div className="flex flex-wrap justify-center gap-2.5">
           <button
             type="button"
-            onClick={() => setSelectedSlug('all')}
+            onClick={() => { setSelectedSlug('all'); setVisibleCount(8); }}
             className={`rounded-full px-5 py-2 text-[11px] font-bold uppercase tracking-widest border transition ${
               selectedSlug === 'all'
                 ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0B0A08]'
@@ -265,7 +288,7 @@ export function Futuristic3DStorefrontShowcase() {
             <button
               key={cat.id}
               type="button"
-              onClick={() => setSelectedSlug(cat.slug)}
+              onClick={() => { setSelectedSlug(cat.slug); setVisibleCount(8); }}
               className={`rounded-full px-5 py-2 text-[11px] font-bold uppercase tracking-widest border transition ${
                 selectedSlug === cat.slug
                   ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0B0A08]'
@@ -278,8 +301,8 @@ export function Futuristic3DStorefrontShowcase() {
         </div>
 
         {/* Luxury Product Cards (Applies to ALL 108 & future Seller/Admin products automatically) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          {filteredProducts.map((p) => {
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          {displayedProducts.map((p) => {
             const catDef = MSTORE_6_CATEGORIES.find((c) => c.slug === p.categorySlug || c.name === p.category);
             const animClass = catDef ? `anim-${catDef.animationType}` : 'anim-perfumes';
             return (
@@ -287,10 +310,8 @@ export function Futuristic3DStorefrontShowcase() {
                 key={p.id}
                 className="group rounded-2xl border border-[#D4AF37]/20 bg-[#14120E]/90 p-5 space-y-4 hover:border-[#D4AF37] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_24px_50px_-20px_rgba(212,175,55,0.3)]"
               >
-                <div className={`relative h-72 w-full overflow-hidden rounded-xl bg-[#0B0A08] ${animClass}`}>
-                  <img
-                    src={p.images?.[0]}
-                    alt={p.name}
+                <div className="relative h-40 sm:h-52 w-full overflow-hidden rounded-xl bg-[#0B0A08]">
+                  <img loading="lazy" decoding="async" src={p.images?.[0]} alt={p.name}
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <button
@@ -332,6 +353,21 @@ export function Futuristic3DStorefrontShowcase() {
           })}
         </div>
       </section>
+
+      {visibleCount < filteredProducts.length && (
+          <div className="flex flex-col items-center gap-2 pt-4">
+            <p className="text-[11px] text-[#B8AF9C]">
+              Showing {displayedProducts.length} of {filteredProducts.length} products
+            </p>
+            <button
+              type="button"
+              onClick={() => setVisibleCount((c) => c + 8)}
+              className="mstore-gold-pill rounded-full px-8 py-3 text-xs font-black uppercase tracking-[0.2em] transition-all"
+            >
+              LOAD MORE PRODUCTS ({filteredProducts.length - displayedProducts.length} Remaining)
+            </button>
+          </div>
+        )}
 
       {/* 4. FAQ ACCORDION */}
       <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-8 border-t border-[#D4AF37]/15">

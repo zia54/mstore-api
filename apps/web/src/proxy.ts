@@ -22,20 +22,17 @@ export function proxy(req: NextRequest) {
   const role = session?.role || null;
   const status = session?.status || 'active';
 
-  // Protect Owner Governance strictly for OWNER_ADMIN
   if (pathname.startsWith('/admin-governance')) {
     if (role !== 'OWNER_ADMIN' && ownerCookie !== 'verified_owner_session_2026') {
       return NextResponse.redirect(new URL('/admin?restricted=owner_only', req.url));
     }
   }
 
-  // STRICT SELLER PORTAL GUARD: Block ALL unauthenticated visitors & non-sellers from /seller (except /seller/register)
   if (pathname.startsWith('/seller') && !pathname.startsWith('/seller/register')) {
     const isAuthorizedSeller =
       (role === 'SELLER' && status === 'active') ||
       role === 'OWNER_ADMIN' ||
       role === 'ADMIN';
-
     if (!isAuthorizedSeller) {
       const loginUrl = new URL('/login', req.url);
       loginUrl.searchParams.set('role', 'SELLER');
@@ -45,13 +42,11 @@ export function proxy(req: NextRequest) {
     }
   }
 
-  // STRICT AFFILIATE PORTAL GUARD: Block unauthenticated & non-affiliate visitors from /affiliate
   if (pathname.startsWith('/affiliate')) {
     const isAuthorizedAffiliate =
       role === 'AFFILIATE' ||
       role === 'OWNER_ADMIN' ||
       role === 'ADMIN';
-
     if (!isAuthorizedAffiliate) {
       const loginUrl = new URL('/login', req.url);
       loginUrl.searchParams.set('role', 'AFFILIATE');

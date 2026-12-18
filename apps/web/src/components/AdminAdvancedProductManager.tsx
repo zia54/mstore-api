@@ -1,5 +1,5 @@
-﻿'use client';
-
+'use client';
+import { MSTORE_108_NEW_PRODUCTS } from '@/lib/mstore-new-catalog';
 import React, { useMemo, useState } from 'react';
 import { ALL_12_CATEGORIES } from '@/components/CategoryHeroShowcase';
 
@@ -43,39 +43,6 @@ const ALL_STATUSES = [
   'archived',
 ] as const;
 
-
-const GENERATED_168_STOREFRONT_CATALOG = ALL_12_CATEGORIES.flatMap((cat, cIdx) =>
-  Array.from({ length: 14 }, (_, idx) => {
-    const num = cIdx * 14 + idx + 1;
-    const basePrice = 4500 + ((num * 1350) % 42000);
-    return {
-      id: `prod-seed-${cat.id}-${idx + 1}`,
-      sku: `MST-SEED-${String(num).padStart(3, '0')}`,
-      barcode: `896400${String(100000 + num)}`,
-      name: `${cat.name.split('&')[0].trim()} Signature Edition #${idx + 1}`,
-      category: cat.name,
-      subcategory: 'Flagship Collection',
-      brand: ['Aurelius Geneva', 'Vortex Acoustics', 'Valenti Milano', 'Maison Al-Noor', 'Casa Lumiere'][num % 5],
-      ownerType: 'admin',
-      sellerName: 'M STORE Official',
-      isDemo: true,
-      description: `Premium ${cat.name} catalog item #${idx + 1} with official M STORE verification.`,
-      sellingPrice: basePrice,
-      discountedPrice: Math.round(basePrice * 0.86),
-      purchaseCost: Math.round(basePrice * 0.58),
-      taxPercent: 2,
-      shippingFee: 0,
-      stockQuantity: 10 + (num % 35),
-      reorderLevel: 5,
-      colors: ['Obsidian Black', 'Champagne Gold'],
-      sizes: ['Standard'],
-      images: [cat.heroImage || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85'],
-      status: 'published',
-      placements: { homepage: idx < 2, featured: idx < 4, trending: idx % 2 === 0, bestSeller: idx % 3 === 0, newArrival: idx < 3, exclusive: idx === 0 },
-      updatedAt: '2026-12-11T12:00:00.000Z',
-    };
-  })
-);
 
 export function AdminAdvancedProductManager({
   products,
@@ -426,7 +393,7 @@ export function AdminAdvancedProductManager({
       dbMap.set(String(item.id), item);
       if (item.sku) dbMap.set(String(item.sku), item);
     }
-    const staticRaw: any[] = Array.isArray([]) && [].length > 0 ? [] : GENERATED_168_STOREFRONT_CATALOG;
+    const staticRaw: any[] = Array.isArray([]) && [].length > 0 ? [] : MSTORE_108_NEW_PRODUCTS;
     const combined: any[] = [...products];
     for (const raw of staticRaw) {
       const rid = String(raw.id || raw.sku || '');

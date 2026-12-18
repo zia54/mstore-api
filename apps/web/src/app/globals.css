@@ -149,3 +149,46 @@ main a[href*="/store/product/"]:hover {
     animation: none !important;
   }
 }
+
+/* MSTORE_VIDEO_LUXURY_THEME */
+@keyframes mstoreMarqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes mstoreSmokeDrift {
+  0%, 100% { transform: translate3d(-2%, 0, 0) scale(1); opacity: 0.42; }
+  50% { transform: translate3d(2%, -3%, 0) scale(1.08); opacity: 0.65; }
+}
+@keyframes mstoreHeroFloatSlow {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-16px) rotate(1.5deg); }
+}
+
+.mstore-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mstoreMarqueeScroll 28s linear infinite;
+}
+.mstore-marquee-track:hover {
+  animation-play-state: paused;
+}
+.mstore-golden-smoke {
+  background: radial-gradient(circle at 60% 45%, rgba(212, 175, 55, 0.28), rgba(180, 130, 40, 0.08) 45%, transparent 72%);
+  filter: blur(46px);
+  animation: mstoreSmokeDrift 9s ease-in-out infinite;
+}
+.mstore-hero-float {
+  animation: mstoreHeroFloatSlow 5.5s ease-in-out infinite;
+}
+.mstore-luxury-serif {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.mstore-gold-pill {
+  background: linear-gradient(120deg, #E5C878 0%, #C59B38 100%);
+  color: #0D0B08;
+}
+.mstore-gold-pill:hover {
+  background: linear-gradient(120deg, #F5DF98 0%, #D4AF37 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -8px rgba(212, 175, 55, 0.55);
+}

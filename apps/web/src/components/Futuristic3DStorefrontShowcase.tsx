@@ -1,171 +1,408 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { MSTORE_6_CATEGORIES, MSTORE_108_NEW_PRODUCTS } from '@/lib/mstore-new-catalog';
 
 export function MStore3DLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const textClass =
-    size === 'lg' ? 'text-4xl sm:text-5xl' : size === 'sm' ? 'text-lg' : 'text-2xl sm:text-3xl';
+    size === 'lg' ? 'text-4xl sm:text-6xl' : size === 'sm' ? 'text-lg' : 'text-2xl sm:text-3xl';
   return (
-    <span className={`anim-logo-3d font-black tracking-tight ${textClass} bg-gradient-to-r from-[#F5D061] via-[#FFF1B8] to-[#C89B2B] bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(245,208,97,0.35)]`}>
+    <span className={`mstore-luxury-serif tracking-[0.18em] font-semibold ${textClass} bg-gradient-to-r from-[#F3DC96] via-[#D4AF37] to-[#A67C23] bg-clip-text text-transparent`}>
       M STORE
     </span>
   );
 }
 
 export function Futuristic3DStorefrontShowcase() {
+  const [liveProducts, setLiveProducts] = useState<any[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
+  const [quickViewProduct, setQuickViewProduct] = useState<any | null>(null);
+  const [selectedVariant, setSelectedVariant] = useState<string>('');
+  const [cartNotice, setCartNotice] = useState<string>('');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [emailInput, setEmailInput] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
 
-  const filteredProducts =
-    selectedSlug === 'all'
-      ? MSTORE_108_NEW_PRODUCTS.slice(0, 12)
-      : MSTORE_108_NEW_PRODUCTS.filter((p) => p.categorySlug === selectedSlug);
+  // Dynamically sync with Admin/Seller database products so any added or removed product updates automatically
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/enterprise', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data?.products || !Array.isArray(data.products)) return;
+        const activeDb = data.products.filter((p: any) => p && p.status !== 'deleted' && p.status !== 'archived');
+        if (activeDb.length > 0) setLiveProducts(activeDb);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  const allProducts = useMemo(() => {
+    const dbMap = new Map<string, any>();
+    for (const p of liveProducts) {
+      dbMap.set(String(p.id || p.sku), p);
+    }
+    const merged: any[] = [...liveProducts];
+    for (const item of MSTORE_108_NEW_PRODUCTS) {
+      if (!dbMap.has(String(item.id)) && !dbMap.has(String(item.sku))) {
+        merged.push(item);
+      }
+    }
+    return merged;
+  }, [liveProducts]);
+
+  const filteredProducts = useMemo(() => {
+    if (selectedSlug === 'all') return allProducts.slice(0, 12);
+    return allProducts.filter(
+      (p) =>
+        String(p.categorySlug || '').toLowerCase() === selectedSlug ||
+        String(p.category || '').toLowerCase().includes(selectedSlug.replace('-makeup', '').replace('-', ' '))
+    );
+  }, [allProducts, selectedSlug]);
+
+  const heroFeatured = allProducts[0] || MSTORE_108_NEW_PRODUCTS[0];
+
+  const openQuickView = (p: any) => {
+    setQuickViewProduct(p);
+    setSelectedVariant(p.colors?.[0] || p.sizes?.[0] || 'Standard');
+  };
+
+  const addToCart = (p: any, variant?: string) => {
+    try {
+      const existing = JSON.parse(localStorage.getItem('mstore_cart') || '[]');
+      existing.push({
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        price: Number(p.discountedPrice || p.sellingPrice || 0),
+        image: p.images?.[0],
+        color: variant || p.colors?.[0] || 'Standard',
+        size: p.sizes?.[0] || 'Standard',
+        quantity: 1,
+      });
+      localStorage.setItem('mstore_cart', JSON.stringify(existing));
+      window.dispatchEvent(new Event('storage'));
+      setCartNotice(`Added "${p.name}" to your bag.`);
+      setTimeout(() => setCartNotice(''), 3000);
+      setQuickViewProduct(null);
+    } catch {}
+  };
+
+  const marqueeItems = [
+    'PERFUMES', 'CLOTHING', 'WATCHES', 'SHOES', 'ELECTRONICS', 'COSMETICS & MAKEUP',
+    'PERFUMES', 'CLOTHING', 'WATCHES', 'SHOES', 'ELECTRONICS', 'COSMETICS & MAKEUP',
+  ];
+
+  const faqs = [
+    { q: 'Are all products in M STORE authenticated?', a: 'Every item listed on M STORE undergoes quality verification prior to dispatch, with full seller transparency.' },
+    { q: 'How can sellers add new products with these animations?', a: 'Any product added via the Seller or Admin Portal automatically inherits the 3D hover lift, golden shimmer, and Quick View modal.' },
+    { q: 'What is your delivery and return policy?', a: 'We offer insured nationwide express delivery with a 7-day hassle-free return and exchange guarantee.' },
+  ];
 
   return (
-    <section className="relative overflow-hidden bg-[#070B14] text-slate-100 py-10 sm:py-14">
-      {/* Ambient Gold & Space Glow */}
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-[#F5D061]/10 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl" />
+    <div className="bg-[#0B0A08] text-[#F5F0E6] overflow-hidden">
+      {cartNotice && (
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl border border-[#D4AF37]/50 bg-[#14120E]/95 px-5 py-3 text-xs font-bold text-[#F3DC96] shadow-2xl flex items-center gap-3">
+          <span>{cartNotice}</span>
+          <Link href="/cart" className="underline text-white">View Cart</Link>
+        </div>
+      )}
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
-        {/* Combined 3D Hero Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl border border-[#F5D061]/25 bg-slate-950/80 p-6 sm:p-10 shadow-2xl">
-          <div className="lg:col-span-5 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#F5D061]/40 bg-[#F5D061]/10 px-3.5 py-1 text-[11px] font-black uppercase tracking-widest text-[#F5D061]">
-              Global Luxury Marketplace
+      {/* 1. VIDEO-STYLE LUXURY HERO WITH GOLDEN SMOKE & FLOATING PRODUCT */}
+      <section className="relative min-h-[78vh] flex items-center border-b border-[#D4AF37]/20">
+        <div className="mstore-golden-smoke pointer-events-none absolute inset-0" />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10 w-full">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="text-[11px] font-bold uppercase tracking-[0.35em] text-[#D4AF37]">
+              International Luxury Marketplace
             </div>
-            <div>
-              <MStore3DLogo size="lg" />
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">
-              Six Signature Worlds. One Futuristic Experience.
+            <h1 className="mstore-luxury-serif text-4xl sm:text-6xl font-medium tracking-wide text-[#FAF6EE] leading-[1.12]">
+              M STORE &mdash;<br />
+              THE ESSENCE OF<br />
+              LUXURY
             </h1>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Explore 108 newly curated demo essentials across Perfumes, Clothing, Watches, Shoes, Electronics, and Cosmetics &amp; Makeup.
+            <p className="text-sm text-[#CFC7B5] max-w-md leading-relaxed">
+              Curated collections across Perfumes, Clothing, Watches, Shoes, Electronics, and Cosmetics &amp; Makeup.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-wrap gap-4 pt-2">
+              <a
+                href="#the-collection"
+                className="mstore-gold-pill rounded-full px-8 py-3.5 text-xs font-black uppercase tracking-[0.18em] transition-all"
+              >
+                Discover the Collection
+              </a>
               <Link
                 href="/store"
-                className="mstore-btn-gold-3d rounded-2xl px-6 py-3 text-xs uppercase tracking-wider"
+                className="rounded-full border border-[#D4AF37]/40 px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#F3DC96] hover:bg-[#D4AF37]/10 transition"
               >
-                Shop Now
+                Shop All
               </Link>
-              <a
-                href="#six-categories-3d"
-                className="rounded-2xl border border-white/20 bg-slate-900/80 px-6 py-3 text-xs font-black uppercase tracking-wider text-white hover:border-[#F5D061]"
-              >
-                Explore Categories
-              </a>
             </div>
           </div>
 
-          {/* Orbital 6-Category Floating Collage */}
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {MSTORE_6_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedSlug(cat.slug)}
-                className={`group rounded-2xl border border-white/15 bg-slate-900/85 p-3 text-left transition hover:border-[#F5D061] anim-${cat.animationType}`}
-              >
-                <div className="h-24 w-full overflow-hidden rounded-xl mb-2.5">
-                  <img
-                    src={cat.heroImage}
-                    alt={cat.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
+          <div className="lg:col-span-6 flex justify-center relative">
+            <div className="mstore-hero-float relative rounded-3xl border border-[#D4AF37]/25 bg-gradient-to-b from-[#1C1812]/80 to-[#0B0A08]/90 p-5 shadow-[0_30px_90px_-20px_rgba(212,175,55,0.35)] max-w-md w-full">
+              <img
+                src={heroFeatured.images?.[0]}
+                alt={heroFeatured.name}
+                className="h-80 sm:h-96 w-full rounded-2xl object-cover"
+              />
+              <div className="mt-4 flex items-center justify-between">
+                <div>
+                  <div className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">{heroFeatured.category}</div>
+                  <div className="mstore-luxury-serif text-lg text-white">{heroFeatured.name}</div>
                 </div>
-                <div className="text-[11px] font-black text-[#F5D061] truncate">{cat.name}</div>
-                <div className="text-[10px] text-slate-400 truncate">18 New Items</div>
-              </button>
-            ))}
+                <Link
+                  href={`/store/product/${encodeURIComponent(heroFeatured.id)}`}
+                  className="rounded-full border border-[#D4AF37]/50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F3DC96] hover:bg-[#D4AF37] hover:text-black transition"
+                >
+                  View
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* 6 Categories Filter Tabs */}
-        <div id="six-categories-3d" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black text-white">Signature 6-Category Collection</h2>
-              <p className="text-xs text-slate-400">Select any category to view its 18 curated sample products.</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedSlug('all')}
-                className={`rounded-xl px-3.5 py-2 text-xs font-black transition ${
-                  selectedSlug === 'all' ? 'bg-[#F5D061] text-slate-950' : 'bg-slate-900 text-slate-300 hover:text-white border border-white/10'
-                }`}
-              >
-                All Featured (12)
-              </button>
-              {MSTORE_6_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedSlug(cat.slug)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-black transition ${
-                    selectedSlug === cat.slug ? 'bg-[#F5D061] text-slate-950' : 'bg-slate-900 text-slate-300 hover:text-white border border-white/10'
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Futuristic 3D Product Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {filteredProducts.map((p) => {
-              const discPct = p.sellingPrice > p.discountedPrice
-                ? Math.round(((p.sellingPrice - p.discountedPrice) / p.sellingPrice) * 100)
-                : 0;
-              return (
-                <Link
-                  key={p.id}
-                  href={`/store/product/${encodeURIComponent(p.id)}`}
-                  className="group rounded-2xl border border-white/10 bg-slate-950/90 p-4 space-y-3 hover:border-[#F5D061] transition-all"
-                >
-                  <div className="relative h-48 w-full overflow-hidden rounded-xl bg-slate-900">
-                    {discPct > 0 && (
-                      <span className="absolute top-2.5 left-2.5 z-10 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-black text-white">
-                        -{discPct}%
-                      </span>
-                    )}
-                    <span className="absolute top-2.5 right-2.5 z-10 rounded-full bg-slate-950/80 border border-amber-400/40 px-2 py-0.5 text-[9px] font-bold text-amber-200">
-                      DEMO
-                    </span>
-                    <img
-                      src={p.images[0]}
-                      alt={p.name}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#F5D061]">{p.category}</div>
-                    <h3 className="text-sm font-black text-white line-clamp-1">{p.name}</h3>
-                    <div className="flex items-baseline gap-2 pt-1">
-                      <span className="text-sm font-black text-emerald-300">
-                        PKR {Number(p.discountedPrice || p.sellingPrice).toLocaleString()}
-                      </span>
-                      {discPct > 0 && (
-                        <span className="text-[11px] text-slate-500 line-through">
-                          PKR {Number(p.sellingPrice).toLocaleString()}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="pt-1 flex items-center justify-between text-[11px] font-bold text-slate-300">
-                    <span className="text-emerald-400">In Stock</span>
-                    <span className="text-[#F5D061] group-hover:underline">Full Details &rarr;</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+      {/* 2. RUNNING LUXURY GOLD MARQUEE TICKER */}
+      <div className="border-y border-[#D4AF37]/25 bg-[#12100C] py-4 overflow-hidden">
+        <div className="mstore-marquee-track flex items-center gap-10">
+          {marqueeItems.map((label, idx) => (
+            <span key={idx} className="mstore-luxury-serif text-sm sm:text-base tracking-[0.28em] text-[#E5C878] whitespace-nowrap flex items-center gap-10">
+              <span>{label}</span>
+              <span className="text-[#D4AF37]/70 text-xs">&#9733;</span>
+            </span>
+          ))}
         </div>
       </div>
-    </section>
+
+      {/* 3. THE COLLECTION — 6 CATEGORIES & AUTO-ANIMATED PRODUCTS */}
+      <section id="the-collection" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 space-y-12">
+        <div className="text-center space-y-3">
+          <h2 className="mstore-luxury-serif text-3xl sm:text-4xl tracking-[0.18em] text-[#FAF6EE]">
+            THE COLLECTION
+          </h2>
+          <p className="text-xs text-[#B8AF9C] tracking-wider uppercase">
+            Six signature categories &bull; Live catalog synced with Admin &amp; Seller portals
+          </p>
+        </div>
+
+        {/* Category Selector Tabs */}
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSelectedSlug('all')}
+            className={`rounded-full px-5 py-2 text-[11px] font-bold uppercase tracking-widest border transition ${
+              selectedSlug === 'all'
+                ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0B0A08]'
+                : 'border-[#D4AF37]/25 text-[#E5D8B8] hover:border-[#D4AF37]'
+            }`}
+          >
+            All Featured
+          </button>
+          {MSTORE_6_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedSlug(cat.slug)}
+              className={`rounded-full px-5 py-2 text-[11px] font-bold uppercase tracking-widest border transition ${
+                selectedSlug === cat.slug
+                  ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0B0A08]'
+                  : 'border-[#D4AF37]/25 text-[#E5D8B8] hover:border-[#D4AF37]'
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Luxury Product Cards (Applies to ALL 108 & future Seller/Admin products automatically) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          {filteredProducts.map((p) => {
+            const catDef = MSTORE_6_CATEGORIES.find((c) => c.slug === p.categorySlug || c.name === p.category);
+            const animClass = catDef ? `anim-${catDef.animationType}` : 'anim-perfumes';
+            return (
+              <div
+                key={p.id}
+                className="group rounded-2xl border border-[#D4AF37]/20 bg-[#14120E]/90 p-5 space-y-4 hover:border-[#D4AF37] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_24px_50px_-20px_rgba(212,175,55,0.3)]"
+              >
+                <div className={`relative h-72 w-full overflow-hidden rounded-xl bg-[#0B0A08] ${animClass}`}>
+                  <img
+                    src={p.images?.[0]}
+                    alt={p.name}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => openQuickView(p)}
+                    className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-[#0B0A08]/90 border border-[#D4AF37]/60 px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F3DC96] whitespace-nowrap"
+                  >
+                    Quick View
+                  </button>
+                </div>
+
+                <div className="text-center space-y-1.5">
+                  <div className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
+                    {p.category}
+                  </div>
+                  <h3 className="mstore-luxury-serif text-lg text-white line-clamp-1">{p.name}</h3>
+                  <div className="text-sm font-semibold text-[#E5C878]">
+                    PKR {Number(p.discountedPrice || p.sellingPrice || 0).toLocaleString()}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => addToCart(p)}
+                    className="flex-1 rounded-full bg-[#D4AF37] py-2.5 text-[10px] font-black uppercase tracking-widest text-[#0B0A08] hover:bg-[#F3DC96] transition"
+                  >
+                    Add to Cart
+                  </button>
+                  <Link
+                    href={`/store/product/${encodeURIComponent(p.id)}`}
+                    className="flex-1 rounded-full border border-[#D4AF37]/35 py-2.5 text-center text-[10px] font-bold uppercase tracking-widest text-[#F3DC96] hover:border-[#D4AF37] transition"
+                  >
+                    Full Details
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. FAQ ACCORDION */}
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16 space-y-8 border-t border-[#D4AF37]/15">
+        <h2 className="mstore-luxury-serif text-center text-2xl sm:text-3xl tracking-[0.18em] text-[#FAF6EE]">
+          FREQUENTLY ASKED QUESTIONS
+        </h2>
+        <div className="divide-y divide-[#D4AF37]/20 border-y border-[#D4AF37]/20">
+          {faqs.map((item, idx) => (
+            <div key={idx} className="py-5">
+              <button
+                type="button"
+                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                className="w-full flex items-center justify-between text-left text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] text-[#F3DC96]"
+              >
+                <span>{item.q}</span>
+                <span className="text-lg">{openFaq === idx ? '−' : '+'}</span>
+              </button>
+              {openFaq === idx && (
+                <p className="mt-3 text-sm text-[#CFC7B5] leading-relaxed">{item.a}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. JOIN THE INNER CIRCLE (LIGHT CREAM CONTRAST BAND LIKE VIDEO) */}
+      <section className="bg-[#EFE9DC] text-[#15120E] py-16 px-4 text-center space-y-5">
+        <h2 className="mstore-luxury-serif text-2xl sm:text-4xl tracking-[0.12em]">
+          JOIN THE INNER CIRCLE
+        </h2>
+        <p className="text-xs sm:text-sm text-[#4A4337] max-w-md mx-auto">
+          Subscribe to receive exclusive releases and new luxury collection alerts.
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (emailInput.trim()) setSubscribed(true);
+          }}
+          className="mx-auto max-w-md flex flex-col sm:flex-row gap-3 pt-2"
+        >
+          <input
+            type="email"
+            required
+            value={emailInput}
+            onChange={(e) => setEmailInput(e.target.value)}
+            placeholder="ENTER YOUR EMAIL ADDRESS"
+            className="flex-1 rounded-sm border border-[#15120E]/30 bg-white/80 px-4 py-3 text-xs tracking-wider focus:outline-none focus:border-[#A67C23]"
+          />
+          <button
+            type="submit"
+            className="mstore-gold-pill rounded-sm px-7 py-3 text-xs font-black uppercase tracking-[0.18em]"
+          >
+            {subscribed ? 'SUBSCRIBED ✓' : 'SUBSCRIBE'}
+          </button>
+        </form>
+      </section>
+
+      {/* 6. VIDEO-STYLE QUICK VIEW MODAL (Glass Overlay with Variants & Add to Cart) */}
+      {quickViewProduct && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          onClick={() => setQuickViewProduct(null)}
+        >
+          <div
+            className="relative w-full max-w-3xl rounded-3xl border border-[#D4AF37]/40 bg-[#14120E]/95 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setQuickViewProduct(null)}
+              className="absolute top-4 right-4 h-9 w-9 rounded-full border border-[#D4AF37]/40 text-[#F3DC96] hover:bg-[#D4AF37] hover:text-black transition"
+            >
+              ✕
+            </button>
+            <div className="overflow-hidden rounded-2xl bg-[#0B0A08]">
+              <img
+                src={quickViewProduct.images?.[0]}
+                alt={quickViewProduct.name}
+                className="h-72 sm:h-80 w-full object-cover"
+              />
+            </div>
+            <div className="flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
+                <div className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">
+                  {quickViewProduct.category}
+                </div>
+                <h3 className="mstore-luxury-serif text-2xl text-white">
+                  {quickViewProduct.name}
+                </h3>
+                <div className="text-lg font-bold text-[#E5C878]">
+                  PKR {Number(quickViewProduct.discountedPrice || quickViewProduct.sellingPrice || 0).toLocaleString()}
+                </div>
+                <p className="text-xs text-[#CFC7B5] leading-relaxed">
+                  {quickViewProduct.description}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {(quickViewProduct.colors || quickViewProduct.sizes || ['Standard']).map((v: string) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setSelectedVariant(v)}
+                      className={`rounded-full px-4 py-1.5 text-[11px] font-bold border transition ${
+                        selectedVariant === v
+                          ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0B0A08]'
+                          : 'border-[#D4AF37]/30 text-[#F3DC96]'
+                      }`}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-col gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => addToCart(quickViewProduct, selectedVariant)}
+                  className="mstore-gold-pill w-full rounded-full py-3 text-xs font-black uppercase tracking-widest"
+                >
+                  Add to Cart
+                </button>
+                <Link
+                  href={`/store/product/${encodeURIComponent(quickViewProduct.id)}`}
+                  className="w-full rounded-full border border-[#D4AF37]/35 py-2.5 text-center text-[11px] font-bold uppercase tracking-widest text-[#F3DC96]"
+                >
+                  Open Full Product Page
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

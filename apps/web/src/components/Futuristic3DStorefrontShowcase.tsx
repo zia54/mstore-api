@@ -23,6 +23,16 @@ export function Futuristic3DStorefrontShowcase() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [emailInput, setEmailInput] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [heroCatIdx, setHeroCatIdx] = useState(0);
+  const [heroSpinKey, setHeroSpinKey] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroCatIdx((prev) => (prev + 1) % MSTORE_6_CATEGORIES.length);
+      setHeroSpinKey((k) => k + 1);
+    }, 3800);
+    return () => clearInterval(timer);
+  }, []);
 
   // Dynamically sync with Admin/Seller database products so any added or removed product updates automatically
   useEffect(() => {
@@ -62,6 +72,10 @@ export function Futuristic3DStorefrontShowcase() {
   }, [allProducts, selectedSlug]);
 
   const heroFeatured = allProducts[0] || MSTORE_108_NEW_PRODUCTS[0];
+  const activeHeroCat = MSTORE_6_CATEGORIES[heroCatIdx] || MSTORE_6_CATEGORIES[0];
+  const activeHeroProduct =
+    allProducts.find((p) => p.categorySlug === activeHeroCat.slug) ||
+    heroFeatured;
 
   const openQuickView = (p: any) => {
     setQuickViewProduct(p);
@@ -141,38 +155,71 @@ export function Futuristic3DStorefrontShowcase() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex justify-center relative min-h-[380px] items-center">
-            {/* Multi-layer Animated Golden Smoke Behind Bottle */}
+          <div className="lg:col-span-6 flex flex-col items-center justify-center relative min-h-[420px]">
+            {/* Multi-layer Animated Golden Smoke Behind Active 3D Category */}
             <div className="mstore-smoke-a pointer-events-none absolute h-80 w-80 rounded-full" />
             <div className="mstore-smoke-b pointer-events-none absolute h-96 w-96 rounded-full" />
 
             {/* Floating Gold Particles */}
-            <span className="mstore-gold-particle h-2 w-2 bottom-10 left-16" style={{ animationDelay: '0s' }} />
-            <span className="mstore-gold-particle h-1.5 w-1.5 bottom-16 right-20" style={{ animationDelay: '1.5s' }} />
-            <span className="mstore-gold-particle h-2.5 w-2.5 bottom-24 left-1/3" style={{ animationDelay: '3s' }} />
-            <span className="mstore-gold-particle h-1.5 w-1.5 bottom-12 right-1/3" style={{ animationDelay: '4.2s' }} />
+            <span className="mstore-gold-particle h-2 w-2 bottom-12 left-14" style={{ animationDelay: '0s' }} />
+            <span className="mstore-gold-particle h-1.5 w-1.5 bottom-20 right-16" style={{ animationDelay: '1.4s' }} />
+            <span className="mstore-gold-particle h-2.5 w-2.5 bottom-28 left-1/3" style={{ animationDelay: '2.8s' }} />
+            <span className="mstore-gold-particle h-1.5 w-1.5 bottom-16 right-1/3" style={{ animationDelay: '3.9s' }} />
 
-            <div className="mstore-bottle-3d relative rounded-3xl border border-[#D4AF37]/40 bg-gradient-to-b from-[#17130C]/90 via-[#0F0C08]/95 to-[#090806] p-4 shadow-[0_35px_100px_-20px_rgba(212,175,55,0.45)] max-w-md w-full">
+            {/* Auto-Rotating 3D 360? Stage (Cycles through ALL 6 Categories) */}
+            <div
+              key={heroSpinKey}
+              className="mstore-bottle-3d relative rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-b from-[#17130C]/92 via-[#0F0C08]/96 to-[#090806] p-4 shadow-[0_35px_100px_-20px_rgba(212,175,55,0.48)] max-w-md w-full"
+              style={{ animation: 'mstoreSpin360Hero 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1' }}
+            >
               <div className="relative overflow-hidden rounded-2xl bg-[#090806]">
                 <img
-                  src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"
-                  alt={heroFeatured.name}
-                  className="h-80 sm:h-96 w-full rounded-2xl object-cover brightness-95 contrast-110"
+                  src={activeHeroCat.heroImage}
+                  alt={activeHeroCat.name}
+                  className="h-80 sm:h-96 w-full rounded-2xl object-cover brightness-95 contrast-110 transition-all duration-700"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090806] via-transparent to-[#D4AF37]/10" />
+                <span className="absolute top-3 left-3 rounded-full border border-[#D4AF37]/50 bg-[#090806]/85 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#F3DC96]">
+                  {heroCatIdx + 1} / {MSTORE_6_CATEGORIES.length} &bull; {activeHeroCat.name}
+                </span>
               </div>
-              <div className="mt-4 flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">{heroFeatured.category}</div>
-                  <div className="mstore-luxury-serif text-lg text-white">{heroFeatured.name}</div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] truncate">
+                    {activeHeroCat.name}
+                  </div>
+                  <div className="mstore-luxury-serif text-lg text-white truncate">
+                    {activeHeroProduct.name}
+                  </div>
                 </div>
                 <Link
-                  href={`/store/product/${encodeURIComponent(heroFeatured.id)}`}
-                  className="rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/15 px-5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F3DC96] hover:bg-[#D4AF37] hover:text-black transition"
+                  href={`/store/product/${encodeURIComponent(activeHeroProduct.id)}`}
+                  className="shrink-0 rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/15 px-5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F3DC96] hover:bg-[#D4AF37] hover:text-black transition"
                 >
                   View
                 </Link>
               </div>
+            </div>
+
+            {/* Interactive 6-Category Selector Dots */}
+            <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-2">
+              {MSTORE_6_CATEGORIES.map((cat, idx) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setHeroCatIdx(idx);
+                    setHeroSpinKey((k) => k + 1);
+                  }}
+                  className={`rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-widest border transition-all ${
+                    heroCatIdx === idx
+                      ? 'border-[#D4AF37] bg-[#D4AF37] text-[#090806] shadow-[0_0_16px_rgba(212,175,55,0.55)]'
+                      : 'border-[#D4AF37]/30 bg-[#0D0B08]/80 text-[#E5D8B8] hover:border-[#D4AF37]'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              ))}
             </div>
           </div>
         </div>

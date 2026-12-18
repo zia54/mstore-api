@@ -257,12 +257,7 @@ header input[type="text"] {
 }
 
 /* Seamless dark borders inside header/footer */
-header [class*="bg-slate-"],
-footer [class*="bg-slate-"],
-header [class*="bg-[#0"],
-footer [class*="bg-[#0"] {
-  background-color: transparent !important;
-}
+
 
 /* Full 360-degree 3D Rotation on Hero Showcase & Hover */
 @keyframes mstoreSpin360Hero {
@@ -301,4 +296,49 @@ footer [class*="bg-[#0"] {
 }
 .mstore-luxury-border {
   animation: mstoreGoldBorderGlow 4s ease-in-out infinite;
+}
+
+/* MSTORE_ACCOUNT_DROPDOWN_3D_FIX */
+header {
+  position: relative;
+  z-index: 9990 !important;
+}
+
+/* Make Account Dropdown solid dark luxury black with gold border & high z-index (no blur/bleed-through) */
+header div[class*="absolute"],
+header nav div[class*="absolute"] {
+  background: linear-gradient(145deg, #0D0B08 0%, #17130C 100%) !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(212, 175, 55, 0.55) !important;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.95), 0 0 25px rgba(212, 175, 55, 0.22) !important;
+  z-index: 99999 !important;
+  opacity: 1 !important;
+  border-radius: 18px !important;
+}
+
+header div[class*="absolute"] a,
+header div[class*="absolute"] button {
+  color: #F5F0E6 !important;
+  transition: transform 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+header div[class*="absolute"] a:hover,
+header div[class*="absolute"] button:hover {
+  color: #F3DC96 !important;
+  background: rgba(212, 175, 55, 0.14) !important;
+  transform: translateX(4px);
+  border-radius: 8px;
+}
+
+/* 3D Luxury Glow & Crisp Contrast on Sign-In / Sign-Up Portal Card */
+.mstore-3d-glass {
+  background: linear-gradient(155deg, rgba(16, 13, 9, 0.97) 0%, rgba(9, 8, 6, 0.99) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.45) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.92), 0 0 40px rgba(212, 175, 55, 0.15) !important;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+
+.mstore-3d-glass:hover {
+  box-shadow: 0 35px 95px rgba(0, 0, 0, 0.95), 0 0 55px rgba(212, 175, 55, 0.26) !important;
 }

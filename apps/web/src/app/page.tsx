@@ -1,5 +1,5 @@
 'use client';
-
+import { Futuristic3DStorefrontShowcase } from '@/components/Futuristic3DStorefrontShowcase';
 import { LiveAdminCatalogSection } from '@/components/LiveAdminCatalogSection';
 ﻿
 import React, { useEffect, useMemo, useState } from 'react';
@@ -377,6 +377,7 @@ export default function HomePage() {
       )}
 
       <main className="flex-1 space-y-14 pb-8">
+      <Futuristic3DStorefrontShowcase />
         {/* CINEMATIC MULTI-SLIDE HERO SECTION */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6">
           <div className="relative overflow-hidden rounded-3xl border border-amber-400/35 bg-gradient-to-br from-[#070d20] via-[#0d1938] to-[#050914] shadow-[0_30px_80px_rgba(0,0,0,0.65)]">

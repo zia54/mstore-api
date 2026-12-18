@@ -77,7 +77,7 @@ function FuturisticAuthContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 relative overflow-hidden">
+    <div className="min-h-screen mstore-auth-shell bg-[#0B0A08] text-slate-100 relative overflow-hidden">
       {/* Subtle 3D Ambient Background Glows */}
       <div className="pointer-events-none absolute -top-40 -left-40 h-96 w-96 rounded-full bg-[#F5D061]/10 blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 -right-40 h-96 w-96 rounded-full bg-indigo-500/10 blur-3xl" />
@@ -85,7 +85,7 @@ function FuturisticAuthContent() {
       <FuturisticHeader />
 
       <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6 relative z-10">
-        <div className="mstore-3d-glass rounded-3xl p-7 sm:p-10 space-y-6">
+        <div className="mstore-auth-card-3d rounded-3xl p-7 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
             <span className="inline-block rounded-full border border-[#F5D061]/40 bg-[#F5D061]/10 px-4 py-1 text-[11px] font-black uppercase tracking-widest text-[#F5D061]">
               M STORE Futuristic Access Portal
@@ -174,7 +174,7 @@ function FuturisticAuthContent() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={`Enter your ${role.toLowerCase()} name...`}
-                  className="w-full rounded-xl border border-white/15 bg-slate-950/90 px-4 py-3 text-sm text-white focus:border-[#F5D061] focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 mstore-auth-input px-4 py-3 text-sm text-white focus:border-[#F5D061] focus:outline-none"
                 />
               </div>
             )}
@@ -187,7 +187,7 @@ function FuturisticAuthContent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-white/15 bg-slate-950/90 px-4 py-3 text-sm text-white focus:border-[#F5D061] focus:outline-none"
+                className="w-full rounded-xl border border-white/15 mstore-auth-input px-4 py-3 text-sm text-white focus:border-[#F5D061] focus:outline-none"
               />
             </div>
 
@@ -200,7 +200,7 @@ function FuturisticAuthContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-white/15 bg-slate-950/90 px-4 py-3 text-sm text-white focus:border-[#F5D061] focus:outline-none"
+                className="w-full rounded-xl border border-white/15 mstore-auth-input px-4 py-3 text-sm text-white focus:border-[#F5D061] focus:outline-none"
               />
             </div>
 
@@ -233,7 +233,7 @@ function FuturisticAuthContent() {
 
 export default function FuturisticLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#070B14]" />}>
+    <Suspense fallback={<div className="min-h-screen mstore-auth-shell bg-[#0B0A08]" />}>
       <FuturisticAuthContent />
     </Suspense>
   );

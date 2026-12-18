@@ -342,3 +342,39 @@ header div[class*="absolute"] button:hover {
 .mstore-3d-glass:hover {
   box-shadow: 0 35px 95px rgba(0, 0, 0, 0.95), 0 0 55px rgba(212, 175, 55, 0.26) !important;
 }
+
+/* MSTORE_AUTH_PORTAL_3D_LUXURY */
+.mstore-auth-shell {
+  position: relative;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #1C160C 0%, #0D0B08 48%, #070605 100%);
+  overflow: hidden;
+}
+
+.mstore-auth-card-3d {
+  background: linear-gradient(155deg, rgba(19, 15, 10, 0.94) 0%, rgba(10, 8, 6, 0.98) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.92), 0 0 42px rgba(212, 175, 55, 0.16) !important;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease, border-color 0.4s ease;
+}
+
+.mstore-auth-card-3d:hover {
+  transform: perspective(1200px) translateY(-4px) rotateX(1deg);
+  border-color: rgba(245, 208, 97, 0.72) !important;
+  box-shadow: 0 40px 110px rgba(0, 0, 0, 0.95), 0 0 58px rgba(212, 175, 55, 0.28) !important;
+}
+
+.mstore-auth-input {
+  background: rgba(9, 8, 6, 0.92) !important;
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  color: #F5F0E6 !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mstore-auth-input:focus {
+  border-color: #D4AF37 !important;
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28) !important;
+  outline: none !important;
+}

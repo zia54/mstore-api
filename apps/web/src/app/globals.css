@@ -104,3 +104,48 @@ main a[href*="/store/product/"]:hover {
 .mstore-click-glow {
   animation: mstoreGlowPulse 2.4s infinite;
 }
+
+/* MSTORE_STAGE2_3D_ANIMATIONS */
+@keyframes mstoreOrbitFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(2deg); }
+}
+@keyframes mstoreWatchSpin {
+  0% { transform: perspective(900px) rotateY(0deg); }
+  50% { transform: perspective(900px) rotateY(14deg); }
+  100% { transform: perspective(900px) rotateY(0deg); }
+}
+@keyframes mstorePerfumeMist {
+  0%, 100% { filter: drop-shadow(0 0 12px rgba(245, 208, 97, 0.35)); transform: translateY(0px) scale(1); }
+  50% { filter: drop-shadow(0 0 28px rgba(245, 208, 97, 0.65)); transform: translateY(-10px) scale(1.03); }
+}
+@keyframes mstoreShoeFloat {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}
+@keyframes mstoreTechPulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.25); transform: translateY(0px); }
+  50% { box-shadow: 0 0 32px rgba(56, 189, 248, 0.55); transform: translateY(-8px); }
+}
+@keyframes mstoreCosmeticGlow {
+  0%, 100% { box-shadow: 0 0 14px rgba(244, 114, 182, 0.25); transform: rotate(0deg); }
+  50% { box-shadow: 0 0 28px rgba(244, 114, 182, 0.52); transform: rotate(2deg); }
+}
+@keyframes mstoreLogo3D {
+  0%, 100% { transform: perspective(800px) rotateY(-4deg); }
+  50% { transform: perspective(800px) rotateY(4deg); }
+}
+
+.anim-perfumes { animation: mstorePerfumeMist 4.6s ease-in-out infinite; }
+.anim-clothing { animation: mstoreOrbitFloat 5.2s ease-in-out infinite; }
+.anim-watches { animation: mstoreWatchSpin 6s ease-in-out infinite; }
+.anim-shoes { animation: mstoreShoeFloat 4.8s ease-in-out infinite; }
+.anim-electronics { animation: mstoreTechPulse 4s ease-in-out infinite; }
+.anim-cosmetics { animation: mstoreCosmeticGlow 4.4s ease-in-out infinite; }
+.anim-logo-3d { animation: mstoreLogo3D 5s ease-in-out infinite; display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-perfumes, .anim-clothing, .anim-watches, .anim-shoes, .anim-electronics, .anim-cosmetics, .anim-logo-3d {
+    animation: none !important;
+  }
+}

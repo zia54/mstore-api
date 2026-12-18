@@ -29,3 +29,78 @@ body {
 
 @import '../styles/luxury-theme.css';
 
+
+/* MSTORE_3D_LUXURY_SYSTEM — Automatic 3D Animations & Click Glow for ALL existing & new products */
+@keyframes mstoreGlowPulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 208, 97, 0.55); }
+  70% { box-shadow: 0 0 22px 8px rgba(245, 208, 97, 0.0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 208, 97, 0); }
+}
+
+@keyframes mstoreShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes mstoreFloat3D {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Global 3D Interactive Feel for ALL Buttons & Interactive Cards */
+button, a[href] {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, filter 0.25s ease;
+}
+
+button:active, a[href]:active {
+  transform: scale(0.965) translateY(1px);
+  box-shadow: 0 0 24px rgba(245, 208, 97, 0.45);
+  filter: brightness(1.12);
+}
+
+button:hover {
+  box-shadow: 0 8px 25px -8px rgba(245, 208, 97, 0.38);
+}
+
+/* Auto 3D Perspective & Luxury Gold Shine on ALL Product Cards (Existing + Newly Added) */
+main article,
+main a[href*="/product/"],
+main a[href*="/store/product/"],
+main [class*="rounded-2xl"][class*="border"],
+main [class*="rounded-3xl"][class*="border"] {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  transform-style: preserve-3d;
+}
+
+main article:hover,
+main a[href*="/product/"]:hover,
+main a[href*="/store/product/"]:hover {
+  transform: perspective(1000px) translateY(-6px) rotateX(1.5deg) rotateY(-1deg) scale(1.015);
+  box-shadow: 0 20px 40px -15px rgba(245, 208, 97, 0.28), 0 0 18px rgba(245, 208, 97, 0.16);
+  border-color: rgba(245, 208, 97, 0.55) !important;
+}
+
+.mstore-3d-glass {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(7, 11, 20, 0.96));
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(245, 208, 97, 0.28);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 30px rgba(245, 208, 97, 0.08);
+}
+
+.mstore-btn-gold-3d {
+  background: linear-gradient(110deg, #F5D061 0%, #FFE89E 45%, #D4A537 100%);
+  background-size: 200% auto;
+  color: #070B14;
+  font-weight: 900;
+  box-shadow: 0 10px 25px -8px rgba(245, 208, 97, 0.55);
+}
+
+.mstore-btn-gold-3d:hover {
+  background-position: right center;
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 14px 32px -6px rgba(245, 208, 97, 0.65);
+}
+
+.mstore-click-glow {
+  animation: mstoreGlowPulse 2.4s infinite;
+}
